@@ -1,3 +1,5 @@
+import { DateInputComponent } from '../../Shared/Components/date-input/date-input.component';
+import { HemoPickerDatePipe,pickerToJalali } from '../../shared/hemo-picker-date';
 import { HemoRelatedLinksComponent,RelatedLink } from '../../shared/components/hemo-related-links.component';
 import { Component,OnInit,OnDestroy,inject,signal,computed } from '@angular/core';
 import { FormsModule } from '@angular/forms';
@@ -16,8 +18,9 @@ import { productLabel,RequestDetail,RequestPage } from '../blood-requests/blood-
 import { UnitDetail,BankAction,BANK_ACTION,UNIT_STATUS,LAB_RESULTS,ASSESSMENTS,CONCLUSIONS,SECOND_SAMPLE,availableActions,statusLabel,LabInput } from './bank-model';
 import { bankDateTime,toUtc } from './bank-time';
 const emptyLab=()=>({sampleReference:'',secondSample:'',labelGroup:'',method:'',immediateSpin:'',phase37:'',ahg:'',dat:'',antibodyScreen:'',reportReference:'',conclusion:'',notes:''});
-@Component({standalone:true,providers:[HemoPageScope,HemoCompanyHttp,BloodBankService,BloodRequestsService,BankPageAccess,RequestPageAccess],imports:[HemoRelatedLinksComponent,FormsModule,RouterLink,MatButtonModule,RequestStateComponent],templateUrl:'./bank-unit.component.html',styleUrl:'./bank-unit.component.css'})
+@Component({standalone:true,providers:[HemoPageScope,HemoCompanyHttp,BloodBankService,BloodRequestsService,BankPageAccess,RequestPageAccess],imports:[DateInputComponent,HemoPickerDatePipe,HemoRelatedLinksComponent,FormsModule,RouterLink,MatButtonModule,RequestStateComponent],templateUrl:'./bank-unit.component.html',styleUrl:'./bank-unit.component.css'})
 export class BankUnitComponent implements OnInit,OnDestroy{
+ readonly pickerToJalali=pickerToJalali;
  readonly scope=inject(HemoPageScope);readonly auth=inject(BankPageAccess);readonly requestAccess=inject(RequestPageAccess);private api=inject(BloodBankService);private requests=inject(BloodRequestsService);private route=inject(ActivatedRoute);
  private guid='';
  readonly detail=signal<UnitDetail|null>(null);readonly request=signal<RequestDetail|null>(null);readonly queue=signal<RequestPage|null>(null);
