@@ -78,13 +78,24 @@ try {
   await ap.goto(base+'/admission/new');
   await assertText(ap.locator('h1'),'تشکیل پرونده و پذیرش بیمار جدید');
   await ap.getByRole('button',{name:'ثبت بیمار مجهول‌الهویه'}).click();
-  await ap.locator('[data-testid="admission-identificationType"]').getByText('مجهول‌الهویه',{exact:true}).waitFor();
+  scenario='admission-select-unknown';
+  await ap.locator('[data-testid="admission-identificationNumber"]').waitFor({state:'hidden'});
+  scenario='admission-shared-date';
+  const birth=ap.locator('[data-testid="admission-birthDate"] input');
+  await birth.click();
+  await ap.locator('mat-calendar .mat-calendar-body-cell:not([disabled])').first().click();
+  assert.ok((await birth.inputValue()).length>0,'Calendar selection must populate input');
+  scenario='admission-fill-shared-fields';
   const his='FIX-BROWSER-'+Date.now();
   for(const [name,value] of Object.entries({firstName:'Synthetic',lastName:'Browser',hisNumber:his,ward:'BrowserFixture',bedNumber:'B1',physician:'Fixture'}))
     await ap.locator('[data-testid="admission-'+name+'"] input').fill(value);
+  scenario='admission-submit';
   const created=waitApi(ap,'/Identity/PatientAdmission','POST',201);
   await ap.getByRole('button',{name:'ثبت نهایی پرونده و پذیرش'}).click();
-  const id=await (await created).json();
+  const createdResponse=await created;
+  assert.match(createdResponse.request().postDataJSON().birthDate,/^\d{4}-\d{2}-\d{2}$/,'Calendar selected day must reach existing ISO DTO');
+  const id=await createdResponse.json();
+  scenario='admission-open-detail';
   assert.match(id,/^[0-9a-f-]{36}$/i);
   await ap.waitForURL('**/admission/detail/'+id+'?created=1');
   await assertText(ap.locator('h1'),'پرونده پذیرش و مچ‌بند');
@@ -95,7 +106,7 @@ try {
   scenario='admission-search';
   await ap.goto(base+'/admission/list');
   await ap.locator('[data-testid="admission-search"] input').fill(his);
-  await loaded(ap,'app-base p-table');
+  await ap.locator('app-base p-table tbody tr a[href^="/admission/detail/"]').first().waitFor();
   const search=waitApi(ap,'/Identity/PatientAdmission/BindPaging','POST');
   await ap.getByRole('button',{name:'جستجو',exact:true}).click();
   const result=await (await search).json();
@@ -107,7 +118,7 @@ try {
   const viewer=await open('hemo.viewer');
   await viewer.page.goto(base+'/admission/list');
   await assertText(viewer.page.locator('h1'),'فهرست بیماران بستری');
-  await loaded(viewer.page,'app-base');
+  await loaded(viewer.page,'app-base p-table tbody tr');
   assert.equal(await viewer.page.locator('a[href="/admission/new"]').count(),0);
   await viewer.page.goto(base+'/admission/new');
   await viewer.page.waitForURL('**/auth/forbidden');
