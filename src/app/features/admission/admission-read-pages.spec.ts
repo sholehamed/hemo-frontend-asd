@@ -37,7 +37,8 @@ describe('R02 admission read pages in current Angular app',()=>{
     await fixture.whenStable();fixture.detectChanges();
     expect(fixture.componentInstance.busy()).toBeFalse();
     expect(fixture.nativeElement.textContent).toContain('FixturePatient');
-    expect(fixture.nativeElement.querySelector('app-admission-table p-table')).not.toBeNull();
+    expect(fixture.nativeElement.querySelector('app-base p-table')).not.toBeNull();
+    expect(fixture.nativeElement.querySelectorAll('app-dropdown').length).toBe(4);
     expect(fixture.nativeElement.querySelector('a[href*="/admission/detail"]')).toBeNull();
     expect(fixture.nativeElement.querySelector('a[href*="/admission/new"]')).toBeNull();
     http.expectNone(base+'/Stats');
