@@ -1,3 +1,5 @@
+import { DateAdapter,MAT_DATE_FORMATS,MAT_DATE_LOCALE } from '@angular/material/core';
+import { MaterialPersianDateAdapter,PERSIAN_DATE_FORMATS } from '../../../tools/material.persian-date.adapter';
 import {TestBed} from '@angular/core/testing';
 import {ActivatedRoute,Router,convertToParamMap,provideRouter} from '@angular/router';
 import {provideHttpClient} from '@angular/common/http';
@@ -23,7 +25,7 @@ describe('R02 scoped hemovigilance operations',()=>{
  const record=(guid='case-a',status:HvStatus='CapaMonitoring',actions:CapaView[]=[action]):HvDetail=>({case:{guid,caseNumber:'CASE-A',transferGuid:'tx-a',transferNumber:'TX-A',patientName:'Fixture '+guid,hisNumber:'TEST',ward:'Ward',productCode:'RBC',unitCode:'UNIT-A',status,onsetAt:'2026-01-01T01:00:00Z',reportedAt:'2026-01-01T01:05:00Z',initialSeverity:'Unknown',diagnosisCode:null,severity:null,imputability:null,outcome:null,demo:true,version:'BwgJ'},bloodGroup:'O+',transferStatus:'Stopped',startedAt:'2026-01-01T00:00:00Z',endedAt:'2026-01-01T01:00:00Z',suspectedReaction:true,symptoms:['Unknown'],initialNotes:'Fixture',actionsTaken:'Fixture',samplesSent:null,volumeMl:null,reporterUserGuid:'nurse-a',doctorUserGuid:null,doctorReviewedAt:null,doctorNotes:null,doctorActions:null,doctorLabRequest:null,futureRecommendations:null,doctorReference:null,bankUserGuid:null,bankReviewedAt:null,bankFindings:null,bankSampleReference:null,bankReportReference:null,bankDisposition:null,investigationNotes:null,externalStatus:'NotRequired',externalReference:null,rcaRequired:true,rcaLead:null,rcaMethod:null,rcaMeetingAt:null,rcaParticipants:null,directCause:null,rootCause:null,rcaPublishedAt:'2026-01-02T00:00:00Z',closedAt:null,events:[],actions,vitals:[]});
  beforeEach(()=>{
    current=true;params=new BehaviorSubject(convertToParamMap({guid:'case-a'}));query=new BehaviorSubject(convertToParamMap({}));
-   TestBed.configureTestingModule({providers:[provideRouter([]),provideNoopAnimations(),provideHttpClient(),provideHttpClientTesting(),
+   TestBed.configureTestingModule({providers:[{provide:DateAdapter,useClass:MaterialPersianDateAdapter,deps:[MAT_DATE_LOCALE]},{provide:MAT_DATE_FORMATS,useValue:PERSIAN_DATE_FORMATS},provideRouter([]),provideNoopAnimations(),provideHttpClient(),provideHttpClientTesting(),
      {provide:API_BASE_URL,useValue:'https://fixture.invalid'},
      {provide:HemoRoleLifecycle,useValue:{capture:()=>({}),isCurrent:()=>current}},
      {provide:ActivatedRoute,useValue:{paramMap:params.asObservable(),queryParamMap:query.asObservable(),snapshot:{data:{},get paramMap(){return params.value;},get queryParamMap(){return query.value;}}}}]});
