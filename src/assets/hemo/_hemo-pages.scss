@@ -86,3 +86,8 @@
   .hemo-page .no-print { display: none !important; }
   .hemo-page .print-only { display: block; }
 }
+
+// Company UI pilot: preserve the existing PrimeNG theme, keep mobile primary actions usable.
+@media (max-width: 580px) {
+  .company-admission-pilot button[type=submit] { min-height: 44px; }
+}
