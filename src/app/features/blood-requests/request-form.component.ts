@@ -1,3 +1,5 @@
+import { DateInputComponent } from '../../Shared/Components/date-input/date-input.component';
+import { HemoPickerDatePipe,pickerToJalali } from '../../shared/hemo-picker-date';
 import { Component,OnInit,OnDestroy,inject,signal,computed } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute,Router,RouterLink } from '@angular/router';
@@ -14,8 +16,9 @@ import { RequestStateComponent } from '../../shared/components/request-state.com
 import { BLOOD_GROUPS,label,message } from '../../shared/admission-utils';
 import { isoToJalali,jalaliToIso,normalizeDigits } from '../../shared/jalali-date';
 import { RequestInput,RequestForm,RequestDetail,REQUEST_PRODUCTS,REQUEST_FORMS,PRIORITIES,blankClinical,submissionIssue,productLabel,formLabel,canEditRequest } from './blood-request-model';
-@Component({standalone:true,providers:[HemoPageScope,HemoCompanyHttp,BloodRequestsService,AdmissionsService,RequestPageAccess,AdmissionPageAccess],imports:[FormsModule,RouterLink,MatButtonModule,AdmissionPickerComponent,RequestStateComponent],templateUrl:'./request-form.component.html',styleUrl:'./request-form.component.css'})
+@Component({standalone:true,providers:[HemoPageScope,HemoCompanyHttp,BloodRequestsService,AdmissionsService,RequestPageAccess,AdmissionPageAccess],imports:[DateInputComponent,HemoPickerDatePipe,FormsModule,RouterLink,MatButtonModule,AdmissionPickerComponent,RequestStateComponent],templateUrl:'./request-form.component.html',styleUrl:'./request-form.component.css'})
 export class RequestFormComponent implements OnInit,OnDestroy{
+ readonly pickerToJalali=pickerToJalali;
  readonly scope=inject(HemoPageScope);readonly auth=inject(RequestPageAccess);readonly admissionAccess=inject(AdmissionPageAccess);private api=inject(BloodRequestsService);private admissions=inject(AdmissionsService);private router=inject(Router);private route=inject(ActivatedRoute);
  editGuid=this.route.snapshot.paramMap.get('guid');readonly source=signal<'Nurse'|'Doctor'>(this.route.snapshot.data['source']==='Doctor'?'Doctor':'Nurse');
  private readonly editMode=signal(!!this.editGuid);
