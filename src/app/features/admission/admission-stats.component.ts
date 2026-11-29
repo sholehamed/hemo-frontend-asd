@@ -1,3 +1,5 @@
+import { DateInputComponent } from '../../Shared/Components/date-input/date-input.component';
+import { HemoPickerDatePipe,pickerToJalali } from '../../shared/hemo-picker-date';
 import { Component,OnInit,OnDestroy,inject,signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
@@ -8,10 +10,10 @@ import { RequestStateComponent } from '../../shared/components/request-state.com
 import { AdmissionMetricsComponent } from './admission-metrics.component';
 import { downloadCsv,fa,label,message,percentage } from '../../shared/admission-utils';
 import { jalaliToIso } from '../../shared/jalali-date';
-@Component({standalone:true,imports:[FormsModule,RouterLink,MatButtonModule,RequestStateComponent,AdmissionMetricsComponent],template:`
+@Component({standalone:true,imports:[DateInputComponent,HemoPickerDatePipe,FormsModule,RouterLink,MatButtonModule,RequestStateComponent,AdmissionMetricsComponent],template:`
 @if(scopeValid()){
 <section class="heading"><p class="eyebrow">پذیرش / گزارش‌های مدیریتی</p><h1>گزارشات تحلیلی پذیرش و ایمنی تزریق خون</h1><p class="muted">داده‌های واقعی پرونده‌های مرکز جاری؛ بدون آمار ساختگی</p></section>
-<section class="panel no-print"><form class="form-grid" (ngSubmit)="load()"><label>از تاریخ جلالی<input [(ngModel)]="from" name="from" placeholder="۱۴۰۵/۰۱/۰۱" dir="ltr"></label><label>تا تاریخ جلالی<input [(ngModel)]="to" name="to" placeholder="۱۴۰۵/۰۹/۳۰" dir="ltr"></label><label>بخش درمانی<select [(ngModel)]="ward" name="ward"><option value="">همه بخش‌ها</option>@for(w of wards();track w){<option [value]="w">{{w}}</option>}</select></label><div class="actions"><button mat-flat-button class="primary-button" [disabled]="busy()">اعمال فیلتر</button><button mat-stroked-button type="button" (click)="reset()">بازنشانی</button></div></form></section>
+<section class="panel no-print"><form class="form-grid" (ngSubmit)="load()"><div><app-date-input Label="از تاریخ جلالی" [Standalone]="true" [Data]="from | hemoPickerDate" (DataValueChange)="from=pickerToJalali($event)"/></div><div><app-date-input Label="تا تاریخ جلالی" [Standalone]="true" [Data]="to | hemoPickerDate" (DataValueChange)="to=pickerToJalali($event)"/></div><label>بخش درمانی<select [(ngModel)]="ward" name="ward"><option value="">همه بخش‌ها</option>@for(w of wards();track w){<option [value]="w">{{w}}</option>}</select></label><div class="actions"><button mat-flat-button class="primary-button" [disabled]="busy()">اعمال فیلتر</button><button mat-stroked-button type="button" (click)="reset()">بازنشانی</button></div></form></section>
 <app-request-state [loading]="busy()" [error]="error()"/>
 @if(stats();as x){<div class="actions no-print"><button mat-stroked-button (click)="print()">چاپ خروجی مدیریتی</button><button mat-stroked-button (click)="exportCsv()">خروجی CSV / اکسل</button></div>
 <div class="print-target"><app-admission-metrics [stats]="x"/>
@@ -21,6 +23,7 @@ import { jalaliToIso } from '../../shared/jalali-date';
 } @else {<section class="panel" role="alert"><p>نقش یا نشست تغییر کرده است. برای دریافت اطلاعات در محدوده جدید به صفحه اصلی برگردید.</p><a mat-button routerLink="/">بازگشت به صفحه اصلی</a></section>}
 `})
 export class AdmissionStatsComponent implements OnInit,OnDestroy{
+ readonly pickerToJalali=pickerToJalali;
  private scope=inject(HemoRoleLifecycle);private marker=this.scope.capture();private destroyed=false;private sequence=0;
  scopeValid(){return !this.destroyed&&this.scope.isCurrent(this.marker);}
  ngOnDestroy(){this.destroyed=true;++this.sequence;this.stats.set(null);this.wards.set([]);}
