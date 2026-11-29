@@ -1,3 +1,5 @@
+import { DateInputComponent } from '../../Shared/Components/date-input/date-input.component';
+import { HemoPickerDatePipe,pickerToJalali } from '../../shared/hemo-picker-date';
 import { Component,OnInit,OnDestroy,inject,signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Router,RouterLink } from '@angular/router';
@@ -10,8 +12,9 @@ import { RequestStateComponent } from '../../shared/components/request-state.com
 import { BLOOD_GROUPS,message } from '../../shared/admission-utils';
 import { REQUEST_PRODUCTS } from '../blood-requests/blood-request-model';
 import { localFields,toUtc } from './bank-time';
-@Component({standalone:true,providers:[HemoPageScope,HemoCompanyHttp,BloodBankService,BankPageAccess],imports:[FormsModule,RouterLink,MatButtonModule,RequestStateComponent],templateUrl:'./bank-receive.component.html'})
+@Component({standalone:true,providers:[HemoPageScope,HemoCompanyHttp,BloodBankService,BankPageAccess],imports:[DateInputComponent,HemoPickerDatePipe,FormsModule,RouterLink,MatButtonModule,RequestStateComponent],templateUrl:'./bank-receive.component.html'})
 export class BankReceiveComponent implements OnInit,OnDestroy{
+ readonly pickerToJalali=pickerToJalali;
  readonly scope=inject(HemoPageScope);readonly auth=inject(BankPageAccess);private api=inject(BloodBankService);private router=inject(Router);
  readonly savedGuid=signal<string|null>(null);readonly busy=signal(false);readonly error=signal<string|null>(null);readonly groups=BLOOD_GROUPS;readonly products=REQUEST_PRODUCTS;
  form={unitCode:'',productCode:'',bloodGroup:'',batchNumber:'',supplySource:'',equipmentCode:'',notes:''};received=localFields();expiry={date:'',time:''};
