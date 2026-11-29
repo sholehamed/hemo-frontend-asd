@@ -7,6 +7,7 @@
            (ngModelChange)="OnDataValueChange($event)" [(ngModel)]="Data" [max]="MaxDate" [min]="MinDate">
 
     <mat-datepicker appendTo="body" #picker></mat-datepicker>
+    @if(Standalone && !Required && Data && !Disabled && !ReadOnly){<button type="button" class="p-button p-button-text p-button-sm" (click)="clearDate()">پاک کردن تاریخ</button>}
 
     <span class="error" *ngIf="Submitted==true&&Input.invalid ">{{Label}} اجباری می باشد.</span>
 </div>
