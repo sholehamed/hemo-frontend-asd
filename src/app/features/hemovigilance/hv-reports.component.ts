@@ -2,7 +2,11 @@ import { DateInputComponent } from '../../Shared/Components/date-input/date-inpu
 import { HemoPickerDatePipe,pickerToJalali } from '../../shared/hemo-picker-date';
 import {Component,OnInit,OnDestroy,inject,signal} from '@angular/core';
 import {FormsModule} from '@angular/forms';
-import {MatButtonModule} from '@angular/material/button';
+import {ButtonModule} from 'primeng/button';
+import {PanelModule} from 'primeng/panel';
+import {BaseComponent,TableConfig} from '../../Shared/base/base.component';
+import {InputStringComponent} from '../../Shared/Components/input-string/input-string.component';
+import {DropdownComponent} from '../../Shared/Components/dropdown/dropdown.component';
 import {HemoPageScope} from '../../core/hemo/hemo-page-scope';
 import {HemoCompanyHttp} from '../../core/api/hemo-company-http';
 import {HvPageAccess} from './hv-page-access';
@@ -13,11 +17,13 @@ import {BankPage} from '../blood-bank/bank-model';
 import {bankDateTime,toUtc,localFields} from '../blood-bank/bank-time';
 import {HvMetricsComponent} from './hv-metrics.component';
 import {ReportRow,ReportDetail,Summary,ReportInput,EXTERNAL} from './hv-model';
-@Component({standalone:true,providers:[HemoPageScope,HemoCompanyHttp,HemovigilanceService,HvPageAccess],imports:[DateInputComponent,HemoPickerDatePipe,FormsModule,MatButtonModule,RequestStateComponent,HvMetricsComponent],templateUrl:'./hv-reports.component.html'})
+@Component({standalone:true,providers:[HemoPageScope,HemoCompanyHttp,HemovigilanceService,HvPageAccess],imports:[DateInputComponent,HemoPickerDatePipe,FormsModule,ButtonModule,PanelModule,BaseComponent,InputStringComponent,DropdownComponent,RequestStateComponent,HvMetricsComponent],templateUrl:'./hv-reports.component.html'})
 export class HvReportsComponent implements OnInit,OnDestroy{
  readonly pickerToJalali=pickerToJalali;
  readonly scope=inject(HemoPageScope);readonly auth=inject(HvPageAccess);private api=inject(HemovigilanceService);readonly page=signal<BankPage<ReportRow>|null>(null);readonly detail=signal<ReportDetail|null>(null);readonly preview=signal<Summary|null>(null);
  readonly busy=signal(false);readonly savedGuid=signal<string|null>(null);readonly previewInput=signal<ReportInput|null>(null);readonly error=signal<string|null>(null);readonly success=signal<string|null>(null);readonly date=bankDateTime;readonly fa=fa;readonly external=EXTERNAL;readonly options=Object.entries(EXTERNAL).filter(([k])=>k!=='NotRecorded');
+ readonly externalChoices=this.options.map(([value,label])=>({value,label}));
+ readonly tableConfig:TableConfig[]=Array.from({length:6},()=>({Name:'',PersianName:'',FilterTypeBy:'',FilterType:0,ShowInRow:true,field:null}));
  form={title:'گزارش داخلی هموویژیلانس',fromDate:localFields(new Date(Date.now()-86400000*30).toISOString()).date,toDate:localFields().date,ward:'',productCode:''};externalForm={status:'',reference:''};
  private seq=0;
  canOpen(){return this.auth.hvCan('reports')&&this.auth.hvCan('reportDetail');}
