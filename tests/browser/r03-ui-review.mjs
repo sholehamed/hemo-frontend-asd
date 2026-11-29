@@ -71,6 +71,7 @@ try{
   assert.equal(await admission.locator('.admission-fields').evaluate(e=>getComputedStyle(e).display),'grid');
   assert.ok(await admission.locator('.admission-fields > div').first().evaluate(e=>e.getBoundingClientRect().width>=e.parentElement.clientWidth-2),'Expected full-width field on mobile');
   assert.ok(await admission.locator('app-input-string').count()>5,'Company shared input missing');
+  assert.equal(await admission.locator('app-dropdown').count(),5,'Company dropdown missing');
   assert.ok(await admission.locator('p-panel').count()>=3,'Company panel missing');
   const submit=admission.getByRole('button',{name:'ثبت نهایی پرونده و پذیرش'});
   assert.ok(await submit.evaluate(e=>e.getBoundingClientRect().height>=44));
@@ -81,15 +82,16 @@ try{
   console.log('PASS mobile company form grid and controls');
   scenario='mobile-table';
   await admission.goto(base+'/admission/list');
-  await scoped(admission);await visible(admission,'app-admission-table .table-wrap table tbody tr');
-  assert.equal(await admission.locator('app-admission-table .table-wrap').evaluate(e=>getComputedStyle(e).overflowX),'auto');
-  assert.ok(await admission.locator('app-admission-table p-table').count());
+  await scoped(admission);await visible(admission,'.company-admission-pilot .table-wrap table tbody tr');
+  assert.equal(await admission.locator('.company-admission-pilot .table-wrap').evaluate(e=>getComputedStyle(e).overflowX),'auto');
+  assert.equal(await admission.locator('app-base p-table').count(),1,'Company BaseComponent missing');
+  assert.equal(await admission.locator('app-dropdown').count(),4,'Company filter dropdown missing');
   await fits(admission);await shot(admission,'admission-list-mobile');
   await admission.setViewportSize({width:1440,height:960});
   await fits(admission);await shot(admission,'admission-list-desktop');
   console.log('PASS table scroll contained within mobile layout');
   scenario='print-wristband';
-  const detail=admission.locator('app-admission-table a[href^="/admission/detail/"]').first();
+  const detail=admission.locator('app-base a[href^="/admission/detail/"]').first();
   await detail.click();
   scenario='print-wristband-barcode-ready';
   await visible(admission,'app-wristband .wristband svg rect');
