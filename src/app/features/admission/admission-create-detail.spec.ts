@@ -41,6 +41,7 @@ describe('R02 admission creation and detail in company Angular19',()=>{
     expect(f.componentInstance.canCreate()).toBeTrue();
     expect(f.nativeElement.querySelectorAll('app-input-string').length).toBeGreaterThan(5);
     expect(f.nativeElement.querySelector('p-panel')).not.toBeNull();
+    expect(f.nativeElement.querySelectorAll('app-dropdown').length).toBe(5);
     f.componentInstance.setText('hisNumber','۱۲۳');
     expect(f.componentInstance.form.controls.hisNumber.value).toBe('۱۲۳');
     f.componentInstance.form.patchValue({identificationType:'Unknown',hisNumber:'۱۲۳',ward:'Ward',bedNumber:'1',physician:'Doctor'});
