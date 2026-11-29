@@ -20,7 +20,7 @@ import { label,message } from '../../shared/admission-utils';
 import { isoToJalali } from '../../shared/jalali-date';
 @Component({standalone:true,providers:[HemoPageScope,HemoCompanyHttp,AdmissionsService,AdmissionPageAccess],imports:[HemoRelatedLinksComponent,RouterLink,FormsModule,ReactiveFormsModule,ButtonModule,PanelModule,TagModule,MessageModule,TextareaModule,InputStringComponent,RequestStateComponent,WristbandComponent,PatientIdentityEditComponent],template:`
 @if(scope.isCurrent()){
-<div class="company-admission-pilot flex flex-col gap-4">
+<div class="company-admission-pilot admission-detail-pilot flex flex-col gap-4">
   <div class="flex flex-wrap items-center justify-between gap-3">
     <div><h1 class="m-0">پرونده پذیرش و مچ‌بند</h1><p class="text-muted-color m-0">پذیرش / جزئیات پرونده</p></div>
     @if(auth.can('list')){<a pButton severity="secondary" [outlined]="true" routerLink="/admission/list"><i class="pi pi-arrow-right"></i><span>بازگشت به فهرست</span></a>}@else{<a pButton severity="secondary" [outlined]="true" routerLink="/">بازگشت به صفحه اصلی</a>}
@@ -30,7 +30,7 @@ import { isoToJalali } from '../../shared/jalali-date';
   @if(patient();as p){
     <p-panel header="مشخصات پرونده پذیرش">
       <div class="flex flex-wrap justify-between items-center gap-3 mb-4">
-        <div class="flex items-center gap-3"><i class="pi pi-user text-2xl text-primary"></i><div><h2 class="m-0">{{p.firstName}} {{p.lastName}}</h2><span class="text-muted-color">شماره پرونده: </span><span dir="ltr">{{p.hisNumber}}</span></div></div>
+        <div class="flex items-center gap-3 min-w-0 max-w-full"><i class="pi pi-user text-2xl text-primary shrink-0"></i><div class="min-w-0 break-words"><h2 class="m-0">{{p.firstName}} {{p.lastName}}</h2><span class="text-muted-color">شماره پرونده: </span><span dir="ltr" class="admission-identifier">{{p.hisNumber}}</span></div></div>
         <div class="flex flex-wrap gap-2"><p-tag [value]="label(p.identityStatus)" [severity]="p.identityStatus==='Verified'?'success':p.identityStatus==='Mismatch'?'danger':'warn'"/><p-tag [value]="label(p.status)" severity="info"/></div>
       </div>
       <div class="grid grid-cols-12 gap-4 border-t border-surface pt-4">

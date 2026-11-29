@@ -95,3 +95,22 @@
 @media print {
   .hemo-page .print-target app-base .p-paginator { display: none !important; }
 }
+
+// Detail records can contain long HIS/identity values and an intrinsic-width SVG.
+// Constrain only this screen; never hide or clip page content to pass the test.
+.hemo-page .admission-detail-pilot {
+  min-width: 0; max-width: 100%;
+  > *, p-panel, .p-panel, .p-panel-content, .p-panel-content-container,
+  app-wristband, app-patient-identity-edit, .grid, .grid > div,
+  app-input-string, app-input-string > div, .flex > div {
+    min-width: 0; max-width: 100%;
+  }
+  .admission-identifier, .grid > div { overflow-wrap: anywhere; }
+  input.p-inputtext, textarea.p-textarea { width: 100%; min-width: 0; max-width: 100%; }
+  @media screen and (max-width: 580px) {
+    .p-button, .mat-mdc-button, .mat-mdc-outlined-button, .mat-mdc-unelevated-button {
+      max-width: 100%; white-space: normal; height: auto; min-height: 44px;
+    }
+    .p-button span, .mdc-button__label { min-width: 0; overflow-wrap: anywhere; }
+  }
+}

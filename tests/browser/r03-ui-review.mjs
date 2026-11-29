@@ -48,7 +48,28 @@ async function scoped(page){
   assert.equal(await page.locator('html').getAttribute('lang'),'fa');
 }
 async function fits(page){
-  const bounds=await page.locator('.router-outlet.hemo-page').evaluate(e=>({width:e.clientWidth,scroll:e.scrollWidth,rect:e.getBoundingClientRect().width,viewport:innerWidth}));
+  const root=page.locator('.router-outlet.hemo-page');
+  // Sakai animates its main-container margin on desktop/mobile changes.
+  // Wait for the actual layout to satisfy the same limits, not an arbitrary sleep.
+  try {
+    await page.waitForFunction(()=>{
+      const e=document.querySelector('.router-outlet.hemo-page');
+      if(!e)return false;
+      const r=e.getBoundingClientRect();
+      return e.clientWidth>0&&r.width<=innerWidth+1&&e.scrollWidth<=e.clientWidth+2;
+    },null,{timeout:5000});
+  } catch {
+    // Geometry and fixed element names only; no patient content, values or URLs.
+    const sizes=await root.evaluate(e=>({
+      width:e.clientWidth,scroll:e.scrollWidth,rect:Math.round(e.getBoundingClientRect().width),viewport:innerWidth,
+      overflow:[...e.querySelectorAll('app-wristband,app-patient-identity-edit,p-panel,.p-panel-content,.grid,input,textarea,svg')].filter(n=>n.scrollWidth>n.clientWidth+2||n.getBoundingClientRect().width>e.clientWidth+2).slice(0,12).map(n=>({tag:n.tagName.toLowerCase(),width:Math.round(n.getBoundingClientRect().width),scroll:n.scrollWidth,client:n.clientWidth}))
+    }));
+    // Use a machine-readable, non-sensitive suffix that the backend harness retains.
+    scenario+='-w'+sizes.width+'-s'+sizes.scroll+'-r'+sizes.rect+'-v'+sizes.viewport;
+    console.error('R03 layout geometry '+JSON.stringify(sizes));
+    throw new Error('Page content overflows horizontally');
+  }
+  const bounds=await root.evaluate(e=>({width:e.clientWidth,scroll:e.scrollWidth,rect:e.getBoundingClientRect().width,viewport:innerWidth}));
   assert.ok(bounds.width>0&&bounds.rect<=bounds.viewport+1,'Page wider than viewport');
   assert.ok(bounds.scroll<=bounds.width+2,'Page content overflows horizontally');
 }
@@ -158,7 +179,10 @@ try{
   await fits(admission);await shot(admission,'admission-detail-desktop');
   await admission.setViewportSize({width:390,height:900});
   scenario='print-wristband-mobile-overflow';
-  await fits(admission);await shot(admission,'admission-detail-mobile');
+  await fits(admission);
+  scenario='print-wristband-mobile-barcode';
+  assert.ok(await admission.locator('app-wristband .wristband svg g rect').first().evaluate(e=>{const r=e.getBoundingClientRect();return r.width>0&&r.height>0&&getComputedStyle(e).visibility==='visible';}));
+  await shot(admission,'admission-detail-mobile');
   await admission.emulateMedia({media:'print'});
   scenario='print-wristband-hide-company-layout';
   assert.equal(await admission.locator('.layout-topbar').evaluate(e=>getComputedStyle(e).visibility),'hidden');
