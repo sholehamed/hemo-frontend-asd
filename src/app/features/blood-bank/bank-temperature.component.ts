@@ -1,3 +1,5 @@
+import { DateInputComponent } from '../../Shared/Components/date-input/date-input.component';
+import { HemoPickerDatePipe,pickerToJalali } from '../../shared/hemo-picker-date';
 import { Component,OnInit,OnDestroy,inject,signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { MatButtonModule } from '@angular/material/button';
@@ -9,8 +11,9 @@ import { RequestStateComponent } from '../../shared/components/request-state.com
 import { BankPage,TemperatureView,TemperatureFilters,ASSESSMENTS } from './bank-model';
 import { bankDateTime,localFields,toUtc } from './bank-time';
 import { message,fa,downloadCsv } from '../../shared/admission-utils';
-@Component({standalone:true,providers:[HemoPageScope,HemoCompanyHttp,BloodBankService,BankPageAccess],imports:[FormsModule,MatButtonModule,RequestStateComponent],templateUrl:'./bank-temperature.component.html'})
+@Component({standalone:true,providers:[HemoPageScope,HemoCompanyHttp,BloodBankService,BankPageAccess],imports:[DateInputComponent,HemoPickerDatePipe,FormsModule,MatButtonModule,RequestStateComponent],templateUrl:'./bank-temperature.component.html'})
 export class BankTemperatureComponent implements OnInit,OnDestroy{
+ readonly pickerToJalali=pickerToJalali;
  readonly scope=inject(HemoPageScope);readonly auth=inject(BankPageAccess);private api=inject(BloodBankService);readonly page=signal<BankPage<TemperatureView>|null>(null);readonly busy=signal(false);readonly error=signal<string|null>(null);readonly success=signal<string|null>(null);
  readonly assessments=Object.entries(ASSESSMENTS);readonly labels=ASSESSMENTS;readonly date=bankDateTime;readonly fa=fa;
  form={equipmentCode:'',temperature:null as number|null,assessment:'',notes:''};measured=localFields();equipment='';assessment='';fromDate='';toDate='';private filters:TemperatureFilters={};
