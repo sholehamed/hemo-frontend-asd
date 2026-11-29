@@ -1,3 +1,5 @@
+import { DateInputComponent } from '../../Shared/Components/date-input/date-input.component';
+import { HemoPickerDatePipe,pickerToJalali } from '../../shared/hemo-picker-date';
 import {Component,OnInit,OnDestroy,inject,signal,computed} from '@angular/core';
 import {FormsModule} from '@angular/forms';
 import {ActivatedRoute,RouterLink} from '@angular/router';
@@ -18,8 +20,9 @@ import {HvDetail,CapaView,ReviewAction,CapaAction,ReviewInput,Owner,STATUS,REVIE
 const emptyReview=()=>({notes:'',diagnosisCode:'',severity:'',imputability:'',outcome:'',actions:'',labRequest:'',recommendations:'',doctorReference:'',sampleReference:'',reportReference:'',disposition:'',rcaRequired:null as boolean|null,externalStatus:'',externalReference:'',rcaLead:'',rcaMethod:'',participants:'',directCause:'',rootCause:''});
 const emptyAssign=()=>({title:'',kind:'',ownerUserGuid:'',dueDate:'',indicator:''});
 const CAPA_LABELS:Record<CapaAction,string>={CapaProgress:'ثبت پیشرفت / ارسال برای بازبینی',CapaVerify:'تأیید مستقل اثربخشی',CapaReject:'رد و بازگشت برای اصلاح'};
-@Component({standalone:true,providers:[HemoPageScope,HemoCompanyHttp,HemovigilanceService,HvPageAccess],imports:[HemoRelatedLinksComponent,FormsModule,RouterLink,MatButtonModule,RequestStateComponent],templateUrl:'./hv-detail.component.html',styleUrl:'./hv-detail.component.css'})
+@Component({standalone:true,providers:[HemoPageScope,HemoCompanyHttp,HemovigilanceService,HvPageAccess],imports:[DateInputComponent,HemoPickerDatePipe,HemoRelatedLinksComponent,FormsModule,RouterLink,MatButtonModule,RequestStateComponent],templateUrl:'./hv-detail.component.html',styleUrl:'./hv-detail.component.css'})
 export class HvDetailComponent implements OnInit,OnDestroy{
+ readonly pickerToJalali=pickerToJalali;
  readonly scope=inject(HemoPageScope);readonly auth=inject(HvPageAccess);private api=inject(HemovigilanceService);private route=inject(ActivatedRoute);
  private guid='';readonly detail=signal<HvDetail|null>(null);readonly busy=signal(false);readonly saving=signal(false);readonly error=signal<string|null>(null);readonly success=signal<string|null>(null);
  readonly action=signal<ReviewAction|null>(null);readonly actions=computed(()=>{const d=this.detail();return d?reviewActions(d,this.auth.hvCapabilities()):[];});
