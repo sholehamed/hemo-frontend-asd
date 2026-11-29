@@ -1,3 +1,5 @@
+import { DateInputComponent } from '../../Shared/Components/date-input/date-input.component';
+import { HemoPickerDatePipe,pickerToJalali } from '../../shared/hemo-picker-date';
 import { Component,OnInit,OnDestroy,inject,signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Subscription } from 'rxjs';
@@ -13,8 +15,9 @@ import { productLabel } from '../blood-requests/blood-request-model';
 import { BankPage } from '../blood-bank/bank-model';
 import { bankDateTime,toUtc } from '../blood-bank/bank-time';
 import { TransferRow,TransferFilters,STATUSES,statusClass } from './transfer-model';
-@Component({standalone:true,providers:[HemoPageScope,HemoCompanyHttp,TransfusionService,TransferPageAccess],imports:[FormsModule,RouterLink,MatButtonModule,RequestStateComponent],templateUrl:'./transfer-list.component.html'})
+@Component({standalone:true,providers:[HemoPageScope,HemoCompanyHttp,TransfusionService,TransferPageAccess],imports:[DateInputComponent,HemoPickerDatePipe,FormsModule,RouterLink,MatButtonModule,RequestStateComponent],templateUrl:'./transfer-list.component.html'})
 export class TransferListComponent implements OnInit,OnDestroy{
+ readonly pickerToJalali=pickerToJalali;
  readonly scope=inject(HemoPageScope);readonly auth=inject(TransferPageAccess);private api=inject(TransfusionService);private route=inject(ActivatedRoute);
  readonly mode=this.route.snapshot.data['mode']??'tasks';
  readonly title=({tasks:'کارتابل تحویل و تزریق',vitals:'پایش علائم حیاتی',monitoring:'کارتابل پایش پزشک',returns:'مدیریت مرجوعی فرآورده',records:'پرونده و گزارش تزریق'} as Record<string,string>)[this.mode]??'حواله‌ها';
