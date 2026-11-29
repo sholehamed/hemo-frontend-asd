@@ -1,7 +1,11 @@
 import { Component,OnInit,OnDestroy,inject,signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute,RouterLink } from '@angular/router';
-import { MatButtonModule } from '@angular/material/button';
+import { ButtonModule } from 'primeng/button';
+import { PanelModule } from 'primeng/panel';
+import { BaseComponent,TableConfig } from '../../Shared/base/base.component';
+import { DropdownComponent } from '../../Shared/Components/dropdown/dropdown.component';
+import { InputStringComponent } from '../../Shared/Components/input-string/input-string.component';
 import { HemoPageScope } from '../../core/hemo/hemo-page-scope';
 import { HemoCompanyHttp } from '../../core/api/hemo-company-http';
 import { BankPageAccess } from './bank-page-access';
@@ -14,7 +18,7 @@ import { BLOOD_GROUPS,fa,message,downloadCsv } from '../../shared/admission-util
 import { REQUEST_PRODUCTS,productLabel,RequestDetail,RequestRow,RequestPage } from '../blood-requests/blood-request-model';
 import { UNIT_STATUS,UnitRow,BankPage,InventoryFilters,statusLabel } from './bank-model';
 import { bankDateTime } from './bank-time';
-@Component({standalone:true,providers:[HemoPageScope,HemoCompanyHttp,BloodBankService,BloodRequestsService,BankPageAccess,RequestPageAccess],imports:[FormsModule,RouterLink,MatButtonModule,RequestStateComponent],templateUrl:'./bank-inventory.component.html'})
+@Component({standalone:true,providers:[HemoPageScope,HemoCompanyHttp,BloodBankService,BloodRequestsService,BankPageAccess,RequestPageAccess],imports:[FormsModule,RouterLink,ButtonModule,PanelModule,BaseComponent,DropdownComponent,InputStringComponent,RequestStateComponent],templateUrl:'./bank-inventory.component.html'})
 export class BankInventoryComponent implements OnInit,OnDestroy{
  readonly scope=inject(HemoPageScope);readonly auth=inject(BankPageAccess);readonly requestAccess=inject(RequestPageAccess);private api=inject(BloodBankService);private requests=inject(BloodRequestsService);private route=inject(ActivatedRoute);
  readonly mode=this.route.snapshot.data['mode']??'inventory';readonly title=this.mode==='lab'?'آزمایش و Crossmatch':this.mode==='thaw'?'ذوب فرآورده‌ها':'مدیریت موجودی بانک خون';
@@ -22,6 +26,10 @@ export class BankInventoryComponent implements OnInit,OnDestroy{
  readonly busy=signal(false);readonly error=signal<string|null>(null);readonly queueBusy=signal(false);readonly queueError=signal<string|null>(null);readonly choosing=signal(false);readonly returning=signal(false);readonly success=signal<string|null>(null);
  readonly products=REQUEST_PRODUCTS;readonly groups=BLOOD_GROUPS;readonly statuses=[...Object.entries(UNIT_STATUS),['ThawQueue','صف ذوب'],['Expired','منقضی'],['ExpiringSoon','نزدیک انقضا (۳ روز)']];
  readonly label=statusLabel;readonly product=productLabel;readonly date=bankDateTime;readonly fa=fa;
+ readonly productOptions=[{value:'',label:'همه'},...this.products.map(p=>({value:p.code,label:p.label}))];
+ readonly groupOptions=[{value:'',label:'همه'},...this.groups.map(value=>({value,label:value}))];
+ readonly statusOptions=[{value:'',label:'همه'},...this.statuses.map(([value,label])=>({value,label}))];
+ readonly tableConfig:TableConfig[]=Array.from({length:7},()=>({Name:'',PersianName:'',FilterTypeBy:'',FilterType:0,ShowInRow:true,field:null}));
  search='';group='';productCode='';status=this.mode==='thaw'?'ThawQueue':this.mode==='lab'?'Available':'';equipment='';allocatedOnly=false;queueSearch='';requestGuid='';returnReason='';
  private filters:InventoryFilters={};private seq=0;private queueSeq=0;private selectionSeq=0;private query?:Subscription;
  canOpen(){return this.auth.bankCan('inventory')&&(this.mode==='inventory'||(this.mode==='lab'?this.auth.bankCan('test')&&this.requestAccess.requestCan('bankQueue')&&this.requestAccess.requestCan('bankDetail'):this.auth.bankCan('thaw')));}
@@ -59,10 +67,10 @@ export class BankInventoryComponent implements OnInit,OnDestroy{
      this.productCode=r.items.length===1?r.items[0].productCode:'';this.allocatedOnly=this.mode==='thaw';this.choosing.set(false);await this.load();
    }catch(e){if(current())this.error.set(message(e));}finally{if(current()){this.busy.set(false);this.choosing.set(false);}}
  }
- async load(pageNumber=1){
+ async load(pageNumber=1,applyFilters=true){
    if(!this.canOpen()||this.choosing()||this.returning())return;
    const seq=++this.seq;this.busy.set(true);this.error.set(null);this.page.set(null);
-   if(pageNumber===1)this.filters={search:this.search,product:this.productCode,group:this.group,status:this.mode==='thaw'?'ThawQueue':this.status,equipment:this.equipment,...(this.allocatedOnly&&this.requestGuid?{requestGuid:this.requestGuid}:{})};
+   if(pageNumber===1&&applyFilters)this.filters={search:this.search,product:this.productCode,group:this.group,status:this.mode==='thaw'?'ThawQueue':this.status,equipment:this.equipment,...(this.allocatedOnly&&this.requestGuid?{requestGuid:this.requestGuid}:{})};
    try{const p=await this.api.inventory({...this.filters,pageNumber,pageSize:20});if(this.current(seq))this.page.set(p);}
    catch(e){if(this.current(seq))this.error.set(message(e));}finally{if(this.current(seq))this.busy.set(false);}
  }
