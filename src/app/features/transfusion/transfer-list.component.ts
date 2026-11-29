@@ -4,7 +4,11 @@ import { Component,OnInit,OnDestroy,inject,signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Subscription } from 'rxjs';
 import { ActivatedRoute,RouterLink } from '@angular/router';
-import { MatButtonModule } from '@angular/material/button';
+import { ButtonModule } from 'primeng/button';
+import { PanelModule } from 'primeng/panel';
+import { BaseComponent,TableConfig } from '../../Shared/base/base.component';
+import { DropdownComponent } from '../../Shared/Components/dropdown/dropdown.component';
+import { InputStringComponent } from '../../Shared/Components/input-string/input-string.component';
 import { HemoPageScope } from '../../core/hemo/hemo-page-scope';
 import { HemoCompanyHttp } from '../../core/api/hemo-company-http';
 import { TransferPageAccess } from './transfer-page-access';
@@ -15,14 +19,16 @@ import { productLabel } from '../blood-requests/blood-request-model';
 import { BankPage } from '../blood-bank/bank-model';
 import { bankDateTime,toUtc } from '../blood-bank/bank-time';
 import { TransferRow,TransferFilters,STATUSES,statusClass } from './transfer-model';
-@Component({standalone:true,providers:[HemoPageScope,HemoCompanyHttp,TransfusionService,TransferPageAccess],imports:[DateInputComponent,HemoPickerDatePipe,FormsModule,RouterLink,MatButtonModule,RequestStateComponent],templateUrl:'./transfer-list.component.html'})
+@Component({standalone:true,providers:[HemoPageScope,HemoCompanyHttp,TransfusionService,TransferPageAccess],imports:[DateInputComponent,HemoPickerDatePipe,FormsModule,RouterLink,ButtonModule,PanelModule,BaseComponent,DropdownComponent,InputStringComponent,RequestStateComponent],templateUrl:'./transfer-list.component.html'})
 export class TransferListComponent implements OnInit,OnDestroy{
  readonly pickerToJalali=pickerToJalali;
  readonly scope=inject(HemoPageScope);readonly auth=inject(TransferPageAccess);private api=inject(TransfusionService);private route=inject(ActivatedRoute);
  readonly mode=this.route.snapshot.data['mode']??'tasks';
  readonly title=({tasks:'کارتابل تحویل و تزریق',vitals:'پایش علائم حیاتی',monitoring:'کارتابل پایش پزشک',returns:'مدیریت مرجوعی فرآورده',records:'پرونده و گزارش تزریق'} as Record<string,string>)[this.mode]??'حواله‌ها';
  readonly page=signal<BankPage<TransferRow>|null>(null);readonly busy=signal(false);readonly error=signal<string|null>(null);
- readonly statuses=STATUSES;readonly options=[['Active','در گردش'],['ReturnQueue','صف مرجوعی و توقف'],...Object.entries(STATUSES)];readonly color=statusClass;readonly fa=fa;readonly date=bankDateTime;readonly product=productLabel;
+ readonly statuses:Record<string,string>=STATUSES;readonly options=[['Active','در گردش'],['ReturnQueue','صف مرجوعی و توقف'],...Object.entries(STATUSES)];readonly color=statusClass;readonly fa=fa;readonly date=bankDateTime;readonly product=productLabel;
+ readonly statusOptions=[{value:'',label:'همه'},...this.options.map(([value,label])=>({value,label}))];
+ readonly tableConfig:TableConfig[]=Array.from({length:7},()=>({Name:'',PersianName:'',FilterTypeBy:'',FilterType:0,ShowInRow:true,field:null}));
  search='';ward='';status=this.mode==='returns'?'ReturnQueue':this.mode==='vitals'||this.mode==='monitoring'?'Active':'';fromDate='';toDate='';
  admissionGuid=this.route.snapshot.queryParamMap.get('admission')??'';requestGuid=this.route.snapshot.queryParamMap.get('request')??'';private filters:TransferFilters={};private seq=0;
  private query?:Subscription;
@@ -37,11 +43,11 @@ export class TransferListComponent implements OnInit,OnDestroy{
    });
  }
  ngOnDestroy(){this.query?.unsubscribe();this.scope.invalidate();++this.seq;this.page.set(null);this.search=this.ward=this.admissionGuid=this.requestGuid='';}
- async load(pageNumber=1){
+ async load(pageNumber=1,applyFilters=true){
    if(!this.canOpen())return;
    const seq=++this.seq;this.busy.set(true);this.error.set(null);this.page.set(null);
    try{
-     if(pageNumber===1){
+     if(pageNumber===1&&applyFilters){
        const from=this.fromDate?toUtc(this.fromDate,'00:00'):undefined,to=this.toDate?new Date(Date.parse(toUtc(this.toDate,'23:59'))+59999).toISOString():undefined;
        if(from&&to&&Date.parse(from)>Date.parse(to))throw new Error('بازه تاریخ معتبر نیست.');
        this.filters={search:this.search,ward:this.ward,status:this.fixedStatus()??this.status,admissionGuid:this.admissionGuid||undefined,requestGuid:this.requestGuid||undefined,...(from?{from}:{}),...(to?{to}:{})};
