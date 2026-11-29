@@ -1,5 +1,5 @@
 
-import { Component, EventEmitter, Input, OnInit, Output } from '@angular/core';
+import { Component, EventEmitter, Input, OnInit, Output, inject } from '@angular/core';
 import { ControlContainer, FormsModule, NgForm } from '@angular/forms';
 import { NgIf } from '@angular/common';
 import { MatDatepicker, MatDatepickerModule } from '@angular/material/datepicker';
@@ -9,7 +9,7 @@ import { StaticFunctions } from '../../Services/StaticFunctions';
 @Component({
   selector: 'app-date-input',
   templateUrl: './date-input.component.html',
-  viewProviders: [{ provide: ControlContainer, useExisting: NgForm }],
+  viewProviders: [{ provide: ControlContainer, useFactory: () => inject(NgForm, {optional: true, skipSelf: true}) }],
   styleUrls: ['./date-input.component.css'],
   imports: [
     NgIf,
@@ -22,6 +22,7 @@ import { StaticFunctions } from '../../Services/StaticFunctions';
 export class DateInputComponent implements OnInit {
 
 
+  @Input() Standalone = false;
   @Input() ReadOnly: boolean = false
   @Input() Submitted: boolean = false
   @Input() Required: boolean = false
