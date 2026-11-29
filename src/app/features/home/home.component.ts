@@ -25,8 +25,13 @@ export class HomeComponent implements OnInit,OnDestroy{
  readonly sections=signal<DashboardSection[]>([]);readonly busy=signal(false);readonly updated=signal<Date|null>(null);
  readonly trends=signal<Trend[]>([]);readonly trendErrors=signal<string[]>([]);readonly trendBusy=signal(false);readonly trendRange=signal('');
  readonly fa=fa;readonly bar=bar;
- private readonly host=inject(ElementRef<HTMLElement>);
- jumpTo(id:string){if(!this.scope.isCurrent()||!this.sections().some(s=>s.id===id))return;const section=Array.from(this.host.nativeElement.querySelectorAll<HTMLElement>('[data-module]')).find(e=>e.dataset['module']===id);if(section){section.focus({preventScroll:true});section.scrollIntoView({block:'start'});}}
+ private readonly host:HTMLElement=inject(ElementRef).nativeElement as HTMLElement;
+ jumpTo(id:string){
+   if(!this.scope.isCurrent()||!this.sections().some(s=>s.id===id))return;
+   const sections=this.host.querySelectorAll<HTMLElement>('[data-module]');
+   const section=Array.from(sections).find(e=>e.dataset['module']===id);
+   if(section){section.focus({preventScroll:true});section.scrollIntoView({block:'start'});}
+ }
  readonly checkingLinks=signal(false);readonly checkedLinks=signal(false);private permitted=signal<ReadonlySet<string>>(new Set());private generation=0;
  private current(g:number){return this.scope.isCurrent()&&g===this.generation;}
  canNavigate(path:string){return this.scope.isCurrent()&&this.permitted().has(path);}
