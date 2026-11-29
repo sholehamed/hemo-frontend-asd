@@ -1,3 +1,5 @@
+import { DateAdapter,MAT_DATE_FORMATS,MAT_DATE_LOCALE } from '@angular/material/core';
+import { MaterialPersianDateAdapter,PERSIAN_DATE_FORMATS } from '../../../tools/material.persian-date.adapter';
 import {TestBed} from '@angular/core/testing';
 import {ActivatedRoute,Router,convertToParamMap,provideRouter} from '@angular/router';
 import {provideHttpClient} from '@angular/common/http';
@@ -23,7 +25,7 @@ describe('R02 scoped equipment operations',()=>{
  const page={data:[row],pageNumber:1,totalCount:1,totalPages:1,hasPreviousPage:false,hasNextPage:false};
  beforeEach(()=>{
    current=true;params=new BehaviorSubject(convertToParamMap({guid:'eq-a'}));query=new BehaviorSubject(convertToParamMap({}));
-   TestBed.configureTestingModule({providers:[provideRouter([]),provideNoopAnimations(),provideHttpClient(),provideHttpClientTesting(),
+   TestBed.configureTestingModule({providers:[{provide:DateAdapter,useClass:MaterialPersianDateAdapter,deps:[MAT_DATE_LOCALE]},{provide:MAT_DATE_FORMATS,useValue:PERSIAN_DATE_FORMATS},provideRouter([]),provideNoopAnimations(),provideHttpClient(),provideHttpClientTesting(),
      {provide:API_BASE_URL,useValue:'https://fixture.invalid'},
      {provide:HemoRoleLifecycle,useValue:{capture:()=>({}),isCurrent:()=>current}},
      {provide:ActivatedRoute,useValue:{paramMap:params.asObservable(),queryParamMap:query.asObservable(),snapshot:{data:{mode:'equipment'},get paramMap(){return params.value;},get queryParamMap(){return query.value;}}}}]});
