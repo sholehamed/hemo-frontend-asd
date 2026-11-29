@@ -4,7 +4,13 @@ import { HemoRelatedLinksComponent,RelatedLink } from '../../shared/components/h
 import { Component,OnInit,OnDestroy,inject,signal,computed } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute,RouterLink } from '@angular/router';
-import { MatButtonModule } from '@angular/material/button';
+import { ButtonModule } from 'primeng/button';
+import { PanelModule } from 'primeng/panel';
+import { InputTextModule } from 'primeng/inputtext';
+import { TextareaModule } from 'primeng/textarea';
+import { BaseComponent,TableConfig } from '../../Shared/base/base.component';
+import { InputStringComponent } from '../../Shared/Components/input-string/input-string.component';
+import { DropdownComponent } from '../../Shared/Components/dropdown/dropdown.component';
 import { HemoPageScope } from '../../core/hemo/hemo-page-scope';
 import { HemoCompanyHttp } from '../../core/api/hemo-company-http';
 import { BankPageAccess } from './bank-page-access';
@@ -18,7 +24,7 @@ import { productLabel,RequestDetail,RequestPage } from '../blood-requests/blood-
 import { UnitDetail,BankAction,BANK_ACTION,UNIT_STATUS,LAB_RESULTS,ASSESSMENTS,CONCLUSIONS,SECOND_SAMPLE,availableActions,statusLabel,LabInput } from './bank-model';
 import { bankDateTime,toUtc } from './bank-time';
 const emptyLab=()=>({sampleReference:'',secondSample:'',labelGroup:'',method:'',immediateSpin:'',phase37:'',ahg:'',dat:'',antibodyScreen:'',reportReference:'',conclusion:'',notes:''});
-@Component({standalone:true,providers:[HemoPageScope,HemoCompanyHttp,BloodBankService,BloodRequestsService,BankPageAccess,RequestPageAccess],imports:[DateInputComponent,HemoPickerDatePipe,HemoRelatedLinksComponent,FormsModule,RouterLink,MatButtonModule,RequestStateComponent],templateUrl:'./bank-unit.component.html',styleUrl:'./bank-unit.component.css'})
+@Component({standalone:true,providers:[HemoPageScope,HemoCompanyHttp,BloodBankService,BloodRequestsService,BankPageAccess,RequestPageAccess],imports:[DateInputComponent,HemoPickerDatePipe,HemoRelatedLinksComponent,FormsModule,RouterLink,ButtonModule,PanelModule,InputTextModule,TextareaModule,BaseComponent,InputStringComponent,DropdownComponent,RequestStateComponent],templateUrl:'./bank-unit.component.html',styleUrl:'./bank-unit.component.css'})
 export class BankUnitComponent implements OnInit,OnDestroy{
  readonly pickerToJalali=pickerToJalali;
  readonly scope=inject(HemoPageScope);readonly auth=inject(BankPageAccess);readonly requestAccess=inject(RequestPageAccess);private api=inject(BloodBankService);private requests=inject(BloodRequestsService);private route=inject(ActivatedRoute);
@@ -29,6 +35,12 @@ export class BankUnitComponent implements OnInit,OnDestroy{
  readonly canLab=computed(()=>{const u=this.detail()?.unit,r=this.request();return !!u&&!!r&&r.request.status==='AwaitingBank'&&this.auth.bankCan('test')&&this.requestAccess.requestCan('bankDetail')&&!u.expired&&!u.equipmentBlocked&&!r.admissionChanged&&['Available','Reserved','Ready'].includes(u.status)&&(!u.requestGuid||u.requestGuid===r.request.guid)&&r.items.some(x=>x.productCode===u.productCode);});
  readonly actionLabels=BANK_ACTION;readonly statuses=UNIT_STATUS;readonly resultLabels=LAB_RESULTS;readonly conclusions=CONCLUSIONS;readonly sampleLabels=SECOND_SAMPLE;readonly assessmentLabels=ASSESSMENTS;readonly results=Object.entries(LAB_RESULTS);readonly conclusionOptions=Object.entries(CONCLUSIONS);readonly sampleOptions=Object.entries(SECOND_SAMPLE);
  readonly product=productLabel;readonly label=statusLabel;readonly date=bankDateTime;readonly fa=fa;readonly groups=BLOOD_GROUPS;
+ readonly resultChoices=this.results.map(([value,label])=>({value,label}));
+ readonly sampleChoices=this.sampleOptions.map(([value,label])=>({value,label}));
+ readonly conclusionChoices=this.conclusionOptions.map(([value,label])=>({value,label}));
+ readonly groupChoices=this.groups.map(value=>({value,label:value}));
+ readonly queueTableConfig:TableConfig[]=Array.from({length:3},()=>({Name:'',PersianName:'',FilterTypeBy:'',FilterType:0,ShowInRow:true,field:null}));
+ private appliedQueueSearch='';
  readonly phases:{key:'immediateSpin'|'phase37'|'ahg'|'dat'|'antibodyScreen';label:string}[]=[{key:'immediateSpin',label:'فاز فوری (IS)'},{key:'phase37',label:'فاز ۳۷ درجه'},{key:'ahg',label:'فاز آنتی‌گلوبولین (AHG)'},{key:'dat',label:'Direct Coombs (DAT)'},{key:'antibodyScreen',label:'Antibody Screening'}];
  queueSearch='';reason='';method='';temperature:number|null=null;effectiveExpiry={date:'',time:''};lab=emptyLab();
  private routeSub?:Subscription;private seq=0;private selectionSeq=0;private queueSeq=0;private selectionBusy=signal(false);
@@ -40,7 +52,7 @@ export class BankUnitComponent implements OnInit,OnDestroy{
    await this.requestAccess.load();if(!this.scope.isCurrent())return;
    this.routeSub=combineLatest([this.route.paramMap,this.route.queryParamMap]).subscribe(([p,q])=>{
      ++this.seq;++this.selectionSeq;++this.queueSeq;this.guid=p.get('guid')??'';
-     this.detail.set(null);this.request.set(null);this.queue.set(null);this.queueBusy.set(false);this.selectionBusy.set(false);this.queueSearch='';this.requestError.set(null);this.success.set(null);this.clearAction();
+     this.detail.set(null);this.request.set(null);this.queue.set(null);this.queueBusy.set(false);this.selectionBusy.set(false);this.queueSearch=this.appliedQueueSearch='';this.requestError.set(null);this.success.set(null);this.clearAction();
      if(this.guid)void this.load(q.get('request'));
    });
  }
@@ -57,11 +69,12 @@ export class BankUnitComponent implements OnInit,OnDestroy{
    }catch(e){if(this.current(seq)){this.detail.set(null);this.error.set(message(e));}}
    finally{if(this.current(seq))this.busy.set(false);}
  }
- async loadQueue(pageNumber=1){
+ async loadQueue(pageNumber=1,applyFilters=true){
    if(!this.auth.bankCan('unit')||!this.requestAccess.requestCan('bankQueue')||!this.requestAccess.requestCan('bankDetail')||this.busy())return;
+   if(pageNumber===1&&applyFilters)this.appliedQueueSearch=this.queueSearch;
    const seq=++this.queueSeq;this.queueBusy.set(true);this.queue.set(null);this.requestError.set(null);
    const current=()=>this.scope.isCurrent()&&seq===this.queueSeq;
-   try{const q=await this.requests.bank({search:this.queueSearch,pageNumber,pageSize:20});if(current())this.queue.set(q);}
+   try{const q=await this.requests.bank({search:this.appliedQueueSearch,pageNumber,pageSize:20});if(current())this.queue.set(q);}
    catch(e){if(current())this.requestError.set(message(e));}finally{if(current())this.queueBusy.set(false);}
  }
  async choose(id:string,internal=false){

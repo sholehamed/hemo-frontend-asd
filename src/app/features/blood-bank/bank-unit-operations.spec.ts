@@ -87,6 +87,15 @@ describe('R02 company bank unit operations',()=>{
    expect(c.detail()?.unit.guid).toBe('unit-b');current=false;f.detectChanges();expect(f.nativeElement.textContent).not.toContain('FIXTURE-unit-b');
    const print=spyOn(window,'print');c.print();expect(print).not.toHaveBeenCalled();f.destroy();
  });
+ it('renders the shared request queue and preserves applied search during paging',async()=>{
+   const {f,c,load}=await detail({unit:true},{bankQueue:true,bankDetail:true});
+   http.expectOne(base+'/Unit/unit-a').flush(blob(unit('unit-a','Available')));await load.calls.mostRecent().returnValue;
+   const page={data:[request('request-a').request],pageNumber:1,totalCount:21,totalPages:2,hasPreviousPage:false,hasNextPage:true};
+   c.queueSearch='applied';let pending=c.loadQueue();let req=http.expectOne(requests+'/BankQueue');expect(req.request.body.search).toBe('applied');req.flush(blob(page));await pending;
+   f.detectChanges();expect(f.nativeElement.querySelector('app-base')).not.toBeNull();expect(f.nativeElement.textContent).toContain('REQ-request-a');
+   c.queueSearch='unsubmitted';pending=c.loadQueue(2,false);req=http.expectOne(requests+'/BankQueue');expect(req.request.body.search).toBe('applied');expect(req.request.body.pageNumber).toBe(2);req.flush(blob({...page,pageNumber:2}));await pending;
+   pending=c.loadQueue(1,false);req=http.expectOne(requests+'/BankQueue');expect(req.request.body.search).toBe('applied');req.flush(blob(page));await pending;f.destroy();
+ });
  it('keeps only the latest selected request and refuses reserve without an accepted test',async()=>{
    const {f,c,load}=await detail({unit:true,reserve:true,test:true},{bankQueue:true,bankDetail:true});
    http.expectOne(base+'/Unit/unit-a').flush(blob(unit('unit-a','Available')));await load.calls.mostRecent().returnValue;
