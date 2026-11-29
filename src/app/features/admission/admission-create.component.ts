@@ -2,15 +2,20 @@ import { HemoPageScope } from '../../core/hemo/hemo-page-scope';
 import { HemoCompanyHttp } from '../../core/api/hemo-company-http';
 import { AdmissionPageAccess } from './admission-page-access';
 import { Component,OnInit,OnDestroy,inject,input,signal } from '@angular/core';
-import { FormBuilder,ReactiveFormsModule,Validators } from '@angular/forms';
+import { FormBuilder,FormsModule,ReactiveFormsModule,Validators } from '@angular/forms';
 import { Router,RouterLink } from '@angular/router';
-import { MatButtonModule } from '@angular/material/button';
-import { MatCheckboxModule } from '@angular/material/checkbox';
+import { ButtonModule } from 'primeng/button';
+import { PanelModule } from 'primeng/panel';
+import { SelectModule } from 'primeng/select';
+import { TextareaModule } from 'primeng/textarea';
+import { MessageModule } from 'primeng/message';
+import { InputStringComponent } from '../../Shared/Components/input-string/input-string.component';
+import { CheckboxComponent } from '../../Shared/Components/checkbox/checkbox.component';
 import { AdmissionsService,CreateAdmission } from '../../core/api/admissions.service';
 import { RequestStateComponent } from '../../shared/components/request-state.component';
 import { isoToJalali,jalaliToIso,normalizeDigits } from '../../shared/jalali-date';
 import { BLOOD_GROUPS,isNationalId,message } from '../../shared/admission-utils';
-@Component({selector:'app-admission-create',standalone:true,providers:[HemoPageScope,HemoCompanyHttp,AdmissionsService,AdmissionPageAccess],imports:[ReactiveFormsModule,RouterLink,MatButtonModule,MatCheckboxModule,RequestStateComponent],templateUrl:'./admission-create.component.html'})
+@Component({selector:'app-admission-create',standalone:true,providers:[HemoPageScope,HemoCompanyHttp,AdmissionsService,AdmissionPageAccess],imports:[FormsModule,ReactiveFormsModule,RouterLink,ButtonModule,PanelModule,SelectModule,TextareaModule,MessageModule,InputStringComponent,CheckboxComponent,RequestStateComponent],templateUrl:'./admission-create.component.html'})
 export class AdmissionCreateComponent implements OnInit,OnDestroy{
  readonly scope=inject(HemoPageScope);readonly auth=inject(AdmissionPageAccess);
  ngOnInit(){void this.auth.load();}
@@ -24,6 +29,19 @@ export class AdmissionCreateComponent implements OnInit,OnDestroy{
    identificationType:['NationalId'],identificationNumber:[''],firstName:['',Validators.maxLength(100)],lastName:['',Validators.maxLength(100)],fatherName:['',Validators.maxLength(100)],birthDate:[''],gender:['Unknown'],mobile:['',Validators.maxLength(32)],
    hisNumber:['',[Validators.required,Validators.maxLength(64)]],ward:['',[Validators.required,Validators.maxLength(100)]],bedNumber:['',[Validators.required,Validators.maxLength(64)]],physician:['',[Validators.required,Validators.maxLength(100)]],admissionType:['Inpatient'],diagnosis:['',Validators.maxLength(500)],insurance:['',Validators.maxLength(100)],bloodGroup:[''],transfusionHistory:['Unknown'],allergy:[false],leukoreduced:[false],irradiated:[false],alloantibody:[false],notes:['',Validators.maxLength(2000)]
  });
+ readonly identificationOptions=[{value:'NationalId',label:'کد ملی'},{value:'Passport',label:'گذرنامه / شناسه اتباع'},{value:'Unknown',label:'مجهول‌الهویه'}];
+ readonly genderOptions=[{value:'Unknown',label:'نامشخص'},{value:'Female',label:'زن'},{value:'Male',label:'مرد'}];
+ readonly admissionOptions=[{value:'Inpatient',label:'بستری'},{value:'Emergency',label:'اورژانس'},{value:'Outpatient',label:'سرپایی'}];
+ readonly historyOptions=[{value:'Unknown',label:'نامشخص / بررسی نشده'},{value:'None',label:'بدون سابقه'},{value:'Previous',label:'تزریق قبلی بدون عارضه'},{value:'Reaction',label:'سابقه واکنش نامطلوب'}];
+ readonly bloodOptions=[{value:'',label:'ثبت نشده / نامشخص'},...BLOOD_GROUPS.map(value=>({value,label:value}))];
+ // Shared company controls emit values rather than implementing ControlValueAccessor.
+ // Keep the original nonNullable reactive model as the sole submission/validation source.
+ setText(key:'identificationNumber'|'firstName'|'lastName'|'fatherName'|'birthDate'|'mobile'|'hisNumber'|'ward'|'bedNumber'|'physician'|'insurance',value:unknown){
+   const control=this.form.controls[key];control.setValue(typeof value==='string'?value:'');control.markAsDirty();
+ }
+ setFlag(key:'allergy'|'leukoreduced'|'irradiated'|'alloantibody',value:unknown){
+   const control=this.form.controls[key];control.setValue(value===true);control.markAsDirty();
+ }
  identityChanged(){this.notice.set(null);this.form.controls.identificationNumber.setValue('');}
  unknown(){this.form.controls.identificationType.setValue('Unknown');this.identityChanged();}
  async lookup(){
