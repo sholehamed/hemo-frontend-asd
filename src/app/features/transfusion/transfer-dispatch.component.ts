@@ -1,7 +1,13 @@
 import { Component,OnInit,OnDestroy,inject,signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute,Router,RouterLink } from '@angular/router';
-import { MatButtonModule } from '@angular/material/button';
+import { ButtonModule } from 'primeng/button';
+import { PanelModule } from 'primeng/panel';
+import { InputText } from 'primeng/inputtext';
+import { Textarea } from 'primeng/textarea';
+import { BaseComponent,TableConfig } from '../../Shared/base/base.component';
+import { InputStringComponent } from '../../Shared/Components/input-string/input-string.component';
+import { CheckboxComponent } from '../../Shared/Components/checkbox/checkbox.component';
 import { HemoPageScope } from '../../core/hemo/hemo-page-scope';
 import { HemoCompanyHttp } from '../../core/api/hemo-company-http';
 import { TransferPageAccess } from './transfer-page-access';
@@ -13,11 +19,12 @@ import { productLabel } from '../blood-requests/blood-request-model';
 import { BankPage } from '../blood-bank/bank-model';
 import { bankDateTime } from '../blood-bank/bank-time';
 import { Candidate,CHECKS,codeMatches } from './transfer-model';
-@Component({standalone:true,providers:[HemoPageScope,HemoCompanyHttp,TransfusionService,TransferPageAccess],imports:[FormsModule,RouterLink,MatButtonModule,RequestStateComponent],templateUrl:'./transfer-dispatch.component.html'})
+@Component({standalone:true,providers:[HemoPageScope,HemoCompanyHttp,TransfusionService,TransferPageAccess],imports:[FormsModule,RouterLink,ButtonModule,PanelModule,InputText,Textarea,BaseComponent,InputStringComponent,CheckboxComponent,RequestStateComponent],templateUrl:'./transfer-dispatch.component.html'})
 export class TransferDispatchComponent implements OnInit,OnDestroy{
  readonly scope=inject(HemoPageScope);readonly auth=inject(TransferPageAccess);private api=inject(TransfusionService);private router=inject(Router);private route=inject(ActivatedRoute);
  readonly page=signal<BankPage<Candidate>|null>(null);readonly selected=signal<Candidate|null>(null);readonly busy=signal(false);readonly saving=signal(false);readonly savedGuid=signal<string|null>(null);readonly error=signal<string|null>(null);
  readonly checks=CHECKS;readonly date=bankDateTime;readonly product=productLabel;readonly fa=fa;
+ readonly tableConfig:TableConfig[]=Array.from({length:6},()=>({Name:'',PersianName:'',FilterTypeBy:'',FilterType:0,ShowInRow:true,field:null}));
  search='';requestGuid=this.route.snapshot.queryParamMap.get('request')??'';private applied='';
  flags=[false,false,false,false,false];
  form={unitCode:'',wristbandCode:'',carrierName:'',carrierCode:'',containerCode:'',temperature:null as number|null,transportIndicator:'',packCount:null as number|null,notes:''};
@@ -27,10 +34,10 @@ export class TransferDispatchComponent implements OnInit,OnDestroy{
  private clearSelection(){this.selected.set(null);this.flags=this.checks.map(()=>false);this.form={unitCode:'',wristbandCode:'',carrierName:'',carrierCode:'',containerCode:'',temperature:null,transportIndicator:'',packCount:null,notes:''};}
  async ngOnInit(){await this.auth.load();if(!this.canOpen())return;this.query=this.route.queryParamMap.subscribe(q=>{if(this.saving()||this.savedGuid())return;this.requestGuid=q.get('request')??'';this.search='';void this.load();});}
  ngOnDestroy(){this.query?.unsubscribe();this.scope.invalidate();++this.seq;this.page.set(null);this.savedGuid.set(null);this.clearSelection();this.search=this.requestGuid='';}
- async load(pageNumber=1){
+ async load(pageNumber=1,applyFilters=true){
    if(!this.canOpen()||this.saving()||this.savedGuid())return;
    const seq=++this.seq;this.clearSelection();this.page.set(null);this.busy.set(true);this.error.set(null);
-   if(pageNumber===1)this.applied=this.search;
+   if(pageNumber===1&&applyFilters)this.applied=this.search;
    try{const p=await this.api.candidates({search:this.applied,requestGuid:this.requestGuid||undefined,pageNumber,pageSize:20});if(this.current(seq))this.page.set(p);}
    catch(e){if(this.current(seq))this.error.set(message(e));}finally{if(this.current(seq))this.busy.set(false);}
  }
