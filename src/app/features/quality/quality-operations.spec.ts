@@ -1,3 +1,5 @@
+import { DateAdapter,MAT_DATE_FORMATS,MAT_DATE_LOCALE } from '@angular/material/core';
+import { MaterialPersianDateAdapter,PERSIAN_DATE_FORMATS } from '../../../tools/material.persian-date.adapter';
 import {TestBed} from '@angular/core/testing';
 import {ActivatedRoute,Router,convertToParamMap,provideRouter} from '@angular/router';
 import {provideHttpClient} from '@angular/common/http';
@@ -22,7 +24,7 @@ describe('R02 scoped quality operations',()=>{
  const facility:Facility={facilityName:'Fixture facility',accreditationCode:null,chair:null,secretary:null,officer:null,bloodCenter:null,bloodCenterCode:null,reportFooter:null,version:'AQID'};
  beforeEach(()=>{
    current=true;kind='Qc';userGuid='creator-a';params=new BehaviorSubject(convertToParamMap({guid:'record-a'}));
-   TestBed.configureTestingModule({providers:[provideRouter([]),provideNoopAnimations(),provideHttpClient(),provideHttpClientTesting(),
+   TestBed.configureTestingModule({providers:[{provide:DateAdapter,useClass:MaterialPersianDateAdapter,deps:[MAT_DATE_LOCALE]},{provide:MAT_DATE_FORMATS,useValue:PERSIAN_DATE_FORMATS},provideRouter([]),provideNoopAnimations(),provideHttpClient(),provideHttpClientTesting(),
      {provide:API_BASE_URL,useValue:'https://fixture.invalid'},
      {provide:HemoRoleLifecycle,useValue:{capture:()=>({}),isCurrent:()=>current}},
      {provide:ActivatedRoute,useValue:{paramMap:params.asObservable(),snapshot:{get data(){return {kind};},get paramMap(){return params.value;}}}}]});
