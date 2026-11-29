@@ -59,7 +59,7 @@ describe('R02 scoped bank reads',()=>{
    http.expectOne(base+'/TemperatureHistory').flush(blob({detail:'fixture'}),{status:500,statusText:'Error'});
    await load.calls.mostRecent().returnValue;f.detectChanges();
    expect(c.stats()?.available).toBe(2);expect(c.expiry().length).toBe(1);expect(c.temperatureError()).not.toBeNull();
-   expect(f.nativeElement.querySelector('app-base')).not.toBeNull();expect(f.nativeElement.textContent).toContain('FIXTURE-UNIT');f.destroy();
+   expect(f.nativeElement.textContent).toContain('FIXTURE-UNIT');f.destroy();
  });
  it('fails closed without the inventory permission',async()=>{
    const {f,c,load}=await inventory({stats:true});expect(load).not.toHaveBeenCalled();
@@ -71,6 +71,7 @@ describe('R02 scoped bank reads',()=>{
    const req=http.expectOne(base+'/Inventory');expect(req.request.body.status).toBe('Expired');req.flush(blob(page));
    await load.calls.mostRecent().returnValue;f.detectChanges();
    http.expectNone('https://fixture.invalid/Identity/BloodRequest/Capabilities');
+   expect(f.nativeElement.querySelector('app-base')).not.toBeNull();
    expect(f.nativeElement.textContent).toContain('FIXTURE-UNIT');
    expect(f.nativeElement.querySelector('a[href*="/hemo/bank/unit/"]')).not.toBeNull();
    c.status='Available';const next=c.load(2);const paged=http.expectOne(base+'/Inventory');expect(paged.request.body.status).toBe('Expired');expect(paged.request.body.pageNumber).toBe(2);

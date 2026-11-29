@@ -26,7 +26,7 @@ export class HvListComponent implements OnInit,OnDestroy{
  readonly scope=inject(HemoPageScope);readonly auth=inject(HvPageAccess);private api=inject(HemovigilanceService);private route=inject(ActivatedRoute);
  readonly mode=this.route.snapshot.data['mode']??'cases';readonly title=({cases:'پرونده واکنش‌های نامطلوب',doctor:'کارتابل بررسی پزشک',bank:'کارتابل بررسی بانک خون',rca:'کارتابل تحلیل ریشه‌ای RCA',capa:'کارتابل پیگیری CAPA'} as Record<string,string>)[this.mode];
  readonly page=signal<BankPage<CaseRow>|null>(null);readonly busy=signal(false);readonly error=signal<string|null>(null);
- readonly statuses=STATUS;readonly statusOptions=[['Open','پرونده‌های باز'],['RcaQueue','تصمیم RCA / تحلیل باز'],...Object.entries(STATUS)];readonly diagnosis=DIAGNOSES;readonly severity=SEVERITIES;readonly severityOptions=Object.entries(SEVERITIES);readonly date=bankDateTime;readonly fa=fa;readonly product=productLabel;readonly color=statusColor;
+ readonly statuses:Record<string,string>=STATUS;readonly statusOptions=[['Open','پرونده‌های باز'],['RcaQueue','تصمیم RCA / تحلیل باز'],...Object.entries(STATUS)];readonly diagnosis=DIAGNOSES;readonly severity=SEVERITIES;readonly severityOptions=Object.entries(SEVERITIES);readonly date=bankDateTime;readonly fa=fa;readonly product=productLabel;readonly color=statusColor;
  readonly statusChoices=[{value:'',label:'همه'},...this.statusOptions.map(([value,label])=>({value,label}))];
  readonly severityChoices=[{value:'',label:'همه'},...this.severityOptions.map(([value,label])=>({value,label}))];
  readonly tableConfig:TableConfig[]=Array.from({length:8},()=>({Name:'',PersianName:'',FilterTypeBy:'',FilterType:0,ShowInRow:true,field:null}));
