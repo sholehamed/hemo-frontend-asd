@@ -95,7 +95,7 @@ try {
   scenario='admission-search';
   await ap.goto(base+'/admission/list');
   await ap.locator('[data-testid="admission-search"] input').fill(his);
-  await loaded(ap,'app-admission-table p-table');
+  await loaded(ap,'app-base p-table');
   const search=waitApi(ap,'/Identity/PatientAdmission/BindPaging','POST');
   await ap.getByRole('button',{name:'جستجو',exact:true}).click();
   const result=await (await search).json();
@@ -107,7 +107,7 @@ try {
   const viewer=await open('hemo.viewer');
   await viewer.page.goto(base+'/admission/list');
   await assertText(viewer.page.locator('h1'),'فهرست بیماران بستری');
-  await loaded(viewer.page,'app-admission-table');
+  await loaded(viewer.page,'app-base');
   assert.equal(await viewer.page.locator('a[href="/admission/new"]').count(),0);
   await viewer.page.goto(base+'/admission/new');
   await viewer.page.waitForURL('**/auth/forbidden');
