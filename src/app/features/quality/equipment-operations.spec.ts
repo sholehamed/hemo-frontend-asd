@@ -56,6 +56,18 @@ describe('R02 scoped equipment operations',()=>{
  it('does not offer archive or release when incident is open',async()=>{
    const {f,c}=await open({equipmentDetail:true,equipmentArchive:true,equipmentRelease:true},detail('eq-a',[incident],1));expect(c.actions()).not.toContain('Release');expect(c.actions()).not.toContain('Archive');f.destroy();
  });
+ it('renders shared service and temperature controls without granting release',async()=>{
+   const {f,c}=await open({equipmentDetail:true,equipmentService:true,equipmentTemperature:true});
+   c.select('Service');f.detectChanges();await f.whenStable();f.detectChanges();
+   expect(f.nativeElement.querySelectorAll('app-dropdown').length).toBe(2);
+   expect(f.nativeElement.querySelectorAll('app-date-input').length).toBe(2);
+   expect(f.nativeElement.querySelectorAll('app-input-string').length).toBe(2);
+   expect(c.actions()).not.toContain('Release');
+   c.select('Temperature');f.detectChanges();await f.whenStable();f.detectChanges();
+   expect(f.nativeElement.querySelectorAll('app-checkbox').length).toBe(4);
+   expect(c.form.alarmChecked||c.form.doorChecked||c.form.powerChecked).toBeFalse();
+   await c.save();http.expectNone(base+'/EquipmentTemperature');f.destroy();
+ });
  it('requires documented due date for accepted calibration',async()=>{
    const {f,c}=await open({equipmentDetail:true,equipmentService:true});c.select('Service');c.form.kind='Calibration';c.form.result='Accepted';c.form.notes='Fixture';c.form.provider='Fixture';c.form.checks='Fixture';c.form.reference='REF';c.useNow=true;
    await c.save();expect(c.error()).not.toBeNull();http.expectNone(base+'/EquipmentService');f.destroy();
