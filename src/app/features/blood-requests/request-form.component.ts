@@ -3,7 +3,12 @@ import { HemoPickerDatePipe,pickerToJalali } from '../../shared/hemo-picker-date
 import { Component,OnInit,OnDestroy,inject,signal,computed } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute,Router,RouterLink } from '@angular/router';
-import { MatButtonModule } from '@angular/material/button';
+import { ButtonModule } from 'primeng/button';
+import { InputTextModule } from 'primeng/inputtext';
+import { TextareaModule } from 'primeng/textarea';
+import { InputStringComponent } from '../../Shared/Components/input-string/input-string.component';
+import { DropdownComponent } from '../../Shared/Components/dropdown/dropdown.component';
+import { CheckboxComponent } from '../../Shared/Components/checkbox/checkbox.component';
 import { HemoPageScope } from '../../core/hemo/hemo-page-scope';
 import { HemoCompanyHttp } from '../../core/api/hemo-company-http';
 import { RequestPageAccess } from './request-page-access';
@@ -16,7 +21,7 @@ import { RequestStateComponent } from '../../shared/components/request-state.com
 import { BLOOD_GROUPS,label,message } from '../../shared/admission-utils';
 import { isoToJalali,jalaliToIso,normalizeDigits } from '../../shared/jalali-date';
 import { RequestInput,RequestForm,RequestDetail,REQUEST_PRODUCTS,REQUEST_FORMS,PRIORITIES,blankClinical,submissionIssue,productLabel,formLabel,canEditRequest } from './blood-request-model';
-@Component({standalone:true,providers:[HemoPageScope,HemoCompanyHttp,BloodRequestsService,AdmissionsService,RequestPageAccess,AdmissionPageAccess],imports:[DateInputComponent,HemoPickerDatePipe,FormsModule,RouterLink,MatButtonModule,AdmissionPickerComponent,RequestStateComponent],templateUrl:'./request-form.component.html',styleUrl:'./request-form.component.css'})
+@Component({standalone:true,providers:[HemoPageScope,HemoCompanyHttp,BloodRequestsService,AdmissionsService,RequestPageAccess,AdmissionPageAccess],imports:[DateInputComponent,HemoPickerDatePipe,FormsModule,RouterLink,ButtonModule,InputTextModule,TextareaModule,InputStringComponent,DropdownComponent,CheckboxComponent,AdmissionPickerComponent,RequestStateComponent],templateUrl:'./request-form.component.html',styleUrl:'./request-form.component.css'})
 export class RequestFormComponent implements OnInit,OnDestroy{
  readonly pickerToJalali=pickerToJalali;
  readonly scope=inject(HemoPageScope);readonly auth=inject(RequestPageAccess);readonly admissionAccess=inject(AdmissionPageAccess);private api=inject(BloodRequestsService);private admissions=inject(AdmissionsService);private router=inject(Router);private route=inject(ActivatedRoute);
@@ -26,6 +31,11 @@ export class RequestFormComponent implements OnInit,OnDestroy{
  readonly forms=computed(()=>REQUEST_FORMS.filter(x=>x.source==='Both'||x.source===this.source()));
  readonly patient=signal<AdmissionView|null>(null);readonly existing=signal<RequestDetail|null>(null);readonly busy=signal(false);readonly error=signal<string|null>(null);readonly step=signal(1);readonly ready=signal(false);readonly persistedGuid=signal<string|null>(null);readonly saved=signal<string|null>(null);
  readonly groups=BLOOD_GROUPS;readonly products=REQUEST_PRODUCTS;readonly priorities=Object.entries(PRIORITIES);readonly productLabel=productLabel;readonly formLabel=formLabel;readonly label=label;readonly date=isoToJalali;
+ readonly priorityOptions=this.priorities.map(([value,label])=>({value,label}));
+ readonly productOptions=this.products.map(p=>({value:p.code,label:p.label}));
+ readonly bloodOptions=[{value:null,label:'نامشخص'},...this.groups.map(value=>({value,label:value}))];
+ readonly sampleOptions=[{value:'Unknown',label:'نامشخص'},{value:'Collected',label:'تهیه شده'},{value:'Sent',label:'ارسال شده'},{value:'NotSent',label:'ارسال نشده'}];
+ readonly coldChainOptions=[{value:null,label:'نامشخص'},{value:'ReportedIntact',label:'سالم گزارش شده'},{value:'Suspected',label:'مشکوک'},{value:'Interrupted',label:'قطع شده'}];
  readonly tri=[{value:null,label:'نامشخص'},{value:true,label:'بله'},{value:false,label:'خیر'}];
  readonly steps=['انتخاب بیمار و فرم','اقلام و اطلاعات بالینی','بازبینی و ثبت'];
  draft:RequestInput={patientAdmissionGuid:'',clientRequestId:'',formType:'General',priority:'Routine',items:[],clinical:blankClinical()};
