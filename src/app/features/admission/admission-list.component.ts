@@ -7,14 +7,15 @@ import { FormsModule } from '@angular/forms';
 import { ActivatedRoute,RouterLink } from '@angular/router';
 import { ButtonModule } from 'primeng/button';
 import { PanelModule } from 'primeng/panel';
-import { SelectModule } from 'primeng/select';
+import { DropdownComponent } from '../../Shared/Components/dropdown/dropdown.component';
+import { BaseComponent,TableConfig } from '../../Shared/base/base.component';
+import { TagModule } from 'primeng/tag';
 import { InputStringComponent } from '../../Shared/Components/input-string/input-string.component';
 import { AdmissionFilters,AdmissionPage,AdmissionsService,AdmissionView } from '../../core/api/admissions.service';
 import { RequestStateComponent } from '../../shared/components/request-state.component';
-import { AdmissionTableComponent } from './admission-table.component';
 import { BLOOD_GROUPS,downloadCsv,fa,label,message } from '../../shared/admission-utils';
 import { isoToJalali,normalizeDigits } from '../../shared/jalali-date';
-@Component({standalone:true,providers:[HemoPageScope,HemoCompanyHttp,AdmissionsService],imports:[FormsModule,RouterLink,ButtonModule,PanelModule,SelectModule,InputStringComponent,RequestStateComponent,AdmissionTableComponent],template:`
+@Component({standalone:true,providers:[HemoPageScope,HemoCompanyHttp,AdmissionsService],imports:[FormsModule,RouterLink,ButtonModule,PanelModule,DropdownComponent,InputStringComponent,RequestStateComponent,BaseComponent,TagModule],template:`
 @if(scope.isCurrent()){
 <div class="company-admission-pilot flex flex-col gap-4">
   <div class="flex flex-wrap items-center justify-between gap-3">
@@ -28,22 +29,31 @@ import { isoToJalali,normalizeDigits } from '../../shared/jalali-date';
     <form (ngSubmit)="load(1)">
       <div class="grid grid-cols-12 gap-4">
         <div class="col-span-12 md:col-span-6 lg:col-span-4"><app-input-string data-testid="admission-search" Label="جستجو بر اساس مشخصات" Placeholder="نام، کد ملی، شماره پرونده یا بارکد" [maxlength]="null" [Data]="search" (DataValueChange)="search=$event||''"/></div>
-        <div class="col-span-12 md:col-span-6 lg:col-span-2 flex flex-col gap-2"><label for="filter-ward">بخش بستری</label><p-select inputId="filter-ward" name="ward" [options]="wardOptions()" optionLabel="label" optionValue="value" [(ngModel)]="ward" class="w-full"/></div>
-        <div class="col-span-12 md:col-span-6 lg:col-span-2 flex flex-col gap-2"><label for="filter-identity">وضعیت هویت</label><p-select inputId="filter-identity" name="identity" [options]="identityOptions" optionLabel="label" optionValue="value" [(ngModel)]="identity" class="w-full"/></div>
-        <div class="col-span-12 md:col-span-6 lg:col-span-2 flex flex-col gap-2"><label for="filter-blood">گروه خونی</label><p-select inputId="filter-blood" name="blood" [options]="bloodOptions" optionLabel="label" optionValue="value" [(ngModel)]="blood" class="w-full"/></div>
-        <div class="col-span-12 md:col-span-6 lg:col-span-2 flex flex-col gap-2"><label for="filter-status">وضعیت بستری</label><p-select inputId="filter-status" name="status" [options]="statusOptions" optionLabel="label" optionValue="value" [(ngModel)]="status" class="w-full"/></div>
+        <div class="col-span-12 md:col-span-6 lg:col-span-2 flex flex-col gap-2"><app-dropdown data-testid="filter-ward" Label="بخش بستری" [ControlledOptions]="true" [Options]="wardOptions()" DataIdName="value" OptionName="label" [Data]="ward" (DataValueChange)="ward=$event??''"/></div>
+        <div class="col-span-12 md:col-span-6 lg:col-span-2 flex flex-col gap-2"><app-dropdown data-testid="filter-identity" Label="وضعیت هویت" [ControlledOptions]="true" [Options]="identityOptions" DataIdName="value" OptionName="label" [Data]="identity" (DataValueChange)="identity=$event??''"/></div>
+        <div class="col-span-12 md:col-span-6 lg:col-span-2 flex flex-col gap-2"><app-dropdown data-testid="filter-blood" Label="گروه خونی" [ControlledOptions]="true" [Options]="bloodOptions" DataIdName="value" OptionName="label" [Data]="blood" (DataValueChange)="blood=$event??''"/></div>
+        <div class="col-span-12 md:col-span-6 lg:col-span-2 flex flex-col gap-2"><app-dropdown data-testid="filter-status" Label="وضعیت بستری" [ControlledOptions]="true" [Options]="statusOptions" DataIdName="value" OptionName="label" [Data]="status" (DataValueChange)="status=$event??''"/></div>
       </div>
       <div class="flex flex-wrap justify-end gap-2 mt-4"><button pButton severity="secondary" [outlined]="true" type="button" (click)="reset()"><i class="pi pi-refresh"></i><span>بازنشانی</span></button><button pButton type="submit" [disabled]="busy()"><i class="pi pi-search"></i><span>جستجو</span></button></div>
     </form>
   </p-panel>
-  <p-panel header="پرونده‌های پذیرش">
-    <div class="flex flex-wrap items-center justify-between gap-2 mb-3"><span class="text-muted-color">{{fa(page()?.totalCount??0)}} پرونده</span><button pButton severity="secondary" [outlined]="true" [disabled]="exporting()||!page()?.totalCount" (click)="exportRows()"><i class="pi pi-file-excel"></i><span>خروجی CSV سازگار با اکسل</span></button></div>
-    <app-request-state [loading]="busy()||exporting()" [error]="error()"/>
-    @if(!busy()&&page()){
-      <app-admission-table [rows]="page()?.data??[]" [showActions]="can('detail')" [showIdentityAction]="can('list')&&can('detail')&&can('reviews')"/>
-      <div class="flex flex-wrap items-center justify-center gap-3 mt-3"><button pButton severity="secondary" [outlined]="true" [disabled]="!page()?.hasPreviousPage" (click)="load((page()?.pageNumber??1)-1)">قبلی</button><span>صفحه {{fa(page()?.pageNumber??1)}} از {{fa(page()?.totalPages??0)}}</span><button pButton severity="secondary" [outlined]="true" [disabled]="!page()?.hasNextPage" (click)="load((page()?.pageNumber??1)+1)">بعدی</button></div>
-    }
-  </p-panel>
+  <app-request-state [loading]="busy()||exporting()" [error]="error()"/>
+  <div class="table-wrap">
+    <app-base Name="پرونده‌های پذیرش" [ExternalPaging]="true" [ExternalPage]="page()" [ExternalLoading]="busy()" [ExternalPageSize]="20" [TableConfig]="tableConfig()" (ExternalPageChange)="load($event,false)">
+      <ng-template #Actions><div class="flex flex-wrap items-center justify-between gap-2 w-full"><span class="text-muted-color">{{fa(page()?.totalCount??0)}} پرونده</span><button pButton severity="secondary" [outlined]="true" [disabled]="exporting()||!page()?.totalCount" (click)="exportRows()"><i class="pi pi-file-excel"></i><span>خروجی CSV سازگار با اکسل</span></button></div></ng-template>
+      <ng-template #Header><tr><th>ردیف</th><th>نام بیمار / شماره پرونده</th><th>شناسه هویتی</th><th>بخش و تخت</th><th>گروه خونی</th><th>وضعیت هویت</th><th>پذیرش</th>@if(can('detail')){<th>عملیات</th>}</tr></ng-template>
+      <ng-template #Body let-a let-rowIndex="rowIndex">
+        @if(!busy()&&scope.isCurrent()){
+        <tr><td>{{fa(rowIndex+1)}}</td>
+          <td><strong>{{a.firstName}} {{a.lastName}}</strong><br><span dir="ltr" class="text-muted-color">{{a.hisNumber}}</span></td>
+          <td><span dir="ltr">{{a.identificationNumber}}</span></td><td>{{a.ward}} / {{a.bedNumber}}</td><td><strong dir="ltr">{{a.bloodGroup||'—'}}</strong></td>
+          <td><p-tag [value]="label(a.identityStatus)" [severity]="a.identityStatus==='Verified'?'success':a.identityStatus==='Mismatch'?'danger':'warn'"/>@if(a.allergy||a.alloantibody||a.transfusionHistory==='Reaction'){<br><p-tag value="هشدار سابقه" severity="danger"/>}</td>
+          <td>{{date(a.admittedAt)}}<br><small>{{label(a.status)}}</small></td>
+          @if(can('detail')){<td><div class="flex flex-wrap gap-1"><a pButton severity="info" [text]="true" [routerLink]="['/admission/detail',a.guid]"><i class="pi pi-eye"></i><span>جزئیات / مچ‌بند</span></a>@if(can('list')&&can('reviews')){<a pButton severity="secondary" [text]="true" routerLink="/admission/identity" [queryParams]="{guid:a.guid}">تطبیق</a>}</div></td>}
+        </tr>}
+      </ng-template>
+    </app-base>
+  </div>
 </div>
 }@else{<p role="alert">نقش یا نشست تغییر کرده است. <a routerLink="/">بازگشت به صفحه اصلی</a></p>}`})
 export class AdmissionListComponent implements OnInit,OnDestroy{
@@ -52,19 +62,22 @@ export class AdmissionListComponent implements OnInit,OnDestroy{
  private caps=signal<AdmissionCapabilities|null>(null);
  can(key:keyof AdmissionCapabilities){return this.scope.isCurrent()&&this.caps()?.[key]===true;}
  private route=inject(ActivatedRoute);private api=inject(AdmissionsService);readonly page=signal<AdmissionPage|null>(null);readonly wards=signal<string[]>([]);readonly busy=signal(false);readonly exporting=signal(false);readonly error=signal<string|null>(null);
- readonly groups=BLOOD_GROUPS;readonly fa=fa;search='';ward='';identity='';blood='';status='';
+ readonly groups=BLOOD_GROUPS;readonly fa=fa;readonly label=label;readonly date=isoToJalali;search='';ward='';identity='';blood='';status='';
  readonly wardOptions=computed(()=>[{value:'',label:'همه بخش‌ها'},...this.wards().map(value=>({value,label:value}))]);
  readonly identityOptions=[{value:'',label:'همه وضعیت‌ها'},{value:'Pending',label:'در انتظار تطبیق'},{value:'Verified',label:'تأیید شده'},{value:'Mismatch',label:'عدم انطباق'}];
  readonly bloodOptions=[{value:'',label:'همه گروه‌ها'},...BLOOD_GROUPS.map(value=>({value,label:value}))];
  readonly statusOptions=[{value:'',label:'همه'},{value:'Active',label:'بستری فعال'},{value:'ReadyForDischarge',label:'آماده بررسی ترخیص'}];
+ readonly tableConfig=computed<TableConfig[]>(()=>[
+   ...[['firstName','نام بیمار / شماره پرونده'],['identificationNumber','شناسه هویتی'],['ward','بخش و تخت'],['bloodGroup','گروه خونی'],['identityStatus','وضعیت هویت'],['admittedAt','پذیرش'],...(this.can('detail')?[['','عملیات']]:[])].map(([Name,PersianName])=>({Name,PersianName,FilterTypeBy:'',FilterType:0,ShowInRow:true,field:null}))
+ ]);
  private applied:AdmissionFilters={};private sequence=0;
  ngOnInit(){if(!this.scope.isCurrent())return;const q=this.route.snapshot.queryParamMap;const status=q.get('status')??'',identity=q.get('identity')??'';this.status=['Active','ReadyForDischarge'].includes(status)?status:'';this.identity=['Pending','Verified','Mismatch'].includes(identity)?identity:'';void this.load(1);void this.loadWards();}
  ngOnDestroy(){this.scope.invalidate();++this.sequence;this.page.set(null);this.wards.set([]);}
  private async loadWards(){try{const caps=await firstValueFrom(this.transport.get<AdmissionCapabilities>('/Identity/PatientAdmission/Capabilities'));if(!this.scope.isCurrent())return;this.caps.set(caps??null);if(!this.can('stats'))return;const x=await this.api.stats();if(this.scope.isCurrent())this.wards.set(x.wards.map(w=>w.name));}catch{/* optional filter; no data or grant fallback */}}
  private filters():AdmissionFilters{return {search:normalizeDigits(this.search).trim(),ward:this.ward,identityStatus:this.identity,bloodGroup:this.blood,status:this.status};}
- async load(pageNumber:number){
+ async load(pageNumber:number,applyFilters=true){
   if(!this.scope.isCurrent())return;
-  if(pageNumber===1)this.applied=this.filters();
+  if(pageNumber===1&&applyFilters)this.applied=this.filters();
   const seq=++this.sequence;this.busy.set(true);this.error.set(null);
   try{const page=await this.api.list({...this.applied,pageNumber,pageSize:20});if(this.scope.isCurrent()&&seq===this.sequence)this.page.set(page);}
   catch(e){if(this.scope.isCurrent()&&seq===this.sequence){this.error.set(message(e));this.page.set(null);}}finally{if(this.scope.isCurrent()&&seq===this.sequence)this.busy.set(false);}
