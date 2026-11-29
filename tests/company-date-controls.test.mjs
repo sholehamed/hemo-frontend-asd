@@ -18,6 +18,9 @@ test('calendar fields in HEMO use company DateInputComponent',()=>{
       const [,caption,attrs]=match;
       if(/(?:تاریخ|شمسی|مهلت اجرا|سررسید)/.test(caption)&&!/ساعت/.test(caption))violations.push(path+': '+caption);
    }
+   for(const match of source.matchAll(/@case\(\s*['"]date['"]\s*\)\s*\{\s*<([\w-]+)\b/g)){
+     if(match[1]!=='app-date-input')violations.push(path+': dynamic date field uses '+match[1]);
+   }
    for(const match of source.matchAll(/<input\b([^>]*)>/g)){
      if(/\btype=["']date(?:time-local)?["']/.test(match[1]))violations.push(path+': native calendar');
    }

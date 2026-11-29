@@ -91,6 +91,13 @@ try{
   await manager.locator('.layout-config-menu > button').first().click();
   await manager.locator('html.app-dark').waitFor({state:'attached'});
   assert.equal(await manager.locator('.module-panel').first().evaluate(e=>getComputedStyle(e).backgroundColor),'rgb(32, 43, 56)');
+  scenario='desktop-dashboard-dark-metric';
+  const metricColors=await manager.locator('.dashboard-metric:not(.attention)').first().evaluate(e=>({background:getComputedStyle(e).backgroundColor,color:getComputedStyle(e).color}));
+  assert.deepEqual(metricColors,{background:'rgb(24, 34, 47)',color:'rgb(231, 238, 247)'});
+  scenario='desktop-dashboard-section-navigation';
+  assert.equal(await manager.locator('.section-nav button').count(),7);
+  await manager.locator('.section-nav button').last().click();
+  assert.equal(await manager.evaluate(()=>document.activeElement?.getAttribute('data-module')),'quality');
   await fits(manager);await shot(manager,'dashboard-desktop-dark');
   console.log('PASS desktop dark scoped theme');
   scenario='mobile-admission-form';

@@ -1,6 +1,7 @@
 import { Component,OnInit,OnDestroy,inject,signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { MatButtonModule } from '@angular/material/button';
+import {ButtonModule} from 'primeng/button';
+
 import { HemoPageScope } from '../../core/hemo/hemo-page-scope';
 import { HemoCompanyHttp } from '../../core/api/hemo-company-http';
 import { TransferPageAccess } from './transfer-page-access';
@@ -9,7 +10,7 @@ import { RequestStateComponent } from '../../shared/components/request-state.com
 import { fa,message,downloadCsv } from '../../shared/admission-utils';
 import { bankDateTime } from '../blood-bank/bank-time';
 import { TransferRow,TransferStats,STATUSES,statusClass } from './transfer-model';
-@Component({standalone:true,providers:[HemoPageScope,HemoCompanyHttp,TransfusionService,TransferPageAccess],imports:[RouterLink,MatButtonModule,RequestStateComponent],templateUrl:'./transfer-dashboard.component.html'})
+@Component({standalone:true,providers:[HemoPageScope,HemoCompanyHttp,TransfusionService,TransferPageAccess],imports:[RouterLink,ButtonModule,RequestStateComponent],templateUrl:'./transfer-dashboard.component.html'})
 export class TransferDashboardComponent implements OnInit,OnDestroy{
  readonly scope=inject(HemoPageScope);readonly auth=inject(TransferPageAccess);private api=inject(TransfusionService);readonly stats=signal<TransferStats|null>(null);readonly recent=signal<TransferRow[]>([]);readonly busy=signal(false);readonly error=signal<string|null>(null);readonly recentError=signal<string|null>(null);
  readonly fa=fa;readonly statuses=STATUSES;readonly color=statusClass;readonly date=bankDateTime;
