@@ -1,3 +1,5 @@
+import { DateInputComponent } from '../../Shared/Components/date-input/date-input.component';
+import { HemoPickerDatePipe,pickerToJalali } from '../../shared/hemo-picker-date';
 import { Component,OnInit,OnDestroy,inject,signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Subscription } from 'rxjs';
@@ -12,8 +14,9 @@ import { fa,message,downloadCsv } from '../../shared/admission-utils';
 import { productLabel } from '../blood-requests/blood-request-model';
 import { BankPage,LabReportRow,LabHistoryFilters,CONCLUSIONS,LAB_RESULTS,SECOND_SAMPLE } from './bank-model';
 import { bankDateTime,toUtc } from './bank-time';
-@Component({standalone:true,providers:[HemoPageScope,HemoCompanyHttp,BloodBankService,BankPageAccess],imports:[FormsModule,RouterLink,MatButtonModule,RequestStateComponent],templateUrl:'./bank-lab-history.component.html'})
+@Component({standalone:true,providers:[HemoPageScope,HemoCompanyHttp,BloodBankService,BankPageAccess],imports:[DateInputComponent,HemoPickerDatePipe,FormsModule,RouterLink,MatButtonModule,RequestStateComponent],templateUrl:'./bank-lab-history.component.html'})
 export class BankLabHistoryComponent implements OnInit,OnDestroy{
+ readonly pickerToJalali=pickerToJalali;
  readonly scope=inject(HemoPageScope);readonly auth=inject(BankPageAccess);private api=inject(BloodBankService);private route=inject(ActivatedRoute);
  requestGuid=this.route.snapshot.queryParamMap.get('request');readonly page=signal<BankPage<LabReportRow>|null>(null);readonly busy=signal(false);readonly error=signal<string|null>(null);
  readonly conclusions=CONCLUSIONS;readonly options=Object.entries(CONCLUSIONS);readonly results=LAB_RESULTS;readonly samples=SECOND_SAMPLE;readonly fa=fa;readonly date=bankDateTime;readonly product=productLabel;
