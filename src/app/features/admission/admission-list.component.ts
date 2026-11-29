@@ -38,6 +38,7 @@ import { isoToJalali,normalizeDigits } from '../../shared/jalali-date';
     </form>
   </p-panel>
   <app-request-state [loading]="busy()||exporting()" [error]="error()"/>
+  @if(!busy()&&page()){
   <div class="table-wrap">
     <app-base Name="پرونده‌های پذیرش" [ExternalPaging]="true" [ExternalPage]="page()" [ExternalLoading]="busy()" [ExternalPageSize]="20" [TableConfig]="tableConfig()" (ExternalPageChange)="load($event,false)">
       <ng-template #Actions><div class="flex flex-wrap items-center justify-between gap-2 w-full"><span class="text-muted-color">{{fa(page()?.totalCount??0)}} پرونده</span><button pButton severity="secondary" [outlined]="true" [disabled]="exporting()||!page()?.totalCount" (click)="exportRows()"><i class="pi pi-file-excel"></i><span>خروجی CSV سازگار با اکسل</span></button></div></ng-template>
@@ -53,7 +54,7 @@ import { isoToJalali,normalizeDigits } from '../../shared/jalali-date';
         </tr>}
       </ng-template>
     </app-base>
-  </div>
+  </div>}
 </div>
 }@else{<p role="alert">نقش یا نشست تغییر کرده است. <a routerLink="/">بازگشت به صفحه اصلی</a></p>}`})
 export class AdmissionListComponent implements OnInit,OnDestroy{
