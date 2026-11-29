@@ -1,3 +1,4 @@
+import { MessageService } from 'primeng/api';
 import { TestBed, ComponentFixture } from '@angular/core/testing';
 import { ActivatedRoute, convertToParamMap, provideRouter } from '@angular/router';
 import { provideHttpClient } from '@angular/common/http';
@@ -26,7 +27,7 @@ describe('R02 scoped admission clinical reviews',()=>{
   });
   beforeEach(()=>{
     current=true;kind='Identity';query=new BehaviorSubject(convertToParamMap({}));
-    TestBed.configureTestingModule({providers:[provideRouter([]),provideNoopAnimations(),provideHttpClient(),provideHttpClientTesting(),
+    TestBed.configureTestingModule({providers:[MessageService,provideRouter([]),provideNoopAnimations(),provideHttpClient(),provideHttpClientTesting(),
       {provide:API_BASE_URL,useValue:'https://fixture.invalid'},
       {provide:HemoRoleLifecycle,useValue:{capture:()=>({}),isCurrent:()=>current}},
       {provide:ActivatedRoute,useValue:{queryParamMap:query.asObservable(),snapshot:{get data(){return {kind};},queryParamMap:convertToParamMap({})}}}]});

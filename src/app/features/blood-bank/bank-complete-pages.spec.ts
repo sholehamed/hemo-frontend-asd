@@ -75,6 +75,11 @@ describe('R02 remaining bank workflows',()=>{
    const {f,c,load}=await temperature({temperatureHistory:true});http.expectOne(base+'/TemperatureHistory').flush(blob(page));await load.calls.mostRecent().returnValue;
    await c.save();http.expectNone(base+'/Temperature');f.destroy();
  });
+ it('retains applied temperature filters when returning to the first page',async()=>{
+   const {f,c,load}=await temperature({temperatureHistory:true});http.expectOne(base+'/TemperatureHistory').flush(blob(page));await load.calls.mostRecent().returnValue;
+   c.equipment='applied';let task=c.load();let req=http.expectOne(base+'/TemperatureHistory');expect(req.request.body.equipment).toBe('applied');req.flush(blob(page));await task;
+   c.equipment='draft';task=c.load(1,false);req=http.expectOne(base+'/TemperatureHistory');expect(req.request.body.equipment).toBe('applied');req.flush(blob(page));await task;f.destroy();
+ });
  it('requires documented concern and permits write-only temperature without history reads',async()=>{
    const {f,c}=await temperature({temperature:true});c.form={equipmentCode:'FIXTURE',temperature:5,assessment:'Concern',notes:''};c.measured={date:'1405/09/01',time:'10:00'};
    await c.save();http.expectNone(base+'/Temperature');c.form.notes='fixture observation';spyOn(window,'confirm').and.returnValue(true);

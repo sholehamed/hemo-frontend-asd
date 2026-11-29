@@ -2,7 +2,10 @@ import { HemoRelatedLinksComponent,RelatedLink } from '../../shared/components/h
 import { Component,OnInit,OnDestroy,inject,signal,computed } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute,RouterLink } from '@angular/router';
-import { MatButtonModule } from '@angular/material/button';
+import {ButtonModule} from 'primeng/button';
+import {InputStringComponent} from '../../Shared/Components/input-string/input-string.component';
+import {CheckboxComponent} from '../../Shared/Components/checkbox/checkbox.component';
+import {TextareaModule} from 'primeng/textarea';
 import { HemoPageScope } from '../../core/hemo/hemo-page-scope';
 import { HemoCompanyHttp } from '../../core/api/hemo-company-http';
 import { RequestPageAccess } from './request-page-access';
@@ -12,7 +15,7 @@ import { RequestStateComponent } from '../../shared/components/request-state.com
 import { message,label,fa } from '../../shared/admission-utils';
 import { isoToJalali } from '../../shared/jalali-date';
 import { RequestDetail,DecisionInput,PhysicianCompletion,REQUEST_STATUS_LABEL,PRIORITIES,SPECIAL_LABELS,productLabel,formLabel,canEditRequest } from './blood-request-model';
-@Component({standalone:true,providers:[HemoPageScope,HemoCompanyHttp,BloodRequestsService,RequestPageAccess],imports:[HemoRelatedLinksComponent,FormsModule,RouterLink,MatButtonModule,RequestStateComponent],templateUrl:'./request-detail.component.html'})
+@Component({standalone:true,providers:[HemoPageScope,HemoCompanyHttp,BloodRequestsService,RequestPageAccess],imports:[HemoRelatedLinksComponent,FormsModule,RouterLink,ButtonModule,InputStringComponent,CheckboxComponent,TextareaModule,RequestStateComponent],templateUrl:'./request-detail.component.html'})
 export class RequestDetailComponent implements OnInit,OnDestroy{
  readonly scope=inject(HemoPageScope);readonly auth=inject(RequestPageAccess);private api=inject(BloodRequestsService);private route=inject(ActivatedRoute);
  readonly bank=this.route.snapshot.data['bank']===true;readonly allowed=computed(()=>this.bank?this.auth.requestCan('bankDetail'):this.auth.requestCan('detail'));
