@@ -1,3 +1,5 @@
+import { DateInputComponent } from '../../Shared/Components/date-input/date-input.component';
+import { HemoPickerDatePipe,pickerToJalali } from '../../shared/hemo-picker-date';
 import {Component,OnInit,OnDestroy,inject,signal} from '@angular/core';
 import {FormsModule} from '@angular/forms';
 import {ActivatedRoute,Router,RouterLink} from '@angular/router';
@@ -14,8 +16,9 @@ import {bankDateTime} from '../blood-bank/bank-time';
 import {productLabel} from '../blood-requests/blood-request-model';
 import {measuredFields,measuredUtc} from '../transfusion/transfer-time';
 import {Candidate,SYMPTOMS,SEVERITIES,demo} from './hv-model';
-@Component({standalone:true,providers:[HemoPageScope,HemoCompanyHttp,HemovigilanceService,HvPageAccess],imports:[FormsModule,RouterLink,MatButtonModule,RequestStateComponent],templateUrl:'./hv-create.component.html'})
+@Component({standalone:true,providers:[HemoPageScope,HemoCompanyHttp,HemovigilanceService,HvPageAccess],imports:[DateInputComponent,HemoPickerDatePipe,FormsModule,RouterLink,MatButtonModule,RequestStateComponent],templateUrl:'./hv-create.component.html'})
 export class HvCreateComponent implements OnInit,OnDestroy{
+ readonly pickerToJalali=pickerToJalali;
  readonly scope=inject(HemoPageScope);readonly auth=inject(HvPageAccess);private api=inject(HemovigilanceService);private router=inject(Router);private route=inject(ActivatedRoute);
  readonly page=signal<BankPage<Candidate>|null>(null);readonly selected=signal<Candidate|null>(null);readonly busy=signal(false);readonly saving=signal(false);readonly savedGuid=signal<string|null>(null);readonly error=signal<string|null>(null);
  readonly symptoms=Object.entries(SYMPTOMS);readonly severities=Object.entries(SEVERITIES);readonly date=bankDateTime;readonly product=productLabel;readonly fa=fa;readonly demo=demo;
