@@ -1,3 +1,5 @@
+import { DateInputComponent } from '../../Shared/Components/date-input/date-input.component';
+import { HemoPickerDatePipe,pickerToJalali } from '../../shared/hemo-picker-date';
 import { Component,OnDestroy,inject,input,output,signal,effect } from '@angular/core';
 import { HemoPageScope } from '../../core/hemo/hemo-page-scope';
 import { AdmissionPageAccess } from './admission-page-access';
@@ -7,20 +9,21 @@ import { AdmissionView,AdmissionsService } from '../../core/api/admissions.servi
 import { RequestStateComponent } from '../../shared/components/request-state.component';
 import { isoToJalali,jalaliToIso,normalizeDigits } from '../../shared/jalali-date';
 import { isNationalId,message } from '../../shared/admission-utils';
-@Component({selector:'app-patient-identity-edit',standalone:true,imports:[ReactiveFormsModule,MatButtonModule,RequestStateComponent],template:`
+@Component({selector:'app-patient-identity-edit',standalone:true,imports:[DateInputComponent,HemoPickerDatePipe,ReactiveFormsModule,MatButtonModule,RequestStateComponent],template:`
 <section class="panel"><div class="patient-title"><h2>اصلاح مشخصات هویتی بیمار</h2><button mat-stroked-button type="button" (click)="open.set(!open())">{{open()?'بستن':patient().identificationType==='Unknown'?'تعیین هویت بیمار':'ویرایش مشخصات'}}</button></div>
 @if(open()){
 <div class="notice warn">پس از اصلاح مشخصات، تطبیق هویت و بررسی سوابق قبلی باید مجدداً انجام شوند. تغییر شناسه قطعی و ادغام پرونده تکراری خودکار نیست.</div>
 <form [formGroup]="form" (ngSubmit)="save()"><div class="form-grid">
 <label>نوع شناسه<select formControlName="identificationType"><option value="Unknown">مجهول‌الهویه</option><option value="NationalId">کد ملی</option><option value="Passport">گذرنامه</option></select></label>
 <label>شناسه<input formControlName="identificationNumber" dir="ltr" maxlength="64"></label>
-<label>نام<input formControlName="firstName" maxlength="100"></label><label>نام خانوادگی<input formControlName="lastName" maxlength="100"></label><label>نام پدر<input formControlName="fatherName" maxlength="100"></label><label>تاریخ تولد جلالی<input formControlName="birthDate" placeholder="۱۳۶۵/۰۲/۱۴" dir="ltr"></label>
+<label>نام<input formControlName="firstName" maxlength="100"></label><label>نام خانوادگی<input formControlName="lastName" maxlength="100"></label><label>نام پدر<input formControlName="fatherName" maxlength="100"></label><div><app-date-input Label="تاریخ تولد جلالی" [Standalone]="true" [Data]="form.controls.birthDate.value | hemoPickerDate" (DataValueChange)="form.controls.birthDate.setValue(pickerToJalali($event))"/></div>
 <label>جنسیت<select formControlName="gender"><option value="Unknown">نامشخص</option><option value="Female">زن</option><option value="Male">مرد</option></select></label><label>تلفن همراه<input formControlName="mobile" maxlength="32" dir="ltr"></label>
 <label class="wide">دلیل مستند اصلاح *<textarea formControlName="reason" rows="3" maxlength="2000"></textarea></label></div>
 <app-request-state [loading]="busy()" [error]="error()"/><div class="actions"><button mat-flat-button class="primary-button" [disabled]="busy()||form.invalid">ثبت اصلاح هویت</button><button mat-stroked-button type="button" (click)="open.set(false)">انصراف</button></div></form>
 }
 </section>`})
 export class PatientIdentityEditComponent implements OnDestroy{
+ readonly pickerToJalali=pickerToJalali;
  private readonly scope=inject(HemoPageScope,{optional:true});private readonly access=inject(AdmissionPageAccess,{optional:true});private destroyed=false;
  private current(guid:string){return !this.destroyed&&(!this.scope||this.scope.isCurrent())&&(!this.access||this.access.can('identity'))&&this.patient().guid===guid;}
  ngOnDestroy(){this.destroyed=true;this.form.reset();}
