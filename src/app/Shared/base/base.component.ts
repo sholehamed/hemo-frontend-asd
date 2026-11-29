@@ -11,7 +11,7 @@ import {
     NgTemplateOutlet
 } from '@angular/common';
 import { HttpClient } from '@angular/common/http';
-import { Component, ContentChild, Input } from '@angular/core';
+import { Component, ContentChild, Input, Output, EventEmitter } from '@angular/core';
 import { IconFieldModule } from 'primeng/iconfield';
 import { InputIconModule } from 'primeng/inputicon';
 import { InputTextModule } from 'primeng/inputtext';
@@ -56,6 +56,14 @@ export class BaseComponent {
     @Input() sortBy: string = "Created";
     @Input() DataUrl: string = "";
     @Input() TableConfig: TableConfig[] = [];
+    // Optional controlled server paging: caller owns HTTP, filters and authorization.
+    @Input() ExternalPaging = false;
+    @Input() ExternalPage: PaginatedList | null = null;
+    @Input() ExternalLoading = false;
+    @Input() ExternalPageSize = 20;
+    @Output() ExternalPageChange = new EventEmitter<number>();
+    get displayedPage(): PaginatedList { return this.ExternalPaging ? (this.ExternalPage ?? this.emptyPage) : this.PaginatedList; }
+    private readonly emptyPage = new PaginatedList();
 
     loading: boolean = true;
 
@@ -71,6 +79,7 @@ export class BaseComponent {
     }
 
     LoadData() {
+        if (this.ExternalPaging) return;
 
         let objectKeys = Object.keys(this.Params);
         objectKeys.forEach((val) => {
@@ -91,6 +100,7 @@ export class BaseComponent {
     }
 
     onFilter(a: any) {
+        if (this.ExternalPaging) return;
 
         this.PageFilter.filters = []
         let objectKeys = Object.keys(a.filters);
@@ -111,9 +121,11 @@ export class BaseComponent {
         this.LoadData();
     }
     onLazyLoad(a: any) {
+        if (this.ExternalPaging) return;
         a.forceUpdate();
     }
     onSort(a: any) {
+        if (this.ExternalPaging) return;
 
         this.PageFilter.sortBy = a.field;
         this.PageFilter.isDescending = (a.order == 1) ? false : true;
@@ -121,6 +133,11 @@ export class BaseComponent {
         this.LoadData();
     }
     onPage(a: any) {
+        if (this.ExternalPaging) {
+            const page = Math.floor(a.first / this.ExternalPageSize) + 1;
+            if (!this.ExternalLoading && page !== this.displayedPage.pageNumber) this.ExternalPageChange.emit(page);
+            return;
+        }
 
         this.PageFilter.pageNumber = a.first / a.rows + 1;
         this.PageFilter.pageSize = a.rows;
