@@ -75,6 +75,15 @@ describe('R02 scoped hemovigilance reads',()=>{
    const req=http.expectOne(base+'/List');expect(req.request.body.mineCapa).toBeFalse();expect(req.request.body.status).toBe('CapaMonitoring');req.flush(blob(page));await load.calls.mostRecent().returnValue;
    expect(c.ownerOnly()).toBeFalse();f.destroy();
  });
+ it('keeps applied filters when external paging returns to page one',async()=>{
+   const {f,c,load}=await list({list:true});
+   http.expectOne(base+'/List').flush(blob(page));await load.calls.mostRecent().returnValue;
+   c.search='applied';let pending=c.load();
+   let req=http.expectOne(base+'/List');expect(req.request.body.search).toBe('applied');req.flush(blob({...page,totalPages:2,hasNextPage:true}));await pending;
+   c.search='unsubmitted';pending=c.load(2,false);
+   req=http.expectOne(base+'/List');expect(req.request.body.pageNumber).toBe(2);expect(req.request.body.search).toBe('applied');req.flush(blob({...page,pageNumber:2,totalPages:2,hasPreviousPage:true}));await pending;
+   pending=c.load(1,false);req=http.expectOne(base+'/List');expect(req.request.body.pageNumber).toBe(1);expect(req.request.body.search).toBe('applied');req.flush(blob(page));await pending;f.destroy();
+ });
  it('discards obsolete transfer-filtered response and prevents print after scope changes',async()=>{
    query.next(convertToParamMap({transfer:'transfer-a'}));
    const {f,c,load}=await list({list:true});
