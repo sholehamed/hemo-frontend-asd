@@ -1,3 +1,4 @@
+import { MessageService } from 'primeng/api';
 import { TestBed } from '@angular/core/testing';
 import { ActivatedRoute, Router, convertToParamMap, provideRouter } from '@angular/router';
 import { provideHttpClient } from '@angular/common/http';
@@ -21,7 +22,7 @@ describe('R02 admission creation and detail in company Angular19',()=>{
   const patient=(guid:string,name:string)=>({guid,firstName:name,lastName:'Fixture',hisNumber:'TEST',identificationType:'Unknown',identificationNumber:'TEST-ID',wristbandCode:'HEMO-TEST-001',birthDate:null,gender:'Unknown',admittedAt:'2026-01-01',status:'Active',identityStatus:'Pending',ward:'Ward',bedNumber:'1',physician:'Doctor',version:'v1'});
   beforeEach(()=>{
     current=true;params=new BehaviorSubject(convertToParamMap({guid:a}));
-    TestBed.configureTestingModule({providers:[provideRouter([]),provideNoopAnimations(),provideHttpClient(),provideHttpClientTesting(),
+    TestBed.configureTestingModule({providers:[MessageService,provideRouter([]),provideNoopAnimations(),provideHttpClient(),provideHttpClientTesting(),
       {provide:API_BASE_URL,useValue:'https://fixture.invalid'},
       {provide:HemoRoleLifecycle,useValue:{capture:()=>({}),isCurrent:()=>current}},
       {provide:ActivatedRoute,useValue:{paramMap:params.asObservable(),snapshot:{queryParamMap:convertToParamMap({}),paramMap:convertToParamMap({guid:a})}}}]});
@@ -38,6 +39,10 @@ describe('R02 admission creation and detail in company Angular19',()=>{
     await access.calls.mostRecent().returnValue;
     f.detectChanges();
     expect(f.componentInstance.canCreate()).toBeTrue();
+    expect(f.nativeElement.querySelectorAll('app-input-string').length).toBeGreaterThan(5);
+    expect(f.nativeElement.querySelector('p-panel')).not.toBeNull();
+    f.componentInstance.setText('hisNumber','۱۲۳');
+    expect(f.componentInstance.form.controls.hisNumber.value).toBe('۱۲۳');
     f.componentInstance.form.patchValue({identificationType:'Unknown',hisNumber:'۱۲۳',ward:'Ward',bedNumber:'1',physician:'Doctor'});
     const pending=f.componentInstance.submit();
     const r=http.expectOne(base);
