@@ -1,3 +1,5 @@
+import { DateInputComponent } from '../../Shared/Components/date-input/date-input.component';
+import { HemoPickerDatePipe,pickerToJalali } from '../../shared/hemo-picker-date';
 import { HemoRelatedLinksComponent,RelatedLink } from '../../shared/components/hemo-related-links.component';
 import { Component,OnInit,OnDestroy,inject,signal,computed } from '@angular/core';
 import { FormsModule } from '@angular/forms';
@@ -16,8 +18,9 @@ import { TransferDetail,TransferAction,VitalPhase,STATUSES,ACTIONS,PHASES,CHECKS
 import {measuredFields,measuredUtc} from './transfer-time';
 const emptyAction=()=>({unitCode:'',wristbandCode:'',notes:'',temperature:null as number|null,condition:'',receiverName:'',needleReference:'',suspectedReaction:false,volumeMl:null as number|null});
 const emptyVital=()=>({phase:'' as VitalPhase|'',systolic:null as number|null,diastolic:null as number|null,pulse:null as number|null,temperature:null as number|null,spo2:null as number|null,respiration:null as number|null,urineMl:null as number|null,rateMlPerHour:null as number|null,notes:''});
-@Component({standalone:true,providers:[HemoPageScope,HemoCompanyHttp,TransfusionService,TransferPageAccess],imports:[HemoRelatedLinksComponent,FormsModule,RouterLink,MatButtonModule,RequestStateComponent],templateUrl:'./transfer-detail.component.html',styleUrl:'./transfer-detail.component.css'})
+@Component({standalone:true,providers:[HemoPageScope,HemoCompanyHttp,TransfusionService,TransferPageAccess],imports:[DateInputComponent,HemoPickerDatePipe,HemoRelatedLinksComponent,FormsModule,RouterLink,MatButtonModule,RequestStateComponent],templateUrl:'./transfer-detail.component.html',styleUrl:'./transfer-detail.component.css'})
 export class TransferDetailComponent implements OnInit,OnDestroy{
+ readonly pickerToJalali=pickerToJalali;
  readonly scope=inject(HemoPageScope);readonly auth=inject(TransferPageAccess);private api=inject(TransfusionService);private route=inject(ActivatedRoute);
  private guid='';readonly detail=signal<TransferDetail|null>(null);readonly busy=signal(false);readonly saving=signal(false);readonly error=signal<string|null>(null);readonly success=signal<string|null>(null);
  readonly action=signal<TransferAction|null>(null);readonly actions=computed(()=>{const d=this.detail();return d?allowedActions(d,this.auth.transferCapabilities()):[];});
