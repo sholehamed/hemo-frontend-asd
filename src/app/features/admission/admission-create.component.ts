@@ -6,7 +6,7 @@ import { FormBuilder,FormsModule,ReactiveFormsModule,Validators } from '@angular
 import { Router,RouterLink } from '@angular/router';
 import { ButtonModule } from 'primeng/button';
 import { PanelModule } from 'primeng/panel';
-import { SelectModule } from 'primeng/select';
+import { DropdownComponent } from '../../Shared/Components/dropdown/dropdown.component';
 import { TextareaModule } from 'primeng/textarea';
 import { MessageModule } from 'primeng/message';
 import { InputStringComponent } from '../../Shared/Components/input-string/input-string.component';
@@ -15,7 +15,7 @@ import { AdmissionsService,CreateAdmission } from '../../core/api/admissions.ser
 import { RequestStateComponent } from '../../shared/components/request-state.component';
 import { isoToJalali,jalaliToIso,normalizeDigits } from '../../shared/jalali-date';
 import { BLOOD_GROUPS,isNationalId,message } from '../../shared/admission-utils';
-@Component({selector:'app-admission-create',standalone:true,providers:[HemoPageScope,HemoCompanyHttp,AdmissionsService,AdmissionPageAccess],imports:[FormsModule,ReactiveFormsModule,RouterLink,ButtonModule,PanelModule,SelectModule,TextareaModule,MessageModule,InputStringComponent,CheckboxComponent,RequestStateComponent],templateUrl:'./admission-create.component.html'})
+@Component({selector:'app-admission-create',standalone:true,providers:[HemoPageScope,HemoCompanyHttp,AdmissionsService,AdmissionPageAccess],imports:[FormsModule,ReactiveFormsModule,RouterLink,ButtonModule,PanelModule,DropdownComponent,TextareaModule,MessageModule,InputStringComponent,CheckboxComponent,RequestStateComponent],templateUrl:'./admission-create.component.html'})
 export class AdmissionCreateComponent implements OnInit,OnDestroy{
  readonly scope=inject(HemoPageScope);readonly auth=inject(AdmissionPageAccess);
  ngOnInit(){void this.auth.load();}
@@ -41,6 +41,12 @@ export class AdmissionCreateComponent implements OnInit,OnDestroy{
  }
  setFlag(key:'allergy'|'leukoreduced'|'irradiated'|'alloantibody',value:unknown){
    const control=this.form.controls[key];control.setValue(value===true);control.markAsDirty();
+ }
+ setChoice(key:'identificationType'|'gender'|'admissionType'|'bloodGroup'|'transfusionHistory',value:unknown){
+   if(typeof value!=='string')return;
+   const control=this.form.controls[key];if(control.value===value)return;
+   control.setValue(value);control.markAsDirty();
+   if(key==='identificationType')this.identityChanged();
  }
  identityChanged(){this.notice.set(null);this.form.controls.identificationNumber.setValue('');}
  unknown(){this.form.controls.identificationType.setValue('Unknown');this.identityChanged();}
