@@ -1,3 +1,5 @@
+import { DateInputComponent } from '../../Shared/Components/date-input/date-input.component';
+import { HemoPickerDatePipe,pickerToJalali } from '../../shared/hemo-picker-date';
 import {Component,OnInit,OnDestroy,inject,signal,computed} from '@angular/core';
 import {FormsModule} from '@angular/forms';
 import {ActivatedRoute,RouterLink} from '@angular/router';
@@ -15,8 +17,9 @@ import {measuredFields,measuredUtc} from '../transfusion/transfer-time';
 import {ASSESSMENTS} from '../blood-bank/bank-model';
 import {EquipmentDetail,Incident,CATEGORIES,EQUIPMENT_STATUS,SERVICE_KINDS,RESULTS,SHIFTS,URGENCIES,QUALITY_STATUS,equipmentActions,equipmentDue,statusColor} from './quality-model';
 const LABELS:Record<string,string>={Register:'ثبت شناسنامه',Edit:'اصلاح شناسنامه',Service:'ثبت سرویس / کالیبراسیون',Hold:'توقف فنی',Release:'تأیید مستقل بازگشت تجهیز',Archive:'آرشیو تجهیز',Temperature:'ثبت پایش دما',TemperatureHold:'توقف فنی ناشی از انحراف دما',IncidentReport:'گزارش خرابی / حادثه',IncidentResolve:'ثبت رفع نقص'};
-@Component({standalone:true,providers:[HemoPageScope,HemoCompanyHttp,QualityService,QualityPageAccess],imports:[HemoRelatedLinksComponent,FormsModule,RouterLink,MatButtonModule,RequestStateComponent],templateUrl:'./equipment-detail.component.html',styleUrl:'./quality-detail.css'})
+@Component({standalone:true,providers:[HemoPageScope,HemoCompanyHttp,QualityService,QualityPageAccess],imports:[DateInputComponent,HemoPickerDatePipe,HemoRelatedLinksComponent,FormsModule,RouterLink,MatButtonModule,RequestStateComponent],templateUrl:'./equipment-detail.component.html',styleUrl:'./quality-detail.css'})
 export class EquipmentDetailComponent implements OnInit,OnDestroy{
+ readonly pickerToJalali=pickerToJalali;
  readonly scope=inject(HemoPageScope);readonly auth=inject(QualityPageAccess);private api=inject(QualityService);private route=inject(ActivatedRoute);
  private guid='';readonly detail=signal<EquipmentDetail|null>(null);readonly busy=signal(false);readonly saving=signal(false);readonly error=signal<string|null>(null);readonly success=signal<string|null>(null);
  readonly action=signal<string>('');readonly incident=signal<Incident|null>(null);readonly actions=computed(()=>{const d=this.detail();return d?equipmentActions(d,this.auth.qualityCapabilities()):[];});
