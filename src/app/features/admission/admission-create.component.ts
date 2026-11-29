@@ -1,3 +1,5 @@
+import { DateInputComponent } from '../../Shared/Components/date-input/date-input.component';
+import { HemoPickerDatePipe,pickerToJalali } from '../../shared/hemo-picker-date';
 import { HemoPageScope } from '../../core/hemo/hemo-page-scope';
 import { HemoCompanyHttp } from '../../core/api/hemo-company-http';
 import { AdmissionPageAccess } from './admission-page-access';
@@ -15,8 +17,9 @@ import { AdmissionsService,CreateAdmission } from '../../core/api/admissions.ser
 import { RequestStateComponent } from '../../shared/components/request-state.component';
 import { isoToJalali,jalaliToIso,normalizeDigits } from '../../shared/jalali-date';
 import { BLOOD_GROUPS,isNationalId,message } from '../../shared/admission-utils';
-@Component({selector:'app-admission-create',standalone:true,providers:[HemoPageScope,HemoCompanyHttp,AdmissionsService,AdmissionPageAccess],imports:[FormsModule,ReactiveFormsModule,RouterLink,ButtonModule,PanelModule,DropdownComponent,TextareaModule,MessageModule,InputStringComponent,CheckboxComponent,RequestStateComponent],templateUrl:'./admission-create.component.html'})
+@Component({selector:'app-admission-create',standalone:true,providers:[HemoPageScope,HemoCompanyHttp,AdmissionsService,AdmissionPageAccess],imports:[DateInputComponent,HemoPickerDatePipe,FormsModule,ReactiveFormsModule,RouterLink,ButtonModule,PanelModule,DropdownComponent,TextareaModule,MessageModule,InputStringComponent,CheckboxComponent,RequestStateComponent],templateUrl:'./admission-create.component.html'})
 export class AdmissionCreateComponent implements OnInit,OnDestroy{
+ readonly pickerToJalali=pickerToJalali;
  readonly scope=inject(HemoPageScope);readonly auth=inject(AdmissionPageAccess);
  ngOnInit(){void this.auth.load();}
  ngOnDestroy(){this.scope.invalidate();this.form.reset();}
