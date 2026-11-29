@@ -1,7 +1,7 @@
 <p-panel [header]="Name">
 
     <p-table showGridlines currentPageReportTemplate="نمایش {first} تا {last} از {totalRecords} رکورد" [showCurrentPageReport]="true"
-        [value]="displayedPage.data" dataKey="guid" [rows]="ExternalPaging ? ExternalPageSize : 10" [first]="ExternalPaging ? (displayedPage.pageNumber > 0 ? (displayedPage.pageNumber-1)*ExternalPageSize : 0) : (PageFilter.pageNumber-1)*PageFilter.pageSize" [rowHover]="true"
+        [value]="displayedPage.data" dataKey="guid" [rows]="ExternalPaging ? ExternalPageSize : 10" [first]="ExternalPaging ? (displayedPage.pageNumber > 0 ? (displayedPage.pageNumber-1)*ExternalPageSize : 0) : 0" [rowHover]="true"
         [rowsPerPageOptions]="ExternalPaging ? [] : [10, 25, 50,(PaginatedList.totalCount>100)?PaginatedList.totalCount:100]"
         [paginator]="true" [lazy]="true" (onLazyLoad)="onLazyLoad($event)" (onFilter)="onFilter($event)"
         [totalRecords]="displayedPage.totalCount" (onSort)="onSort($event)" [tableStyle]="{'min-width': '50rem'}"
