@@ -75,6 +75,19 @@ describe('R02 scoped transfer operations',()=>{
    const action=spyOn(api,'action').and.callThrough();const task=c.apply();const req=http.expectOne(base+'/Witness');expect(req.request.body.version).toBe('BAUG');expect(req.request.body.guid).toBe('transfer-a');req.flush(null,{status:204,statusText:'No Content'});await action.calls.mostRecent().returnValue;
    http.expectOne(base+'/Detail/transfer-a').flush(blob(record('transfer-a','Witnessed')));await task;expect(c.detail()?.transfer.status).toBe('Witnessed');expect(c.success()).not.toBeNull();f.destroy();
  });
+ it('renders shared independent verification and vital controls without granting new actions',async()=>{
+   const {f,c,load}=await detail({detail:true,witness:true,vital:true,userGuid:'nurse-b'});
+   http.expectOne(base+'/Detail/transfer-a').flush(blob(record()));await load.calls.mostRecent().returnValue;
+   c.select('Witness');f.detectChanges();await f.whenStable();f.detectChanges();
+   expect(f.nativeElement.querySelectorAll('app-input-string').length).toBe(2);
+   expect(f.nativeElement.querySelectorAll('app-checkbox').length).toBe(6);
+   expect(f.nativeElement.querySelectorAll('app-dropdown').length).toBe(1);
+   expect(c.phaseChoices().map(p=>p.value)).toEqual(['T0']);
+   expect(c.flags.every(x=>!x)).toBeTrue();
+   expect(c.actions()).toEqual(['Witness']);
+   c.useNow=false;f.detectChanges();expect(f.nativeElement.querySelector('app-date-input')).not.toBeNull();
+   await c.apply();http.expectNone(base+'/Witness');f.destroy();
+ });
  it('records authorized vital observations with current version and clears after confirmation',async()=>{
    const {f,c,load,api}=await detail({detail:true,vital:true,userGuid:'nurse-a'});
    http.expectOne(base+'/Detail/transfer-a').flush(blob(record()));await load.calls.mostRecent().returnValue;
