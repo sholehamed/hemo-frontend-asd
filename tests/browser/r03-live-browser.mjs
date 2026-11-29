@@ -105,11 +105,17 @@ try {
 
   scenario='admission-search';
   await ap.goto(base+'/admission/list');
+  scenario='admission-search-initial-list';
+  const searchButton=ap.getByRole('button',{name:'جستجو',exact:true});
+  await searchButton.waitFor();
+  await ap.locator('app-base p-table tbody tr').first().waitFor();
+  scenario='admission-search-input';
   await ap.locator('[data-testid="admission-search"] input').fill(his);
-  await ap.locator('app-base p-table tbody tr a[href^="/admission/detail/"]').first().waitFor();
-  const search=waitApi(ap,'/Identity/PatientAdmission/BindPaging','POST');
-  await ap.getByRole('button',{name:'جستجو',exact:true}).click();
+  const search=ap.waitForResponse(r=>new URL(r.url()).pathname==='/Identity/PatientAdmission/BindPaging'&&r.request().method()==='POST'&&r.request().postDataJSON()?.search===his&&r.status()===200);
+  scenario='admission-search-submit';
+  await searchButton.click();
   const result=await (await search).json();
+  scenario='admission-search-result';
   assert.ok(result.data.some(row=>row.guid===id));
   await ap.getByText(his,{exact:true}).first().waitFor();
   console.log('PASS persisted admission appears in real search');
