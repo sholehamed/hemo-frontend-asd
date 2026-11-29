@@ -19,7 +19,7 @@
   .form-grid, .scope-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(200px,100%),1fr)); gap: 14px; align-items: start; }
   .form-grid label { display: grid; min-width: 0; gap: 5px; }
   .wide, .full { grid-column: 1 / -1; }
-  input:not([type=checkbox]):not([type=radio]), select, textarea { width: 100%; min-width: 0; max-width: 100%; min-height: 40px; padding: 8px 10px; border: 1px solid var(--hemo-border); border-radius: 7px; background: var(--hemo-bg); color: var(--hemo-text); font: inherit; }
+  input:not([type=checkbox]):not([type=radio]):not(.p-inputtext), select, textarea:not(.p-textarea) { width: 100%; min-width: 0; max-width: 100%; min-height: 40px; padding: 8px 10px; border: 1px solid var(--hemo-border); border-radius: 7px; background: var(--hemo-bg); color: var(--hemo-text); font: inherit; }
   input[type=checkbox], input[type=radio] { width: auto; flex: 0 0 auto; }
   textarea { resize: vertical; }
   input:disabled, select:disabled, textarea:disabled { background: var(--hemo-subtle); opacity: .7; }
@@ -50,9 +50,9 @@
   .checklist { display: grid; gap: 8px; }
   .checklist label { display: flex; align-items: flex-start; gap: 8px; }
   .table-wrap, .table-scroll { width: 100%; max-width: 100%; min-width: 0; overflow-x: auto; overscroll-behavior-inline: contain; }
-  table { border-collapse: collapse; width: 100%; font-size: 13px; }
-  th,td { padding: 10px; border-block-end: 1px solid var(--hemo-border); text-align: start; white-space: nowrap; }
-  th { background: var(--hemo-subtle); color: var(--hemo-muted); font-weight: 700; }
+  table:not(.p-datatable-table) { border-collapse: collapse; width: 100%; font-size: 13px; }
+  th:not(.p-datatable-table *),td:not(.p-datatable-table *) { padding: 10px; border-block-end: 1px solid var(--hemo-border); text-align: start; white-space: nowrap; }
+  th:not(.p-datatable-table *) { background: var(--hemo-subtle); color: var(--hemo-muted); font-weight: 700; }
   .status-pill { display: inline-block; padding: 3px 9px; border-radius: 14px; font-size: 12px; font-weight: 700; color: var(--hemo-text); background: var(--hemo-subtle); }
   .status-pill.Verified, .status-pill.ReadyForDischarge, .status-pill.good, .status-pill.success { color: var(--hemo-good); background: var(--hemo-good-bg); }
   .status-pill.Mismatch, .status-pill.danger, .status-pill.error { color: var(--hemo-danger); background: var(--hemo-danger-bg); }
