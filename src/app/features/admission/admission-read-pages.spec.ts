@@ -1,3 +1,4 @@
+import { MessageService } from 'primeng/api';
 import { TestBed } from '@angular/core/testing';
 import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController,provideHttpClientTesting } from '@angular/common/http/testing';
@@ -16,7 +17,7 @@ describe('R02 admission read pages in current Angular app',()=>{
   const blob=(value:unknown)=>new Blob([JSON.stringify(value)],{type:'application/json'});
   beforeEach(()=>{
     current=true;
-    TestBed.configureTestingModule({providers:[provideRouter([]),provideNoopAnimations(),provideHttpClient(),provideHttpClientTesting(),
+    TestBed.configureTestingModule({providers:[MessageService,provideRouter([]),provideNoopAnimations(),provideHttpClient(),provideHttpClientTesting(),
       {provide:API_BASE_URL,useValue:'https://fixture.invalid'},
       {provide:HemoRoleLifecycle,useValue:{capture:()=>({}),isCurrent:()=>current}}]});
     http=TestBed.inject(HttpTestingController);
@@ -36,6 +37,7 @@ describe('R02 admission read pages in current Angular app',()=>{
     await fixture.whenStable();fixture.detectChanges();
     expect(fixture.componentInstance.busy()).toBeFalse();
     expect(fixture.nativeElement.textContent).toContain('FixturePatient');
+    expect(fixture.nativeElement.querySelector('app-admission-table p-table')).not.toBeNull();
     expect(fixture.nativeElement.querySelector('a[href*="/admission/detail"]')).toBeNull();
     expect(fixture.nativeElement.querySelector('a[href*="/admission/new"]')).toBeNull();
     http.expectNone(base+'/Stats');
