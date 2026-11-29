@@ -85,6 +85,13 @@ describe('R02 scoped quality reads',()=>{
    http.expectOne(base+'/TrainingList').flush(blob(empty));await load.calls.mostRecent().returnValue;
    c.fromDate='invalid';await c.load();http.expectNone(base+'/TrainingList');expect(c.error()).not.toBeNull();f.destroy();
  });
+ it('keeps submitted quality filters on external page changes',async()=>{
+   const {f,c,load}=await start(QualityListComponent,{qcList:true});
+   http.expectOne(base+'/QcList').flush(blob(empty));await load.calls.mostRecent().returnValue;
+   f.detectChanges();await f.whenStable();f.detectChanges();expect(f.nativeElement.querySelector('app-base')).not.toBeNull();
+   c.search='applied';let task=c.load();let req=http.expectOne(base+'/QcList');expect(req.request.body.search).toBe('applied');req.flush(blob(empty));await task;
+   c.search='draft';task=c.load(1,false);req=http.expectOne(base+'/QcList');expect(req.request.body.search).toBe('applied');req.flush(blob(empty));await task;f.destroy();
+ });
  it('does not read facility without its independent permission and labels applied filters',async()=>{
    const {f,c,load}=await start(QualityDashboardComponent,{stats:true});
    const req=http.expectOne(base+'/Stats');expect(req.request.body.ward).toBe('');c.ward='New ward';req.flush(blob(stats));await load.calls.mostRecent().returnValue;

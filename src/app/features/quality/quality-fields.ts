@@ -23,3 +23,7 @@ export function payload(fields:Field[],values:Record<string,any>){const out:Reco
  if(f.key==='score')v=Number(v);if(f.type==='number'&&!Number.isFinite(v))throw new Error('عدد معتبر وارد کنید.');
  out[f.key]=v;}return out;}
 export function display(f:Field,v:unknown){if(v===null||v===undefined||v==='')return '—';if(f.type==='date')return localFields(String(v)).date;return f.options?.find(x=>x[0]===String(v))?.[1]??String(v);}
+
+// Stable references for company controlled dropdowns; preserve the string keys used by payload().
+const choiceCache=new WeakMap<Field,{value:string;label:string}[]>();
+export function fieldChoices(f:Field){let choices=choiceCache.get(f);if(!choices){choices=(f.options??[]).map(([value,label])=>({value,label}));choiceCache.set(f,choices);}return choices;}
