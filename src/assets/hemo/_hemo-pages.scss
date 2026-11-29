@@ -91,3 +91,7 @@
 @media (max-width: 580px) {
   .company-admission-pilot button[type=submit] { min-height: 44px; }
 }
+
+@media print {
+  .hemo-page .print-target app-base .p-paginator { display: none !important; }
+}
