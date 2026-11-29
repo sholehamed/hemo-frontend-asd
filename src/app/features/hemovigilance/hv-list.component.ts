@@ -1,3 +1,5 @@
+import { DateInputComponent } from '../../Shared/Components/date-input/date-input.component';
+import { HemoPickerDatePipe,pickerToJalali } from '../../shared/hemo-picker-date';
 import {Component,OnInit,OnDestroy,inject,signal} from '@angular/core';
 import {FormsModule} from '@angular/forms';
 import {Subscription} from 'rxjs';
@@ -13,8 +15,9 @@ import {BankPage} from '../blood-bank/bank-model';
 import {bankDateTime,toUtc} from '../blood-bank/bank-time';
 import {productLabel} from '../blood-requests/blood-request-model';
 import {CaseRow,Filters,STATUS,DIAGNOSES,SEVERITIES,statusColor} from './hv-model';
-@Component({standalone:true,providers:[HemoPageScope,HemoCompanyHttp,HemovigilanceService,HvPageAccess],imports:[FormsModule,RouterLink,MatButtonModule,RequestStateComponent],templateUrl:'./hv-list.component.html'})
+@Component({standalone:true,providers:[HemoPageScope,HemoCompanyHttp,HemovigilanceService,HvPageAccess],imports:[DateInputComponent,HemoPickerDatePipe,FormsModule,RouterLink,MatButtonModule,RequestStateComponent],templateUrl:'./hv-list.component.html'})
 export class HvListComponent implements OnInit,OnDestroy{
+ readonly pickerToJalali=pickerToJalali;
  readonly scope=inject(HemoPageScope);readonly auth=inject(HvPageAccess);private api=inject(HemovigilanceService);private route=inject(ActivatedRoute);
  readonly mode=this.route.snapshot.data['mode']??'cases';readonly title=({cases:'پرونده واکنش‌های نامطلوب',doctor:'کارتابل بررسی پزشک',bank:'کارتابل بررسی بانک خون',rca:'کارتابل تحلیل ریشه‌ای RCA',capa:'کارتابل پیگیری CAPA'} as Record<string,string>)[this.mode];
  readonly page=signal<BankPage<CaseRow>|null>(null);readonly busy=signal(false);readonly error=signal<string|null>(null);
