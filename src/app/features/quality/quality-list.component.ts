@@ -1,3 +1,5 @@
+import { DateInputComponent } from '../../Shared/Components/date-input/date-input.component';
+import { HemoPickerDatePipe,pickerToJalali } from '../../shared/hemo-picker-date';
 import {Component,OnInit,OnDestroy,inject,signal} from '@angular/core';
 import {FormsModule} from '@angular/forms';
 import {ActivatedRoute,Router,RouterLink} from '@angular/router';
@@ -12,8 +14,9 @@ import {BankPage} from '../blood-bank/bank-model';
 import {bankDateTime,localFields,toUtc} from '../blood-bank/bank-time';
 import {QualityKind,QualityRow,KINDS,QUALITY_STATUS,key,statusColor} from './quality-model';
 import {HEADERS,blank,payload} from './quality-fields';
-@Component({standalone:true,providers:[HemoPageScope,HemoCompanyHttp,QualityService,QualityPageAccess],imports:[FormsModule,RouterLink,MatButtonModule,RequestStateComponent],templateUrl:'./quality-list.component.html'})
+@Component({standalone:true,providers:[HemoPageScope,HemoCompanyHttp,QualityService,QualityPageAccess],imports:[DateInputComponent,HemoPickerDatePipe,FormsModule,RouterLink,MatButtonModule,RequestStateComponent],templateUrl:'./quality-list.component.html'})
 export class QualityListComponent implements OnInit,OnDestroy{
+ readonly pickerToJalali=pickerToJalali;
  readonly scope=inject(HemoPageScope);readonly auth=inject(QualityPageAccess);private api=inject(QualityService);private route=inject(ActivatedRoute);private router=inject(Router);
  readonly kind=this.route.snapshot.data['kind'] as QualityKind;readonly title=KINDS[this.kind];readonly path=this.kind.toLowerCase();readonly fields=HEADERS[this.kind];readonly key=key;
  readonly page=signal<BankPage<QualityRow>|null>(null);readonly busy=signal(false);readonly saving=signal(false);readonly creating=signal(false);readonly savedGuid=signal<string|null>(null);readonly error=signal<string|null>(null);
