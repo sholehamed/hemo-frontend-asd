@@ -23,6 +23,7 @@ export class DateInputComponent implements OnInit {
 
 
   @Input() Standalone = false;
+  clearDate(){ this.Data=null;this.OnDataValueChange(null); }
   @Input() ReadOnly: boolean = false
   @Input() Submitted: boolean = false
   @Input() Required: boolean = false
@@ -52,7 +53,7 @@ export class DateInputComponent implements OnInit {
     this.Name = StaticFunctions.GetUUID();
   }
 
-  OnDataValueChange(Data: Date) {
+  OnDataValueChange(Data: Date | null) {
     if (Data) {
       this.DataValueChange.emit(Data);
     } else {
