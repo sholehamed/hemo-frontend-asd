@@ -34,7 +34,7 @@ import { isoToJalali,normalizeDigits } from '../../shared/jalali-date';
         <div class="col-span-12 md:col-span-6 lg:col-span-2 flex flex-col gap-2"><app-dropdown data-testid="filter-blood" Label="گروه خونی" [ControlledOptions]="true" [Options]="bloodOptions" DataIdName="value" OptionName="label" [Data]="blood" (DataValueChange)="blood=$event??''"/></div>
         <div class="col-span-12 md:col-span-6 lg:col-span-2 flex flex-col gap-2"><app-dropdown data-testid="filter-status" Label="وضعیت بستری" [ControlledOptions]="true" [Options]="statusOptions" DataIdName="value" OptionName="label" [Data]="status" (DataValueChange)="status=$event??''"/></div>
       </div>
-      <div class="flex flex-wrap justify-end gap-2 mt-4"><button pButton severity="secondary" [outlined]="true" type="button" (click)="reset()"><i class="pi pi-refresh"></i><span>بازنشانی</span></button><button pButton type="submit" [disabled]="busy()"><i class="pi pi-search"></i><span>جستجو</span></button></div>
+      <div class="flex flex-wrap justify-end gap-2 mt-4"><button pButton severity="secondary" [outlined]="true" type="button" (click)="reset()"><i class="pi pi-refresh"></i><span>بازنشانی</span></button><button pButton type="submit" data-testid="admission-search-submit" aria-label="جستجو" [disabled]="busy()"><i class="pi pi-search" aria-hidden="true"></i><span>جستجو</span></button></div>
     </form>
   </p-panel>
   <app-request-state [loading]="busy()||exporting()" [error]="error()"/>
@@ -45,7 +45,7 @@ import { isoToJalali,normalizeDigits } from '../../shared/jalali-date';
       <ng-template #Header><tr><th>ردیف</th><th>نام بیمار / شماره پرونده</th><th>شناسه هویتی</th><th>بخش و تخت</th><th>گروه خونی</th><th>وضعیت هویت</th><th>پذیرش</th>@if(can('detail')){<th>عملیات</th>}</tr></ng-template>
       <ng-template #Body let-a let-rowIndex="rowIndex">
         @if(!busy()&&scope.isCurrent()){
-        <tr><td>{{fa(rowIndex+1)}}</td>
+        <tr data-testid="admission-result-row"><td>{{fa(rowIndex+1)}}</td>
           <td><strong>{{a.firstName}} {{a.lastName}}</strong><br><span dir="ltr" class="text-muted-color">{{a.hisNumber}}</span></td>
           <td><span dir="ltr">{{a.identificationNumber}}</span></td><td>{{a.ward}} / {{a.bedNumber}}</td><td><strong dir="ltr">{{a.bloodGroup||'—'}}</strong></td>
           <td><p-tag [value]="label(a.identityStatus)" [severity]="a.identityStatus==='Verified'?'success':a.identityStatus==='Mismatch'?'danger':'warn'"/>@if(a.allergy||a.alloantibody||a.transfusionHistory==='Reaction'){<br><p-tag value="هشدار سابقه" severity="danger"/>}</td>

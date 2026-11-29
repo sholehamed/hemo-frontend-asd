@@ -87,7 +87,7 @@ try{
   console.log('PASS mobile company form grid and controls');
   scenario='mobile-table';
   await admission.goto(base+'/admission/list');
-  await scoped(admission);await visible(admission,'.company-admission-pilot .table-wrap table tbody tr');
+  await scoped(admission);await visible(admission,'.company-admission-pilot app-base [data-testid="admission-result-row"]');
   assert.equal(await admission.locator('.company-admission-pilot .table-wrap').evaluate(e=>getComputedStyle(e).overflowX),'auto');
   assert.equal(await admission.locator('app-base p-table').count(),1,'Company BaseComponent missing');
   assert.equal(await admission.locator('app-dropdown').count(),4,'Company filter dropdown missing');

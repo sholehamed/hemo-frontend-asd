@@ -103,12 +103,27 @@ try {
   assert.ok(successful(admission.responses,'/Identity/PatientAdmission/'+id));
   console.log('PASS create real admission and load persisted detail');
 
-  scenario='admission-search';
-  await ap.goto(base+'/admission/list');
-  scenario='admission-search-initial-list';
-  const searchButton=ap.getByRole('button',{name:'جستجو',exact:true});
-  await searchButton.waitFor();
-  await ap.locator('app-base p-table tbody tr').first().waitFor();
+  scenario='admission-list-initial-http';
+  const [initial]=await Promise.all([
+    ap.waitForResponse(r=>new URL(r.url()).pathname==='/Identity/PatientAdmission/BindPaging'&&r.request().method()==='POST'),
+    ap.goto(base+'/admission/list')
+  ]);
+  scenario='admission-list-http-status-'+initial.status();
+  assert.equal(initial.status(),200,'Admission initial list must succeed');
+  scenario='admission-list-http-data';
+  const initialPage=await initial.json();
+  assert.ok(Array.isArray(initialPage.data)&&initialPage.data.length>0,'Initial list must contain real records');
+  scenario='admission-list-route-heading';
+  await assertText(ap.locator('.company-admission-pilot h1'),'فهرست بیماران بستری');
+  scenario='admission-list-search-button';
+  const searchButton=ap.getByTestId('admission-search-submit');
+  await searchButton.waitFor({state:'visible'});
+  scenario='admission-list-shared-table';
+  await loaded(ap,'app-base p-table');
+  scenario='admission-list-rendered-row';
+  await loaded(ap,'app-base [data-testid="admission-result-row"]');
+  scenario='admission-list-filter-ready';
+  await ap.waitForFunction(()=>{const b=document.querySelector('[data-testid="admission-search-submit"]');return b instanceof HTMLButtonElement&&!b.disabled;});
   scenario='admission-search-input';
   await ap.locator('[data-testid="admission-search"] input').fill(his);
   const search=ap.waitForResponse(r=>new URL(r.url()).pathname==='/Identity/PatientAdmission/BindPaging'&&r.request().method()==='POST'&&r.request().postDataJSON()?.search===his&&r.status()===200);
@@ -117,14 +132,14 @@ try {
   const result=await (await search).json();
   scenario='admission-search-result';
   assert.ok(result.data.some(row=>row.guid===id));
-  await ap.getByText(his,{exact:true}).first().waitFor();
+  await ap.locator('app-base [data-testid="admission-result-row"]').filter({hasText:his}).first().waitFor({state:'visible'});
   console.log('PASS persisted admission appears in real search');
 
   scenario='read-only-role';
   const viewer=await open('hemo.viewer');
   await viewer.page.goto(base+'/admission/list');
   await assertText(viewer.page.locator('h1'),'فهرست بیماران بستری');
-  await loaded(viewer.page,'app-base p-table tbody tr');
+  await loaded(viewer.page,'app-base [data-testid="admission-result-row"]');
   assert.equal(await viewer.page.locator('a[href="/admission/new"]').count(),0);
   await viewer.page.goto(base+'/admission/new');
   await viewer.page.waitForURL('**/auth/forbidden');
