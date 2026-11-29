@@ -11,7 +11,11 @@ const input=Buffer.concat(chunks);
 const sessions=JSON.parse(input.toString('utf8'));
 const existing=spawnSync(process.execPath,[fileURLToPath(new URL('./r03-live-browser.mjs',import.meta.url))],{input,encoding:'utf8',timeout:120000});
 if(existing.status!==0||!existing.stdout?.includes('R03_BROWSER_PASS')){
-  console.error('R03 baseline browser failed');process.exit(1);
+  // Only report the safe scenario name, never raw errors/headers/token/DOM.
+  const stage=existing.stderr?.match(/R03 browser failed at ([a-z0-9-]+)/)?.[1]??'unknown';
+  const passed=(existing.stdout??'').split('\n').filter(line=>/^PASS [a-zA-Z0-9 -]+$/.test(line));
+  for(const line of passed)console.log(line);
+  console.error('R03 baseline browser failed at '+stage);process.exit(1);
 }
 console.log(existing.stdout);
 const browser=await chromium.launch({headless:true});
@@ -72,6 +76,7 @@ try{
   assert.ok(await admission.locator('.admission-fields > div').first().evaluate(e=>e.getBoundingClientRect().width>=e.parentElement.clientWidth-2),'Expected full-width field on mobile');
   assert.ok(await admission.locator('app-input-string').count()>5,'Company shared input missing');
   assert.equal(await admission.locator('app-dropdown').count(),5,'Company dropdown missing');
+  assert.equal(await admission.locator('[data-testid="admission-birthDate"] app-date-input, app-date-input[data-testid="admission-birthDate"]').count(),1,'Company date picker missing');
   assert.ok(await admission.locator('p-panel').count()>=3,'Company panel missing');
   const submit=admission.getByRole('button',{name:'ثبت نهایی پرونده و پذیرش'});
   assert.ok(await submit.evaluate(e=>e.getBoundingClientRect().height>=44));
