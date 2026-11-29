@@ -73,7 +73,7 @@ try{
   assert.ok(await admission.locator('app-input-string').count()>5,'Company shared input missing');
   assert.ok(await admission.locator('p-panel').count()>=3,'Company panel missing');
   const submit=admission.getByRole('button',{name:'ثبت نهایی پرونده و پذیرش'});
-  assert.ok(await submit.evaluate(e=>e.getBoundingClientRect().height>=32)); // Standard company PrimeNG button size, not custom CSS.
+  assert.ok(await submit.evaluate(e=>e.getBoundingClientRect().height>=44));
   await fits(admission);await shot(admission,'admission-mobile');
   await admission.setViewportSize({width:1440,height:960});
   await fits(admission);await shot(admission,'admission-desktop');
