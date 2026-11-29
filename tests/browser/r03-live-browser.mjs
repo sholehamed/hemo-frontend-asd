@@ -152,6 +152,8 @@ try {
     assert.equal(item.errors.length,0,'Unexpected browser exception');
     assert.ok(!item.responses.some(r=>r.status>=500),'Server error during browser flow');
   }
+  // Private handoff to the UI runner: synthetic fixture only, never patient data or token.
+  if(process.env.HEMO_UI_FIXTURE_HANDOFF==='1')console.log('R03_FIXTURE '+JSON.stringify({id,his}));
   console.log('R03_BROWSER_PASS');
 }catch{
   // Never dump DOM, headers, sessionStorage, response bodies or tokens to CI logs.

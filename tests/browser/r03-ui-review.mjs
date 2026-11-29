@@ -9,7 +9,7 @@ const chunks=[];
 for await(const chunk of process.stdin)chunks.push(chunk);
 const input=Buffer.concat(chunks);
 const sessions=JSON.parse(input.toString('utf8'));
-const existing=spawnSync(process.execPath,[fileURLToPath(new URL('./r03-live-browser.mjs',import.meta.url))],{input,encoding:'utf8',timeout:120000});
+const existing=spawnSync(process.execPath,[fileURLToPath(new URL('./r03-live-browser.mjs',import.meta.url))],{input,encoding:'utf8',timeout:120000,env:{...process.env,HEMO_UI_FIXTURE_HANDOFF:'1'}});
 if(existing.status!==0||!existing.stdout?.includes('R03_BROWSER_PASS')){
   // Only report the safe scenario name, never raw errors/headers/token/DOM.
   const stage=existing.stderr?.match(/R03 browser failed at ([a-z0-9-]+)/)?.[1]??'unknown';
@@ -17,7 +17,12 @@ if(existing.status!==0||!existing.stdout?.includes('R03_BROWSER_PASS')){
   for(const line of passed)console.log(line);
   console.error('R03 baseline browser failed at '+stage);process.exit(1);
 }
-console.log(existing.stdout);
+const baselineLines=existing.stdout.split('\n');
+const fixtureLine=baselineLines.find(line=>line.startsWith('R03_FIXTURE '));
+const fixture=fixtureLine?JSON.parse(fixtureLine.slice('R03_FIXTURE '.length)):null;
+assert.ok(fixture&&/^[0-9a-f-]{36}$/i.test(fixture.id)&&/^FIX-BROWSER-\d+$/.test(fixture.his),'Missing synthetic fixture handoff');
+// Do not print the handoff in CI logs.
+console.log(baselineLines.filter(line=>!line.startsWith('R03_FIXTURE ')).join('\n'));
 const browser=await chromium.launch({headless:true});
 const contexts=[];
 let scenario='startup';
@@ -118,13 +123,41 @@ try{
   await admission.setViewportSize({width:1440,height:960});
   await fits(admission);await shot(admission,'admission-list-desktop');
   console.log('PASS table scroll contained within mobile layout');
-  scenario='print-wristband';
-  const detail=admission.locator('app-base a[href^="/admission/detail/"]').first();
+  scenario='print-wristband-fixture-search';
+  await admission.locator('[data-testid="admission-search"] input').fill(fixture.his);
+  const search=admission.waitForResponse(r=>new URL(r.url()).pathname==='/Identity/PatientAdmission/BindPaging'&&r.request().method()==='POST'&&r.request().postDataJSON()?.search===fixture.his);
+  await admission.getByTestId('admission-search-submit').click();
+  const searchResponse=await search;
+  assert.equal(searchResponse.status(),200);
+  assert.ok((await searchResponse.json()).data.some(row=>row.guid===fixture.id));
+  scenario='print-wristband-fixture-link';
+  const detail=admission.locator('app-base a[href="/admission/detail/'+fixture.id+'"]');
+  await detail.waitFor({state:'visible'});
+  const detailResponse=admission.waitForResponse(r=>new URL(r.url()).pathname==='/Identity/PatientAdmission/'+fixture.id&&r.request().method()==='GET');
   await detail.click();
-  scenario='print-wristband-barcode-ready';
-  await visible(admission,'app-wristband .wristband svg rect');
+  scenario='print-wristband-detail-http';
+  const response=await detailResponse;
+  assert.equal(response.status(),200);
+  const record=await response.json();
+  assert.equal(record.guid,fixture.id);
+  scenario='print-wristband-server-code';
+  assert.match(record.wristbandCode,/^HEMO-[0-9A-F]{32}$/);
+  scenario='print-wristband-detail-route';
+  await admission.waitForURL('**/admission/detail/'+fixture.id);
+  await visible(admission,'app-wristband .wristband');
+  scenario='print-wristband-render-ready';
+  await admission.waitForFunction(()=>{
+    const button=document.querySelector('[data-testid="wristband-print"]');
+    const bars=document.querySelectorAll('app-wristband .wristband svg g rect');
+    return button instanceof HTMLButtonElement&&!button.disabled&&bars.length>5;
+  });
+  scenario='print-wristband-barcode-visible';
+  await visible(admission,'app-wristband .wristband svg');
+  assert.ok(await admission.locator('app-wristband .wristband svg g rect').first().evaluate(e=>{const r=e.getBoundingClientRect();return r.width>0&&r.height>0&&getComputedStyle(e).visibility==='visible';}));
+  scenario='print-wristband-desktop-overflow';
   await fits(admission);await shot(admission,'admission-detail-desktop');
   await admission.setViewportSize({width:390,height:900});
+  scenario='print-wristband-mobile-overflow';
   await fits(admission);await shot(admission,'admission-detail-mobile');
   await admission.emulateMedia({media:'print'});
   scenario='print-wristband-hide-company-layout';
@@ -132,7 +165,7 @@ try{
   scenario='print-wristband-visible-target';
   assert.equal(await admission.locator('.wristband').evaluate(e=>getComputedStyle(e).visibility),'visible');
   scenario='print-wristband-visible-barcode';
-  assert.equal(await admission.locator('app-wristband .wristband svg rect').first().evaluate(e=>getComputedStyle(e).visibility),'visible');
+  assert.equal(await admission.locator('app-wristband .wristband svg g rect').first().evaluate(e=>getComputedStyle(e).visibility),'visible');
   scenario='print-wristband-hide-other-patient-data';
   assert.equal(await admission.locator('.company-admission-pilot h1').first().evaluate(e=>getComputedStyle(e).visibility),'hidden');
   await admission.emulateMedia({media:'screen'});

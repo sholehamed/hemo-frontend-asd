@@ -34,6 +34,18 @@ describe('R02 real wristband SVG on company Angular19',()=>{
     f.componentInstance.print();expect(print).toHaveBeenCalledTimes(1);
     f.destroy();
   });
+  it('renders actual server-format identifiers with measurable SVG bars',()=>{
+    const f=TestBed.createComponent(WristbandComponent);
+    f.componentRef.setInput('patient',patient('fixture','HEMO-0123456789ABCDEF0123456789ABCDEF'));
+    f.detectChanges();f.detectChanges();
+    const svg=f.nativeElement.querySelector('svg') as SVGElement;
+    const bars=svg.querySelectorAll('g rect');
+    expect(bars.length).toBeGreaterThan(5);
+    expect(Number(bars[0].getAttribute('width'))).toBeGreaterThan(0);
+    expect(Number(bars[0].getAttribute('height'))).toBeGreaterThan(0);
+    expect(f.nativeElement.querySelector('[data-testid="wristband-print"]').disabled).toBeFalse();
+    f.destroy();
+  });
   it('clears previous bars and refuses printing when a new patient has no barcode',()=>{
     const f=TestBed.createComponent(WristbandComponent);
     f.componentRef.setInput('patient',patient('id-a','HEMO-TEST-001'));
