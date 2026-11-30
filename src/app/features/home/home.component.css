@@ -2,7 +2,7 @@
 :host-context(.app-dark){--dashboard-link:#a3d0ff;--dashboard-current:#79baff;--dashboard-previous:#aebed0}
 .dashboard-header{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:clamp(16px,2vw,24px);border:1px solid var(--hemo-border);border-radius:12px;background:var(--hemo-bg);color:var(--hemo-text);margin-bottom:12px}
 .dashboard-header>div,.module-heading>div{min-width:0}
-.dashboard-header h1{margin:4px 0 8px;font-size:clamp(22px,3vw,30px)}
+.dashboard-header h1{color:var(--hemo-text);margin:4px 0 8px;font-size:clamp(22px,3vw,30px)}
 .dashboard-header p{margin:4px 0}
 .dashboard-actions,.section-nav{display:flex;flex-wrap:wrap;gap:8px;min-width:0}
 .dashboard-actions .p-button,.section-nav .p-button{white-space:normal;max-width:100%;text-align:center}
