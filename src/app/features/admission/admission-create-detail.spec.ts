@@ -46,17 +46,35 @@ describe('R02 admission creation and detail in company Angular19',()=>{
     expect(f.nativeElement.querySelectorAll('app-input-string').length).toBeGreaterThan(5);
     expect(f.nativeElement.querySelector('p-panel')).not.toBeNull();
     expect(f.nativeElement.querySelectorAll('app-dropdown').length).toBe(5);
+    expect(f.nativeElement.querySelector('app-physician-picker')).toBeNull();
     f.componentInstance.setText('hisNumber','۱۲۳');
     expect(f.componentInstance.form.controls.hisNumber.value).toBe('۱۲۳');
     f.componentInstance.form.patchValue({identificationType:'Unknown',hisNumber:'۱۲۳',ward:'Ward',bedNumber:'1',physician:'Doctor'});
     const pending=f.componentInstance.submit();
     const r=http.expectOne(base);
     expect(r.request.method).toBe('POST');
+    expect(r.request.body.physicianUserGuid).toBeUndefined();
     expect(r.request.body).toEqual(jasmine.objectContaining({identificationType:'Unknown',identificationNumber:'',hisNumber:'123',ward:'Ward'}));
     r.flush(blob(a),{status:201,statusText:'Created'});
     await pending;
     expect(nav).toHaveBeenCalledOnceWith(['/admission/detail',a],{queryParams:{created:1}});
     f.destroy();
+  });
+  it('sends the selected physician user GUID only when the lookup capability is granted',async()=>{
+    const f=TestBed.createComponent(AdmissionCreateComponent);
+    const access=spyOn(f.debugElement.injector.get(AdmissionPageAccess),'load').and.callThrough();
+    spyOn(TestBed.inject(Router),'navigate').and.resolveTo(true);
+    f.detectChanges();http.expectOne(base+'/Capabilities').flush(blob({...caps,physicianLookup:true}));await access.calls.mostRecent().returnValue;
+    f.detectChanges();
+    const c=f.componentInstance;
+    expect(f.nativeElement.querySelector('app-physician-picker')).not.toBeNull();
+    c.form.patchValue({identificationType:'Unknown',hisNumber:'FIX-R05',ward:'Ward',bedNumber:'1'});
+    c.pickPhysician({userGuid:b,name:'Fixture Physician'});expect(c.physicianUserGuid()).toBe(b);
+    c.setText('physician','Legacy physician');expect(c.physicianUserGuid()).toBeNull();
+    c.pickPhysician({userGuid:b,name:'Fixture Physician'});
+    const pending=c.submit();const r=http.expectOne(base);
+    expect(r.request.body).toEqual(jasmine.objectContaining({physician:'Fixture Physician',physicianUserGuid:b}));
+    r.flush(blob(a),{status:201,statusText:'Created'});await pending;f.destroy();
   });
   it('rejects denied creation and does not navigate on a stale response',async()=>{
     const f=TestBed.createComponent(AdmissionCreateComponent);
