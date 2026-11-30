@@ -26,6 +26,8 @@ export class DropdownComponent implements OnInit {
     @Input() filter: boolean = true;
     @Input() RestartInDataCountZero: boolean = true;
     @Input() Data: any;
+    // Opt-in: a supplied empty string may represent a real option (e.g. all wards).
+    @Input() ControlledOptions = false;
     @Output() DataValueChange = new EventEmitter();
     @Output() DataChange = new EventEmitter();
     @Input() DataIdName: string = "guid";
@@ -41,6 +43,7 @@ export class DropdownComponent implements OnInit {
     constructor(private http: HttpClient) {
     }
     ngModelChange(value: any) {
+        if (this.ControlledOptions && value == null) { this.DataValueChange.emit(null); this.DataChange.emit(null); return; }
         this.DataValueChange.emit(value[this.DataIdName]);
         this.DataChange.emit(value);
     }
@@ -53,6 +56,10 @@ export class DropdownComponent implements OnInit {
     }
 
     setData() {
+        if (this.ControlledOptions) {
+            this.SelectedData = this.Options.find(item => item[this.DataIdName] === this.Data) ?? null;
+            return;
+        }
         if (this.Data != null && this.Data != '' && this.Options.length > 0) {
            try {
             this.SelectedData = this.Options.find(item => { return item[this.DataIdName].toLowerCase() == this.Data.toLowerCase() })
@@ -94,6 +101,7 @@ export class DropdownComponent implements OnInit {
     }
 
     ngOnChanges(changes: any) {
+        if (this.ControlledOptions && (changes.Data || changes.Options || changes.ControlledOptions)) this.setData();
         if (changes.OptionsUrl != null) {
             this.LoadOptions(changes.OptionsUrl.currentValue);
         }

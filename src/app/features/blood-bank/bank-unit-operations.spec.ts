@@ -1,3 +1,6 @@
+import { MessageService } from 'primeng/api';
+import { DateAdapter,MAT_DATE_FORMATS,MAT_DATE_LOCALE } from '@angular/material/core';
+import { MaterialPersianDateAdapter,PERSIAN_DATE_FORMATS } from '../../../tools/material.persian-date.adapter';
 import { TestBed } from '@angular/core/testing';
 import { ActivatedRoute, Router, convertToParamMap, provideRouter } from '@angular/router';
 import { provideHttpClient } from '@angular/common/http';
@@ -23,7 +26,7 @@ describe('R02 company bank unit operations',()=>{
  const request=(guid:string):RequestDetail=>({request:{guid,requestNumber:'REQ-'+guid,patientAdmissionGuid:'patient-a',patientName:'Fixture '+guid,hisNumber:'TEST',ward:'Ward',source:'Nurse',formType:'General',priority:'Routine',status:'AwaitingBank',created:'2026-01-01',submittedAt:null,totalUnits:1,owned:false},clientRequestId:'fixture-key',version:'BAUG',bloodGroup:'O+',identityStatus:'Verified',bedNumber:'1',items:[{productCode:'RBC',quantity:1,requestedBloodGroup:null,specialInstructions:null}],clinical:blankClinical(),history:[],admissionChanged:false});
  beforeEach(()=>{
    current=true;params=new BehaviorSubject(convertToParamMap({guid:'unit-a'}));query=new BehaviorSubject(convertToParamMap({}));
-   TestBed.configureTestingModule({providers:[provideRouter([]),provideNoopAnimations(),provideHttpClient(),provideHttpClientTesting(),
+   TestBed.configureTestingModule({providers:[MessageService,{provide:DateAdapter,useClass:MaterialPersianDateAdapter,deps:[MAT_DATE_LOCALE]},{provide:MAT_DATE_FORMATS,useValue:PERSIAN_DATE_FORMATS},provideRouter([]),provideNoopAnimations(),provideHttpClient(),provideHttpClientTesting(),
      {provide:API_BASE_URL,useValue:'https://fixture.invalid'},
      {provide:HemoRoleLifecycle,useValue:{capture:()=>({}),isCurrent:()=>current}},
      {provide:ActivatedRoute,useValue:{paramMap:params.asObservable(),queryParamMap:query.asObservable(),snapshot:{data:{},get paramMap(){return params.value;},get queryParamMap(){return query.value;}}}}]});
@@ -83,6 +86,15 @@ describe('R02 company bank unit operations',()=>{
    next.flush(blob(unit('unit-b')));await second;old.flush(blob(unit()));await first;
    expect(c.detail()?.unit.guid).toBe('unit-b');current=false;f.detectChanges();expect(f.nativeElement.textContent).not.toContain('FIXTURE-unit-b');
    const print=spyOn(window,'print');c.print();expect(print).not.toHaveBeenCalled();f.destroy();
+ });
+ it('renders the shared request queue and preserves applied search during paging',async()=>{
+   const {f,c,load}=await detail({unit:true},{bankQueue:true,bankDetail:true});
+   http.expectOne(base+'/Unit/unit-a').flush(blob(unit('unit-a','Available')));await load.calls.mostRecent().returnValue;
+   const page={data:[request('request-a').request],pageNumber:1,totalCount:21,totalPages:2,hasPreviousPage:false,hasNextPage:true};
+   c.queueSearch='applied';let pending=c.loadQueue();let req=http.expectOne(requests+'/BankQueue');expect(req.request.body.search).toBe('applied');req.flush(blob(page));await pending;
+   f.detectChanges();expect(f.nativeElement.querySelector('app-base')).not.toBeNull();expect(f.nativeElement.textContent).toContain('REQ-request-a');
+   c.queueSearch='unsubmitted';pending=c.loadQueue(2,false);req=http.expectOne(requests+'/BankQueue');expect(req.request.body.search).toBe('applied');expect(req.request.body.pageNumber).toBe(2);req.flush(blob({...page,pageNumber:2}));await pending;
+   pending=c.loadQueue(1,false);req=http.expectOne(requests+'/BankQueue');expect(req.request.body.search).toBe('applied');req.flush(blob(page));await pending;f.destroy();
  });
  it('keeps only the latest selected request and refuses reserve without an accepted test',async()=>{
    const {f,c,load}=await detail({unit:true,reserve:true,test:true},{bankQueue:true,bankDetail:true});

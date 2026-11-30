@@ -1,3 +1,4 @@
+import { MessageService } from 'primeng/api';
 import { TestBed, ComponentFixture } from '@angular/core/testing';
 import { ActivatedRoute, convertToParamMap, provideRouter } from '@angular/router';
 import { provideHttpClient } from '@angular/common/http';
@@ -19,7 +20,7 @@ describe('R02 scoped blood request read pages',()=>{
   const blob=(value:unknown)=>new Blob([JSON.stringify(value)],{type:'application/json'});
   beforeEach(()=>{
     current=true;mode='list';query=new BehaviorSubject(convertToParamMap({}));
-    TestBed.configureTestingModule({providers:[provideRouter([]),provideNoopAnimations(),provideHttpClient(),provideHttpClientTesting(),
+    TestBed.configureTestingModule({providers:[MessageService,provideRouter([]),provideNoopAnimations(),provideHttpClient(),provideHttpClientTesting(),
       {provide:API_BASE_URL,useValue:'https://fixture.invalid'},
       {provide:HemoRoleLifecycle,useValue:{capture:()=>({}),isCurrent:()=>current}},
       {provide:ActivatedRoute,useValue:{queryParamMap:query.asObservable(),snapshot:{get data(){return {mode};},queryParamMap:convertToParamMap({})}}}]});
@@ -52,6 +53,7 @@ describe('R02 scoped blood request read pages',()=>{
     await load.calls.mostRecent().returnValue;f.detectChanges();
     http.expectNone(base+'/BindPaging');http.expectNone(base+'/Stats');
     expect(f.nativeElement.textContent).toContain('FixturePatient');
+    expect(f.nativeElement.querySelector('app-base')).not.toBeNull();
     expect(f.nativeElement.querySelector('a[href*="/hemo/requests/bank/request-a"]')).not.toBeNull();
     f.destroy();
   });

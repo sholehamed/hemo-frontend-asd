@@ -1,3 +1,6 @@
+import { MessageService } from 'primeng/api';
+import { DateAdapter,MAT_DATE_FORMATS,MAT_DATE_LOCALE } from '@angular/material/core';
+import { MaterialPersianDateAdapter,PERSIAN_DATE_FORMATS } from '../../../tools/material.persian-date.adapter';
 import {TestBed} from '@angular/core/testing';
 import {provideHttpClient} from '@angular/common/http';
 import {HttpTestingController,provideHttpClientTesting} from '@angular/common/http/testing';
@@ -19,7 +22,7 @@ describe('R02 scoped hemovigilance reports',()=>{
  const archived:ReportDetail={report:row,summary};
  beforeEach(()=>{
    current=true;
-   TestBed.configureTestingModule({providers:[provideNoopAnimations(),provideHttpClient(),provideHttpClientTesting(),
+   TestBed.configureTestingModule({providers:[MessageService,{provide:DateAdapter,useClass:MaterialPersianDateAdapter,deps:[MAT_DATE_LOCALE]},{provide:MAT_DATE_FORMATS,useValue:PERSIAN_DATE_FORMATS},provideNoopAnimations(),provideHttpClient(),provideHttpClientTesting(),
      {provide:API_BASE_URL,useValue:'https://fixture.invalid'},
      {provide:HemoRoleLifecycle,useValue:{capture:()=>({}),isCurrent:()=>current}}]});
    http=TestBed.inject(HttpTestingController);
@@ -40,6 +43,14 @@ describe('R02 scoped hemovigilance reports',()=>{
    const {f,c}=await start({reports:true,reportDetail:true,stats:true});
    const task=c.open('report-a');http.expectOne(base+'/ReportDetail/report-a').flush(blob(archived));await task;
    expect(c.detail()?.summary.total).toBe(2);await c.archive();await c.recordExternal();http.expectNone(base+'/Archive');http.expectNone(base+'/ReportExternal');f.destroy();
+ });
+ it('renders shared report form and server-paged archive',async()=>{
+   const {f,c}=await start({reports:true,reportDetail:true,stats:true});
+   f.detectChanges();await f.whenStable();f.detectChanges();
+   expect(f.nativeElement.querySelector('app-base')).not.toBeNull();
+   expect(f.nativeElement.querySelectorAll('app-date-input').length).toBe(2);
+   expect(f.nativeElement.querySelectorAll('app-input-string').length).toBe(3);
+   const pending=c.load(2);const req=http.expectOne(base+'/Reports');expect(req.request.body.pageNumber).toBe(2);req.flush(blob({...page,pageNumber:2}));await pending;f.destroy();
  });
  it('rejects invalid dates before requesting a preview',async()=>{
    const {f,c}=await start({reports:true,reportDetail:true,stats:true});c.form.fromDate='invalid';await c.showPreview();

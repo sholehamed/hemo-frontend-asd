@@ -1,3 +1,4 @@
+import { MessageService } from 'primeng/api';
 import { TestBed } from '@angular/core/testing';
 import { ActivatedRoute, convertToParamMap, provideRouter } from '@angular/router';
 import { provideHttpClient } from '@angular/common/http';
@@ -22,7 +23,7 @@ describe('R02 company request detail',()=>{
  const blob=(x:unknown)=>new Blob([JSON.stringify(x)],{type:'application/json'});
  beforeEach(()=>{
    current=true;bank=false;params=new BehaviorSubject(convertToParamMap({guid:'request-a'}));
-   TestBed.configureTestingModule({providers:[provideRouter([]),provideNoopAnimations(),provideHttpClient(),provideHttpClientTesting(),
+   TestBed.configureTestingModule({providers:[MessageService,provideRouter([]),provideNoopAnimations(),provideHttpClient(),provideHttpClientTesting(),
      {provide:API_BASE_URL,useValue:'https://fixture.invalid'},
      {provide:HemoRoleLifecycle,useValue:{capture:()=>({}),isCurrent:()=>current}},
      {provide:ActivatedRoute,useValue:{paramMap:params.asObservable(),snapshot:{get data(){return {bank};}}}}]});

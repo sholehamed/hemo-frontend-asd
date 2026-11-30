@@ -19,7 +19,7 @@
   .form-grid, .scope-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(200px,100%),1fr)); gap: 14px; align-items: start; }
   .form-grid label { display: grid; min-width: 0; gap: 5px; }
   .wide, .full { grid-column: 1 / -1; }
-  input:not([type=checkbox]):not([type=radio]), select, textarea { width: 100%; min-width: 0; max-width: 100%; min-height: 40px; padding: 8px 10px; border: 1px solid var(--hemo-border); border-radius: 7px; background: var(--hemo-bg); color: var(--hemo-text); font: inherit; }
+  input:not([type=checkbox]):not([type=radio]):not(.p-inputtext), select, textarea:not(.p-textarea) { width: 100%; min-width: 0; max-width: 100%; min-height: 40px; padding: 8px 10px; border: 1px solid var(--hemo-border); border-radius: 7px; background: var(--hemo-bg); color: var(--hemo-text); font: inherit; }
   input[type=checkbox], input[type=radio] { width: auto; flex: 0 0 auto; }
   textarea { resize: vertical; }
   input:disabled, select:disabled, textarea:disabled { background: var(--hemo-subtle); opacity: .7; }
@@ -50,9 +50,9 @@
   .checklist { display: grid; gap: 8px; }
   .checklist label { display: flex; align-items: flex-start; gap: 8px; }
   .table-wrap, .table-scroll { width: 100%; max-width: 100%; min-width: 0; overflow-x: auto; overscroll-behavior-inline: contain; }
-  table { border-collapse: collapse; width: 100%; font-size: 13px; }
-  th,td { padding: 10px; border-block-end: 1px solid var(--hemo-border); text-align: start; white-space: nowrap; }
-  th { background: var(--hemo-subtle); color: var(--hemo-muted); font-weight: 700; }
+  table:not(.p-datatable-table) { border-collapse: collapse; width: 100%; font-size: 13px; }
+  th:not(.p-datatable-table *),td:not(.p-datatable-table *) { padding: 10px; border-block-end: 1px solid var(--hemo-border); text-align: start; white-space: nowrap; }
+  th:not(.p-datatable-table *) { background: var(--hemo-subtle); color: var(--hemo-muted); font-weight: 700; }
   .status-pill { display: inline-block; padding: 3px 9px; border-radius: 14px; font-size: 12px; font-weight: 700; color: var(--hemo-text); background: var(--hemo-subtle); }
   .status-pill.Verified, .status-pill.ReadyForDischarge, .status-pill.good, .status-pill.success { color: var(--hemo-good); background: var(--hemo-good-bg); }
   .status-pill.Mismatch, .status-pill.danger, .status-pill.error { color: var(--hemo-danger); background: var(--hemo-danger-bg); }
@@ -82,7 +82,69 @@
   // Zero specificity for the blanket hide rule; explicit print targets must override it.
   :where(body:has(.hemo-page .print-target)) * { visibility: hidden !important; }
   .hemo-page .print-target, .hemo-page .print-target * { visibility: visible !important; }
-  .hemo-page .print-target { position: absolute; inset: 0 auto auto 0; background: white; color: #172235; }
+  .hemo-page .print-target { background: white; color: #172235; }
+  // Wristband keeps its isolated physical label layout; reports use document flow so sections cannot overlap.
+  .hemo-page .print-target.wristband { position: absolute; inset: 0 auto auto 0; }
+  body:has(.hemo-page .print-target:not(.wristband)) {
+    background: white !important;
+    // Keep only print targets, their descendants, and the ancestor path to them.
+    :where(*):not(:has(.print-target)):not(.print-target):not(.print-target *) { display: none !important; }
+    :is(.layout-wrapper,.layout-main-container,.layout-main,.hemo-page) {
+      position: static !important; margin: 0 !important; padding: 0 !important;
+      width: 100% !important; max-width: 100% !important; min-height: 0 !important;
+      height: auto !important; overflow: visible !important; transform: none !important;
+    }
+    .hemo-page {
+      --hemo-bg: #fff; --hemo-subtle: #f5f7fa; --hemo-text: #263347; --hemo-muted: #52647c;
+      --hemo-border: #dbe2e9; --hemo-accent: #11457f;
+      --hemo-danger: #9f1834; --hemo-danger-bg: #fff1f3;
+      --hemo-good: #11624b; --hemo-good-bg: #e6f7ef;
+      --hemo-warn: #805400; --hemo-warn-bg: #fff4db;
+      .print-target:not(.wristband) { position: static !important; inset: auto !important; width: 100%; }
+      .table-wrap,.table-scroll { overflow: visible; }
+      .print-target tr { break-inside: avoid; }
+      .print-target th,.print-target td { white-space: normal; overflow-wrap: anywhere; }
+      .print-target thead { display: table-header-group; }
+    }
+  }
   .hemo-page .no-print { display: none !important; }
   .hemo-page .print-only { display: block; }
+}
+
+// Company UI pilot: preserve the existing PrimeNG theme, keep mobile primary actions usable.
+@media (max-width: 580px) {
+  .company-admission-pilot button[type=submit] { min-height: 44px; }
+}
+
+@media print {
+  .hemo-page .print-target app-base .p-paginator { display: none !important; }
+}
+
+// Detail records can contain long HIS/identity values and an intrinsic-width SVG.
+// Constrain only this screen; never hide or clip page content to pass the test.
+.hemo-page .admission-detail-pilot {
+  min-width: 0; max-width: 100%;
+  > *, p-panel, .p-panel, .p-panel-content, .p-panel-content-container,
+  app-wristband, app-patient-identity-edit, .grid, .grid > div,
+  app-input-string, app-input-string > div, .flex > div {
+    min-width: 0; max-width: 100%;
+  }
+  .admission-identifier, .grid > div { overflow-wrap: anywhere; }
+  input.p-inputtext, textarea.p-textarea { width: 100%; min-width: 0; max-width: 100%; }
+  @media screen and (max-width: 580px) {
+    .p-button, .mat-mdc-button, .mat-mdc-outlined-button, .mat-mdc-unelevated-button {
+      max-width: 100%; white-space: normal; height: auto; min-height: 44px;
+    }
+    .p-button span, .mdc-button__label { min-width: 0; overflow-wrap: anywhere; }
+  }
+}
+
+// Shared HEMO controls: constrain intrinsic widths in all migrated forms, not company routes.
+.hemo-page .form-grid {
+  > div, > label, app-input-string, app-dropdown, app-date-input, app-checkbox { min-width: 0; max-width: 100%; }
+  input.p-inputtext, textarea.p-textarea { width: 100%; min-width: 0; max-width: 100%; }
+}
+.hemo-page p-panel { display:block; min-width:0; max-width:100%; margin-block: 12px; }
+@media screen and (max-width:580px) {
+  .hemo-page .form-grid .p-button, .hemo-page .actions .p-button { min-height:44px; height:auto; white-space:normal; max-width:100%; }
 }

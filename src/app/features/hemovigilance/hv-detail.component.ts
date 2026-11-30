@@ -1,7 +1,15 @@
+import { DateInputComponent } from '../../Shared/Components/date-input/date-input.component';
+import { HemoPickerDatePipe,pickerToJalali } from '../../shared/hemo-picker-date';
 import {Component,OnInit,OnDestroy,inject,signal,computed} from '@angular/core';
 import {FormsModule} from '@angular/forms';
 import {ActivatedRoute,RouterLink} from '@angular/router';
-import {MatButtonModule} from '@angular/material/button';
+import {ButtonModule} from 'primeng/button';
+import {PanelModule} from 'primeng/panel';
+import {InputTextModule} from 'primeng/inputtext';
+import {TextareaModule} from 'primeng/textarea';
+import {InputStringComponent} from '../../Shared/Components/input-string/input-string.component';
+import {DropdownComponent} from '../../Shared/Components/dropdown/dropdown.component';
+
 import {HemoPageScope} from '../../core/hemo/hemo-page-scope';
 import {HemoCompanyHttp} from '../../core/api/hemo-company-http';
 import {HvPageAccess} from './hv-page-access';
@@ -18,14 +26,17 @@ import {HvDetail,CapaView,ReviewAction,CapaAction,ReviewInput,Owner,STATUS,REVIE
 const emptyReview=()=>({notes:'',diagnosisCode:'',severity:'',imputability:'',outcome:'',actions:'',labRequest:'',recommendations:'',doctorReference:'',sampleReference:'',reportReference:'',disposition:'',rcaRequired:null as boolean|null,externalStatus:'',externalReference:'',rcaLead:'',rcaMethod:'',participants:'',directCause:'',rootCause:''});
 const emptyAssign=()=>({title:'',kind:'',ownerUserGuid:'',dueDate:'',indicator:''});
 const CAPA_LABELS:Record<CapaAction,string>={CapaProgress:'ثبت پیشرفت / ارسال برای بازبینی',CapaVerify:'تأیید مستقل اثربخشی',CapaReject:'رد و بازگشت برای اصلاح'};
-@Component({standalone:true,providers:[HemoPageScope,HemoCompanyHttp,HemovigilanceService,HvPageAccess],imports:[HemoRelatedLinksComponent,FormsModule,RouterLink,MatButtonModule,RequestStateComponent],templateUrl:'./hv-detail.component.html',styleUrl:'./hv-detail.component.css'})
+@Component({standalone:true,providers:[HemoPageScope,HemoCompanyHttp,HemovigilanceService,HvPageAccess],imports:[DateInputComponent,HemoPickerDatePipe,HemoRelatedLinksComponent,FormsModule,RouterLink,ButtonModule,PanelModule,InputTextModule,TextareaModule,InputStringComponent,DropdownComponent,RequestStateComponent],templateUrl:'./hv-detail.component.html',styleUrl:'./hv-detail.component.css'})
 export class HvDetailComponent implements OnInit,OnDestroy{
+ readonly pickerToJalali=pickerToJalali;
  readonly scope=inject(HemoPageScope);readonly auth=inject(HvPageAccess);private api=inject(HemovigilanceService);private route=inject(ActivatedRoute);
  private guid='';readonly detail=signal<HvDetail|null>(null);readonly busy=signal(false);readonly saving=signal(false);readonly error=signal<string|null>(null);readonly success=signal<string|null>(null);
  readonly action=signal<ReviewAction|null>(null);readonly actions=computed(()=>{const d=this.detail();return d?reviewActions(d,this.auth.hvCapabilities()):[];});
  readonly assigning=signal(false);readonly owners=signal<Owner[]>([]);readonly selectedCapa=signal<{guid:string;action:CapaAction}|null>(null);
  readonly statuses=STATUS;readonly reviewLabels=REVIEW;readonly symptoms=SYMPTOMS;readonly diagnoses=DIAGNOSES;readonly severities=SEVERITIES;readonly imputabilities=IMPUTABILITIES;readonly outcomes=OUTCOMES;readonly external=EXTERNAL;readonly methods=METHODS;readonly capaStatus=CAPA_STATUS;readonly kinds=CAPA_KINDS;readonly capaLabels=CAPA_LABELS;readonly phases=PHASES;
  readonly options={diagnosis:Object.entries(DIAGNOSES),severity:Object.entries(SEVERITIES),imputability:Object.entries(IMPUTABILITIES),outcome:Object.entries(OUTCOMES),external:Object.entries(EXTERNAL).filter(([k])=>k!=='NotRecorded'),methods:Object.entries(METHODS),kinds:Object.entries(CAPA_KINDS)};
+ readonly choices={diagnosis:this.options.diagnosis.map(([value,label])=>({value,label})),severity:this.options.severity.map(([value,label])=>({value,label})),imputability:this.options.imputability.map(([value,label])=>({value,label})),outcome:this.options.outcome.map(([value,label])=>({value,label})),external:this.options.external.map(([value,label])=>({value,label})),methods:this.options.methods.map(([value,label])=>({value,label})),kinds:this.options.kinds.map(([value,label])=>({value,label}))};
+ readonly rcaChoices=[{value:true,label:'نیازمند RCA'},{value:false,label:'عدم نیاز مستند'}];
  readonly fa=fa;readonly product=productLabel;readonly date=bankDateTime;readonly color=statusColor;readonly closeReady=closeReady;
  readonly canAssign=computed(()=>{const d=this.detail();return !!d&&['RcaOpen','CapaMonitoring'].includes(d.case.status)&&this.auth.hvCan('assignCapa')&&this.auth.hvCan('owners');});
  form=emptyReview();meeting=measuredFields();assign=emptyAssign();progress={percent:0,evidence:''};

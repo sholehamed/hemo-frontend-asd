@@ -1,7 +1,13 @@
 import { Component,OnInit,OnDestroy,inject,signal,computed } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute,RouterLink } from '@angular/router';
-import { MatButtonModule } from '@angular/material/button';
+import { ButtonModule } from 'primeng/button';
+import { PanelModule } from 'primeng/panel';
+import { TagModule } from 'primeng/tag';
+import { BaseComponent,TableConfig } from '../../Shared/base/base.component';
+import { DropdownComponent } from '../../Shared/Components/dropdown/dropdown.component';
+import { InputStringComponent } from '../../Shared/Components/input-string/input-string.component';
+import { CheckboxComponent } from '../../Shared/Components/checkbox/checkbox.component';
 import { HemoPageScope } from '../../core/hemo/hemo-page-scope';
 import { HemoCompanyHttp } from '../../core/api/hemo-company-http';
 import { RequestPageAccess } from './request-page-access';
@@ -11,7 +17,7 @@ import { RequestStateComponent } from '../../shared/components/request-state.com
 import { downloadCsv,fa,message } from '../../shared/admission-utils';
 import { isoToJalali,normalizeDigits } from '../../shared/jalali-date';
 import { RequestPage,RequestStats,RequestFilters,REQUEST_STATUS_LABEL,PRIORITIES,formLabel } from './blood-request-model';
-@Component({standalone:true,providers:[HemoPageScope,HemoCompanyHttp,BloodRequestsService,RequestPageAccess],imports:[FormsModule,RouterLink,MatButtonModule,RequestStateComponent],templateUrl:'./request-list.component.html'})
+@Component({standalone:true,providers:[HemoPageScope,HemoCompanyHttp,BloodRequestsService,RequestPageAccess],imports:[FormsModule,RouterLink,ButtonModule,PanelModule,TagModule,BaseComponent,DropdownComponent,InputStringComponent,CheckboxComponent,RequestStateComponent],templateUrl:'./request-list.component.html'})
 export class RequestListComponent implements OnInit,OnDestroy{
  readonly scope=inject(HemoPageScope);readonly auth=inject(RequestPageAccess);private api=inject(BloodRequestsService);private route=inject(ActivatedRoute);
  readonly mode=this.route.snapshot.data['mode']??'list';readonly bank=this.mode==='bank';readonly approval=this.mode==='approval';
@@ -20,8 +26,11 @@ export class RequestListComponent implements OnInit,OnDestroy{
  readonly canStats=computed(()=>!this.bank&&!this.approval&&this.auth.requestCan('stats'));
  readonly allowed=computed(()=>this.canList()||this.canStats());
  readonly statsError=signal<string|null>(null);readonly page=signal<RequestPage|null>(null);readonly stats=signal<RequestStats|null>(null);readonly busy=signal(false);readonly error=signal<string|null>(null);
- readonly statusLabels=REQUEST_STATUS_LABEL;readonly priorities=PRIORITIES;readonly formLabel=formLabel;readonly date=isoToJalali;readonly fa=fa;
+ readonly statusLabels:Record<string,string>=REQUEST_STATUS_LABEL;readonly priorities:Record<string,string>=PRIORITIES;readonly formLabel=formLabel;readonly date=isoToJalali;readonly fa=fa;
  readonly statuses=Object.entries(REQUEST_STATUS_LABEL);readonly priorityList=Object.entries(PRIORITIES);
+ readonly statusOptions=[{value:'',label:'همه'},...this.statuses.map(([value,label])=>({value,label}))];
+ readonly priorityOptions=[{value:'',label:'همه'},...this.priorityList.map(([value,label])=>({value,label}))];
+ readonly tableConfig:TableConfig[]=['requestNumber','patientName','ward','formType','priority','totalUnits','status','created',''].map(Name=>({Name,PersianName:'',FilterTypeBy:'',FilterType:0,ShowInRow:true,field:null}));
  search='';status='';priority='';ward='';mine=false;readonly patientFilter=signal<string|null>(null);
  private applied:RequestFilters={};private seq=0;private query?:Subscription;
  private current(seq:number){return this.scope.isCurrent()&&seq===this.seq;}
@@ -39,10 +48,10 @@ export class RequestListComponent implements OnInit,OnDestroy{
    });
  }
  ngOnDestroy(){this.query?.unsubscribe();this.scope.invalidate();++this.seq;this.page.set(null);this.stats.set(null);this.search=this.ward='';this.patientFilter.set(null);}
- async load(pageNumber=1){
+ async load(pageNumber=1,applyFilters=true){
    if(!this.allowed()||!this.scope.isCurrent())return;
    const patient=this.patientFilter();
-   if(pageNumber===1)this.applied={search:normalizeDigits(this.search.trim()),status:this.approval?'AwaitingDoctor':this.status,priority:this.priority,ward:this.ward,mine:this.mine,...(!this.bank&&patient?{patientAdmissionGuid:patient}:{})};
+   if(pageNumber===1&&applyFilters)this.applied={search:normalizeDigits(this.search.trim()),status:this.approval?'AwaitingDoctor':this.status,priority:this.priority,ward:this.ward,mine:this.mine,...(!this.bank&&patient?{patientAdmissionGuid:patient}:{})};
    const seq=++this.seq;this.busy.set(true);this.error.set(null);this.statsError.set(null);this.page.set(null);this.stats.set(null);
    try{
      const filters={...this.applied,pageNumber,pageSize:20};

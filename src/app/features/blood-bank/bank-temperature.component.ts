@@ -1,6 +1,13 @@
+import { DateInputComponent } from '../../Shared/Components/date-input/date-input.component';
+import { HemoPickerDatePipe,pickerToJalali } from '../../shared/hemo-picker-date';
 import { Component,OnInit,OnDestroy,inject,signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { MatButtonModule } from '@angular/material/button';
+import {ButtonModule} from 'primeng/button';
+import {InputStringComponent} from '../../Shared/Components/input-string/input-string.component';
+import {DropdownComponent} from '../../Shared/Components/dropdown/dropdown.component';
+import {TextareaModule} from 'primeng/textarea';
+import {InputTextModule} from 'primeng/inputtext';
+import {BaseComponent,TableConfig} from '../../Shared/base/base.component';
 import { HemoPageScope } from '../../core/hemo/hemo-page-scope';
 import { HemoCompanyHttp } from '../../core/api/hemo-company-http';
 import { BankPageAccess } from './bank-page-access';
@@ -9,20 +16,24 @@ import { RequestStateComponent } from '../../shared/components/request-state.com
 import { BankPage,TemperatureView,TemperatureFilters,ASSESSMENTS } from './bank-model';
 import { bankDateTime,localFields,toUtc } from './bank-time';
 import { message,fa,downloadCsv } from '../../shared/admission-utils';
-@Component({standalone:true,providers:[HemoPageScope,HemoCompanyHttp,BloodBankService,BankPageAccess],imports:[FormsModule,MatButtonModule,RequestStateComponent],templateUrl:'./bank-temperature.component.html'})
+@Component({standalone:true,providers:[HemoPageScope,HemoCompanyHttp,BloodBankService,BankPageAccess],imports:[DateInputComponent,HemoPickerDatePipe,FormsModule,ButtonModule,InputStringComponent,DropdownComponent,TextareaModule,InputTextModule,BaseComponent,RequestStateComponent],templateUrl:'./bank-temperature.component.html'})
 export class BankTemperatureComponent implements OnInit,OnDestroy{
+ readonly pickerToJalali=pickerToJalali;
  readonly scope=inject(HemoPageScope);readonly auth=inject(BankPageAccess);private api=inject(BloodBankService);readonly page=signal<BankPage<TemperatureView>|null>(null);readonly busy=signal(false);readonly error=signal<string|null>(null);readonly success=signal<string|null>(null);
  readonly assessments=Object.entries(ASSESSMENTS);readonly labels=ASSESSMENTS;readonly date=bankDateTime;readonly fa=fa;
+ readonly assessmentChoices=this.assessments.map(([value,label])=>({value,label}));
+ readonly assessmentFilters=[{value:'',label:'همه'},...this.assessmentChoices];
+ readonly tableConfig:TableConfig[]=Array.from({length:5},()=>({Name:'',PersianName:'',FilterTypeBy:'',FilterType:0,ShowInRow:true,field:null}));
  form={equipmentCode:'',temperature:null as number|null,assessment:'',notes:''};measured=localFields();equipment='';assessment='';fromDate='';toDate='';private filters:TemperatureFilters={};
  private seq=0;readonly saving=signal(false);
  private current(seq:number){return this.scope.isCurrent()&&seq===this.seq;}
  async ngOnInit(){await this.auth.load();if(this.scope.isCurrent())await this.load();}
  ngOnDestroy(){this.scope.invalidate();++this.seq;this.page.set(null);this.form={equipmentCode:'',temperature:null,assessment:'',notes:''};this.success.set(null);}
- async load(pageNumber=1){
+ async load(pageNumber=1,applyFilters=true){
    if(!this.auth.bankCan('temperatureHistory')||this.saving())return;
    const seq=++this.seq;this.busy.set(true);this.error.set(null);this.page.set(null);
    try{
-     if(pageNumber===1){
+     if(pageNumber===1&&applyFilters){
        const from=this.fromDate?toUtc(this.fromDate,'00:00'):undefined,to=this.toDate?toUtc(this.toDate,'23:59'):undefined;
        if(from&&to&&Date.parse(from)>Date.parse(to))throw new Error('بازه تاریخ معتبر نیست.');
        this.filters={equipment:this.equipment,assessment:this.assessment,...(from?{from}:{}),...(to?{to}:{})};
@@ -40,7 +51,7 @@ export class BankTemperatureComponent implements OnInit,OnDestroy{
      await this.api.temperature({...f,temperature:f.temperature,measuredAt:toUtc(this.measured.date,this.measured.time),notes:f.notes||null});
      if(!this.current(seq))return;
      this.success.set('اندازه‌گیری ثبت شد.');this.form={equipmentCode:f.equipmentCode,temperature:null,assessment:'',notes:''};this.measured=localFields();
-     this.saving.set(false);await this.load();
+     this.saving.set(false);await this.load(1,false);
    }catch(e){if(this.current(seq))this.error.set(message(e));}finally{if(this.current(seq))this.saving.set(false);}
  }
  export(){const p=this.page();if(p&&this.auth.bankCan('temperatureHistory')&&!this.busy()&&!this.saving())downloadCsv('hemo-bank-temperature.csv',[['تجهیز','دما','زمان','ارزیابی','توضیحات'],...p.data.map(t=>[t.equipmentCode,t.temperature,bankDateTime(t.measuredAt),ASSESSMENTS[t.assessment],t.notes])]);}

@@ -1,6 +1,7 @@
-import {Component,OnInit,OnDestroy,inject,signal} from '@angular/core';
+import {Component,OnInit,OnDestroy,inject,signal,ElementRef} from '@angular/core';
 import {RouterLink} from '@angular/router';
-import {MatButtonModule} from '@angular/material/button';
+import {ButtonModule} from 'primeng/button';
+
 import {HemoPageScope} from '../../core/hemo/hemo-page-scope';
 import {HemoCompanyHttp} from '../../core/api/hemo-company-http';
 import {DashboardPageAccess} from './dashboard-page-access';
@@ -16,7 +17,7 @@ import {fa,downloadCsv} from '../../shared/admission-utils';
 import {isoToJalali} from '../../shared/jalali-date';
 import {DashboardLink,DashboardSection,Metric,Trend,metric,link,loadSection,fullWeeks,bar} from './dashboard-model';
 
-@Component({standalone:true,providers:[HemoPageScope,HemoCompanyHttp,DashboardPageAccess,AdmissionsService,BloodRequestsService,BloodBankService,TransfusionService,HemovigilanceService,QualityService],imports:[RouterLink,MatButtonModule,RequestStateComponent],templateUrl:'./home.component.html',styleUrl:'./home.component.css'})
+@Component({standalone:true,providers:[HemoPageScope,HemoCompanyHttp,DashboardPageAccess,AdmissionsService,BloodRequestsService,BloodBankService,TransfusionService,HemovigilanceService,QualityService],imports:[RouterLink,ButtonModule,RequestStateComponent],templateUrl:'./home.component.html',styleUrl:'./home.component.css'})
 export class HomeComponent implements OnInit,OnDestroy{
  readonly scope=inject(HemoPageScope);readonly auth=inject(DashboardPageAccess);private http=inject(HemoCompanyHttp);
  private admission=inject(AdmissionsService);private requests=inject(BloodRequestsService);private bank=inject(BloodBankService);
@@ -24,6 +25,13 @@ export class HomeComponent implements OnInit,OnDestroy{
  readonly sections=signal<DashboardSection[]>([]);readonly busy=signal(false);readonly updated=signal<Date|null>(null);
  readonly trends=signal<Trend[]>([]);readonly trendErrors=signal<string[]>([]);readonly trendBusy=signal(false);readonly trendRange=signal('');
  readonly fa=fa;readonly bar=bar;
+ private readonly host:HTMLElement=inject(ElementRef).nativeElement as HTMLElement;
+ jumpTo(id:string){
+   if(!this.scope.isCurrent()||!this.sections().some(s=>s.id===id))return;
+   const sections=this.host.querySelectorAll<HTMLElement>('[data-module]');
+   const section=Array.from(sections).find(e=>e.dataset['module']===id);
+   if(section){section.focus({preventScroll:true});section.scrollIntoView({block:'start'});}
+ }
  readonly checkingLinks=signal(false);readonly checkedLinks=signal(false);private permitted=signal<ReadonlySet<string>>(new Set());private generation=0;
  private current(g:number){return this.scope.isCurrent()&&g===this.generation;}
  canNavigate(path:string){return this.scope.isCurrent()&&this.permitted().has(path);}

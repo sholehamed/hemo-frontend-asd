@@ -1,3 +1,4 @@
+import { MessageService } from 'primeng/api';
 import { TestBed, ComponentFixture } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { provideHttpClient } from '@angular/common/http';
@@ -15,7 +16,7 @@ describe('R02 scoped admission dashboard',()=>{
   const page={data:[{guid:'fixture-id',firstName:'FixturePatient',lastName:'Demo',hisNumber:'TEST',ward:'Ward',bedNumber:'1',identityStatus:'Pending',status:'Active',admittedAt:'2026-01-01'}],pageNumber:1,totalCount:1,totalPages:1,hasPreviousPage:false,hasNextPage:false};
   const blob=(v:unknown)=>new Blob([JSON.stringify(v)],{type:'application/json'});
   beforeEach(()=>{
-    current=true;TestBed.configureTestingModule({providers:[provideRouter([]),provideNoopAnimations(),provideHttpClient(),provideHttpClientTesting(),
+    current=true;TestBed.configureTestingModule({providers:[MessageService,provideRouter([]),provideNoopAnimations(),provideHttpClient(),provideHttpClientTesting(),
       {provide:API_BASE_URL,useValue:'https://fixture.invalid'},
       {provide:HemoRoleLifecycle,useValue:{capture:()=>({}),isCurrent:()=>current}}]});
     http=TestBed.inject(HttpTestingController);
@@ -43,7 +44,7 @@ describe('R02 scoped admission dashboard',()=>{
     const {f,pending}=await start({list:true});
     http.expectOne(base+'/BindPaging').flush(blob(page));await pending;f.detectChanges();
     http.expectNone(base+'/Stats');
-    expect(f.nativeElement.textContent).toContain('FixturePatient');
+    expect(f.nativeElement.textContent).toContain('FixturePatient');expect(f.nativeElement.querySelector('app-input-string')).not.toBeNull();
     expect(f.nativeElement.querySelector('a[href*="/admission/detail"]')).toBeNull();
     expect(f.nativeElement.querySelector('app-admission-metrics')).toBeNull();
     f.destroy();

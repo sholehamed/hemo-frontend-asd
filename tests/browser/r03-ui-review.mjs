@@ -9,11 +9,20 @@ const chunks=[];
 for await(const chunk of process.stdin)chunks.push(chunk);
 const input=Buffer.concat(chunks);
 const sessions=JSON.parse(input.toString('utf8'));
-const existing=spawnSync(process.execPath,[fileURLToPath(new URL('./r03-live-browser.mjs',import.meta.url))],{input,encoding:'utf8',timeout:120000});
+const existing=spawnSync(process.execPath,[fileURLToPath(new URL('./r03-live-browser.mjs',import.meta.url))],{input,encoding:'utf8',timeout:120000,env:{...process.env,HEMO_UI_FIXTURE_HANDOFF:'1'}});
 if(existing.status!==0||!existing.stdout?.includes('R03_BROWSER_PASS')){
-  console.error('R03 baseline browser failed');process.exit(1);
+  // Only report the safe scenario name, never raw errors/headers/token/DOM.
+  const stage=existing.stderr?.match(/R03 browser failed at ([a-z0-9-]+)/)?.[1]??'unknown';
+  const passed=(existing.stdout??'').split('\n').filter(line=>/^PASS [a-zA-Z0-9 -]+$/.test(line));
+  for(const line of passed)console.log(line);
+  console.error('R03 baseline browser failed at '+stage);process.exit(1);
 }
-console.log(existing.stdout);
+const baselineLines=existing.stdout.split('\n');
+const fixtureLine=baselineLines.find(line=>line.startsWith('R03_FIXTURE '));
+const fixture=fixtureLine?JSON.parse(fixtureLine.slice('R03_FIXTURE '.length)):null;
+assert.ok(fixture&&/^[0-9a-f-]{36}$/i.test(fixture.id)&&/^FIX-BROWSER-\d+$/.test(fixture.his),'Missing synthetic fixture handoff');
+// Do not print the handoff in CI logs.
+console.log(baselineLines.filter(line=>!line.startsWith('R03_FIXTURE ')).join('\n'));
 const browser=await chromium.launch({headless:true});
 const contexts=[];
 let scenario='startup';
@@ -39,7 +48,28 @@ async function scoped(page){
   assert.equal(await page.locator('html').getAttribute('lang'),'fa');
 }
 async function fits(page){
-  const bounds=await page.locator('.router-outlet.hemo-page').evaluate(e=>({width:e.clientWidth,scroll:e.scrollWidth,rect:e.getBoundingClientRect().width,viewport:innerWidth}));
+  const root=page.locator('.router-outlet.hemo-page');
+  // Sakai animates its main-container margin on desktop/mobile changes.
+  // Wait for the actual layout to satisfy the same limits, not an arbitrary sleep.
+  try {
+    await page.waitForFunction(()=>{
+      const e=document.querySelector('.router-outlet.hemo-page');
+      if(!e)return false;
+      const r=e.getBoundingClientRect();
+      return e.clientWidth>0&&r.width<=innerWidth+1&&e.scrollWidth<=e.clientWidth+2;
+    },null,{timeout:5000});
+  } catch {
+    // Geometry and fixed element names only; no patient content, values or URLs.
+    const sizes=await root.evaluate(e=>({
+      width:e.clientWidth,scroll:e.scrollWidth,rect:Math.round(e.getBoundingClientRect().width),viewport:innerWidth,
+      overflow:[...e.querySelectorAll('app-wristband,app-patient-identity-edit,p-panel,.p-panel-content,.grid,input,textarea,svg')].filter(n=>n.scrollWidth>n.clientWidth+2||n.getBoundingClientRect().width>e.clientWidth+2).slice(0,12).map(n=>({tag:n.tagName.toLowerCase(),width:Math.round(n.getBoundingClientRect().width),scroll:n.scrollWidth,client:n.clientWidth}))
+    }));
+    // Use a machine-readable, non-sensitive suffix that the backend harness retains.
+    scenario+='-w'+sizes.width+'-s'+sizes.scroll+'-r'+sizes.rect+'-v'+sizes.viewport;
+    console.error('R03 layout geometry '+JSON.stringify(sizes));
+    throw new Error('Page content overflows horizontally');
+  }
+  const bounds=await root.evaluate(e=>({width:e.clientWidth,scroll:e.scrollWidth,rect:e.getBoundingClientRect().width,viewport:innerWidth}));
   assert.ok(bounds.width>0&&bounds.rect<=bounds.viewport+1,'Page wider than viewport');
   assert.ok(bounds.scroll<=bounds.width+2,'Page content overflows horizontally');
 }
@@ -61,41 +91,139 @@ try{
   await manager.locator('.layout-config-menu > button').first().click();
   await manager.locator('html.app-dark').waitFor({state:'attached'});
   assert.equal(await manager.locator('.module-panel').first().evaluate(e=>getComputedStyle(e).backgroundColor),'rgb(32, 43, 56)');
+  scenario='desktop-dashboard-dark-header';
+  const header=manager.locator('.dashboard-header');
+  assert.equal(await header.evaluate(e=>getComputedStyle(e).backgroundColor),'rgb(32, 43, 56)');
+  assert.equal(await header.locator('h1').evaluate(e=>getComputedStyle(e).color),'rgb(231, 238, 247)');
+  scenario='desktop-dashboard-dark-metric';
+  const metricColors=await manager.locator('.dashboard-metric:not(.attention)').first().evaluate(e=>({background:getComputedStyle(e).backgroundColor,color:getComputedStyle(e).color}));
+  assert.deepEqual(metricColors,{background:'rgb(24, 34, 47)',color:'rgb(231, 238, 247)'});
+  assert.equal(await manager.locator('.dashboard-metric:not(.attention) strong').first().evaluate(e=>getComputedStyle(e).color),'rgb(163, 208, 255)');
+  scenario='desktop-dashboard-section-navigation';
+  assert.equal(await manager.locator('.section-nav button').count(),7);
+  await manager.locator('.section-nav button').last().click();
+  assert.equal(await manager.evaluate(()=>document.activeElement?.getAttribute('data-module')),'quality');
   await fits(manager);await shot(manager,'dashboard-desktop-dark');
   console.log('PASS desktop dark scoped theme');
   scenario='mobile-admission-form';
   const admission=await open('hemo.admission',390);
   await admission.goto(base+'/admission/new');
+  scenario='mobile-admission-scope';
   await scoped(admission);
-  await visible(admission,'[formcontrolname="hisNumber"]');
-  assert.equal(await admission.locator('.form-grid').first().evaluate(e=>getComputedStyle(e).display),'grid');
-  assert.equal(await admission.locator('.form-grid').first().evaluate(e=>getComputedStyle(e).gridTemplateColumns.trim().split(/\s+/).length),1);
-  const submit=admission.getByRole('button',{name:'ثبت نهایی پرونده و پذیرش'});
+  const form=admission.locator('app-admission-create .company-admission-pilot form');
+  scenario='mobile-admission-fields-ready';
+  await form.locator('[data-testid="admission-hisNumber"] input').waitFor({state:'visible'});
+  scenario='mobile-admission-grid';
+  assert.equal(await form.locator('.admission-fields').evaluate(e=>getComputedStyle(e).display),'grid');
+  scenario='mobile-admission-full-width';
+  assert.ok(await form.locator('.admission-fields > div').first().evaluate(e=>e.getBoundingClientRect().width>=e.parentElement.clientWidth-2),'Expected full-width field on mobile');
+  scenario='mobile-admission-shared-inputs';
+  assert.ok(await form.locator('app-input-string').count()>5,'Company shared input missing');
+  scenario='mobile-admission-dropdowns';
+  // The company shell also contains a role selector (app-dropdown).
+  // Count only the five controls owned by the admission form.
+  assert.equal(await form.locator('app-dropdown').count(),5,'Company dropdown missing');
+  scenario='mobile-admission-date-picker';
+  assert.equal(await form.locator('app-date-input[data-testid="admission-birthDate"]').count(),1,'Company date picker missing');
+  scenario='mobile-admission-panels';
+  assert.ok(await form.locator('p-panel').count()>=3,'Company panel missing');
+  scenario='mobile-admission-submit-size';
+  const submit=form.locator('button[type="submit"]');
+  assert.equal(await submit.count(),1);
   assert.ok(await submit.evaluate(e=>e.getBoundingClientRect().height>=44));
-  await fits(admission);await shot(admission,'admission-mobile');
-  console.log('PASS mobile single-column form and touch target');
+  scenario='mobile-admission-overflow';
+  await fits(admission);
+  scenario='mobile-admission-screenshot';
+  await shot(admission,'admission-mobile');
+  await admission.setViewportSize({width:1440,height:960});
+  scenario='desktop-admission-overflow';
+  await fits(admission);
+  scenario='desktop-admission-screenshot';
+  await shot(admission,'admission-desktop');
+  await admission.setViewportSize({width:390,height:900});
+  console.log('PASS mobile company form grid and controls');
   scenario='mobile-table';
   await admission.goto(base+'/admission/list');
-  await scoped(admission);await visible(admission,'app-admission-table .table-wrap table tbody tr');
-  assert.equal(await admission.locator('app-admission-table .table-wrap').evaluate(e=>getComputedStyle(e).overflowX),'auto');
+  await scoped(admission);await visible(admission,'.company-admission-pilot app-base [data-testid="admission-result-row"]');
+  assert.equal(await admission.locator('.company-admission-pilot .table-wrap').evaluate(e=>getComputedStyle(e).overflowX),'auto');
+  const list=admission.locator('.company-admission-pilot');
+  scenario='mobile-table-base';
+  assert.equal(await list.locator('app-base p-table').count(),1,'Company BaseComponent missing');
+  scenario='mobile-table-dropdowns';
+  assert.equal(await list.locator('app-dropdown').count(),4,'Company filter dropdown missing');
+  scenario='mobile-table-overflow';
   await fits(admission);await shot(admission,'admission-list-mobile');
+  await admission.setViewportSize({width:1440,height:960});
+  await fits(admission);await shot(admission,'admission-list-desktop');
   console.log('PASS table scroll contained within mobile layout');
-  scenario='print-wristband';
-  const detail=admission.locator('app-admission-table a[href^="/admission/detail/"]').first();
+  scenario='print-wristband-fixture-search';
+  await admission.locator('[data-testid="admission-search"] input').fill(fixture.his);
+  const search=admission.waitForResponse(r=>new URL(r.url()).pathname==='/Identity/PatientAdmission/BindPaging'&&r.request().method()==='POST'&&r.request().postDataJSON()?.search===fixture.his);
+  await admission.getByTestId('admission-search-submit').click();
+  const searchResponse=await search;
+  assert.equal(searchResponse.status(),200);
+  assert.ok((await searchResponse.json()).data.some(row=>row.guid===fixture.id));
+  scenario='print-wristband-fixture-link';
+  const detail=admission.locator('app-base a[href="/admission/detail/'+fixture.id+'"]');
+  await detail.waitFor({state:'visible'});
+  const detailResponse=admission.waitForResponse(r=>new URL(r.url()).pathname==='/Identity/PatientAdmission/'+fixture.id&&r.request().method()==='GET');
   await detail.click();
-  scenario='print-wristband-barcode-ready';
-  await visible(admission,'app-wristband .wristband svg rect');
+  scenario='print-wristband-detail-http';
+  const response=await detailResponse;
+  assert.equal(response.status(),200);
+  const record=await response.json();
+  assert.equal(record.guid,fixture.id);
+  scenario='print-wristband-server-code';
+  assert.match(record.wristbandCode,/^HEMO-[0-9A-F]{32}$/);
+  scenario='print-wristband-detail-route';
+  await admission.waitForURL('**/admission/detail/'+fixture.id);
+  await visible(admission,'app-wristband .wristband');
+  scenario='print-wristband-render-ready';
+  await admission.waitForFunction(()=>{
+    const button=document.querySelector('[data-testid="wristband-print"]');
+    const bars=document.querySelectorAll('app-wristband .wristband svg g rect');
+    return button instanceof HTMLButtonElement&&!button.disabled&&bars.length>5;
+  });
+  scenario='print-wristband-barcode-visible';
+  await visible(admission,'app-wristband .wristband svg');
+  assert.ok(await admission.locator('app-wristband .wristband svg g rect').first().evaluate(e=>{const r=e.getBoundingClientRect();return r.width>0&&r.height>0&&getComputedStyle(e).visibility==='visible';}));
+  scenario='print-wristband-desktop-overflow';
+  await fits(admission);await shot(admission,'admission-detail-desktop');
+  await admission.setViewportSize({width:390,height:900});
+  scenario='print-wristband-mobile-overflow';
+  await fits(admission);
+  scenario='print-wristband-mobile-barcode';
+  assert.ok(await admission.locator('app-wristband .wristband svg g rect').first().evaluate(e=>{const r=e.getBoundingClientRect();return r.width>0&&r.height>0&&getComputedStyle(e).visibility==='visible';}));
+  await shot(admission,'admission-detail-mobile');
   await admission.emulateMedia({media:'print'});
   scenario='print-wristband-hide-company-layout';
   assert.equal(await admission.locator('.layout-topbar').evaluate(e=>getComputedStyle(e).visibility),'hidden');
   scenario='print-wristband-visible-target';
   assert.equal(await admission.locator('.wristband').evaluate(e=>getComputedStyle(e).visibility),'visible');
   scenario='print-wristband-visible-barcode';
-  assert.equal(await admission.locator('app-wristband .wristband svg rect').first().evaluate(e=>getComputedStyle(e).visibility),'visible');
+  assert.equal(await admission.locator('app-wristband .wristband svg g rect').first().evaluate(e=>getComputedStyle(e).visibility),'visible');
   scenario='print-wristband-hide-other-patient-data';
-  assert.equal(await admission.locator('.hemo-page .heading').first().evaluate(e=>getComputedStyle(e).visibility),'hidden');
+  assert.equal(await admission.locator('.company-admission-pilot h1').first().evaluate(e=>getComputedStyle(e).visibility),'hidden');
   await admission.emulateMedia({media:'screen'});
   console.log('PASS wristband print isolation');
+  // A synthetic, nonclinical DOM fixture verifies print flow independently of real wristband isolation.
+  scenario='multi-section-report-print';
+  await manager.evaluate(()=>{
+    const root=document.querySelector('.router-outlet.hemo-page');
+    const fixture=document.createElement('div');fixture.id='synthetic-print-fixture';
+    fixture.innerHTML='<section class="print-target" style="min-height:80px">Synthetic A</section><div class="no-print">Hidden action</div><section class="print-target" style="min-height:80px">Synthetic B</section>';
+    root.appendChild(fixture);
+  });
+  await manager.emulateMedia({media:'print'});
+  const report=manager.locator('#synthetic-print-fixture');
+  const sections=await report.locator('.print-target').evaluateAll(nodes=>nodes.map(e=>({position:getComputedStyle(e).position,visibility:getComputedStyle(e).visibility,top:e.getBoundingClientRect().top,bottom:e.getBoundingClientRect().bottom})));
+  assert.equal(sections.length,2);
+  assert.ok(sections.every(e=>e.position==='static'&&e.visibility==='visible'));
+  assert.ok(sections[1].top>=sections[0].bottom-1,'Report sections overlap');
+  assert.equal(await report.locator('.no-print').evaluate(e=>getComputedStyle(e).display),'none');
+  await manager.emulateMedia({media:'screen'});
+  await report.evaluate(e=>e.remove());
+  console.log('PASS synthetic multi-section report print flow');
   scenario='company-route-scope';
   await admission.goto(base+'/');
   await visible(admission,'.layout-main');

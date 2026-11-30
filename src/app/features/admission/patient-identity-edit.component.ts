@@ -1,26 +1,41 @@
+import { DateInputComponent } from '../../Shared/Components/date-input/date-input.component';
+import { HemoPickerDatePipe,pickerToJalali } from '../../shared/hemo-picker-date';
 import { Component,OnDestroy,inject,input,output,signal,effect } from '@angular/core';
 import { HemoPageScope } from '../../core/hemo/hemo-page-scope';
 import { AdmissionPageAccess } from './admission-page-access';
-import { FormBuilder,ReactiveFormsModule,Validators } from '@angular/forms';
-import { MatButtonModule } from '@angular/material/button';
+import { FormBuilder,FormsModule,Validators } from '@angular/forms';
+import { ButtonModule } from 'primeng/button';
+import { TextareaModule } from 'primeng/textarea';
+import { InputStringComponent } from '../../Shared/Components/input-string/input-string.component';
+import { DropdownComponent } from '../../Shared/Components/dropdown/dropdown.component';
 import { AdmissionView,AdmissionsService } from '../../core/api/admissions.service';
 import { RequestStateComponent } from '../../shared/components/request-state.component';
 import { isoToJalali,jalaliToIso,normalizeDigits } from '../../shared/jalali-date';
 import { isNationalId,message } from '../../shared/admission-utils';
-@Component({selector:'app-patient-identity-edit',standalone:true,imports:[ReactiveFormsModule,MatButtonModule,RequestStateComponent],template:`
-<section class="panel"><div class="patient-title"><h2>اصلاح مشخصات هویتی بیمار</h2><button mat-stroked-button type="button" (click)="open.set(!open())">{{open()?'بستن':patient().identificationType==='Unknown'?'تعیین هویت بیمار':'ویرایش مشخصات'}}</button></div>
+@Component({selector:'app-patient-identity-edit',standalone:true,imports:[DateInputComponent,HemoPickerDatePipe,FormsModule,ButtonModule,TextareaModule,InputStringComponent,DropdownComponent,RequestStateComponent],template:`
+<section class="panel"><div class="patient-title"><h2>اصلاح مشخصات هویتی بیمار</h2><button pButton severity="secondary" [outlined]="true" type="button" (click)="open.set(!open())">{{open()?'بستن':patient().identificationType==='Unknown'?'تعیین هویت بیمار':'ویرایش مشخصات'}}</button></div>
 @if(open()){
 <div class="notice warn">پس از اصلاح مشخصات، تطبیق هویت و بررسی سوابق قبلی باید مجدداً انجام شوند. تغییر شناسه قطعی و ادغام پرونده تکراری خودکار نیست.</div>
-<form [formGroup]="form" (ngSubmit)="save()"><div class="form-grid">
-<label>نوع شناسه<select formControlName="identificationType"><option value="Unknown">مجهول‌الهویه</option><option value="NationalId">کد ملی</option><option value="Passport">گذرنامه</option></select></label>
-<label>شناسه<input formControlName="identificationNumber" dir="ltr" maxlength="64"></label>
-<label>نام<input formControlName="firstName" maxlength="100"></label><label>نام خانوادگی<input formControlName="lastName" maxlength="100"></label><label>نام پدر<input formControlName="fatherName" maxlength="100"></label><label>تاریخ تولد جلالی<input formControlName="birthDate" placeholder="۱۳۶۵/۰۲/۱۴" dir="ltr"></label>
-<label>جنسیت<select formControlName="gender"><option value="Unknown">نامشخص</option><option value="Female">زن</option><option value="Male">مرد</option></select></label><label>تلفن همراه<input formControlName="mobile" maxlength="32" dir="ltr"></label>
-<label class="wide">دلیل مستند اصلاح *<textarea formControlName="reason" rows="3" maxlength="2000"></textarea></label></div>
-<app-request-state [loading]="busy()" [error]="error()"/><div class="actions"><button mat-flat-button class="primary-button" [disabled]="busy()||form.invalid">ثبت اصلاح هویت</button><button mat-stroked-button type="button" (click)="open.set(false)">انصراف</button></div></form>
+<form (ngSubmit)="save()"><div class="form-grid">
+<div><app-dropdown Label="نوع شناسه" [ControlledOptions]="true" DataIdName="value" OptionName="label" [Options]="identificationOptions" [ReadOnly]="busy()||form.controls.identificationType.disabled" [Data]="form.controls.identificationType.value" (DataValueChange)="setField('identificationType',$event)"/></div>
+<div><app-input-string Label="شناسه" Direction="ltr" [Required]="false" [maxlength]="64" [ReadOnly]="busy()||form.controls.identificationNumber.disabled" [Data]="form.controls.identificationNumber.value" (DataValueChange)="setField('identificationNumber',$event)"/></div>
+<div><app-input-string Label="نام" Direction="rtl" [Required]="true" [maxlength]="100" [ReadOnly]="busy()||form.controls.firstName.disabled" [Data]="form.controls.firstName.value" (DataValueChange)="setField('firstName',$event)"/></div><div><app-input-string Label="نام خانوادگی" Direction="rtl" [Required]="true" [maxlength]="100" [ReadOnly]="busy()||form.controls.lastName.disabled" [Data]="form.controls.lastName.value" (DataValueChange)="setField('lastName',$event)"/></div><div><app-input-string Label="نام پدر" Direction="rtl" [Required]="false" [maxlength]="100" [ReadOnly]="busy()||form.controls.fatherName.disabled" [Data]="form.controls.fatherName.value" (DataValueChange)="setField('fatherName',$event)"/></div><div><app-date-input Label="تاریخ تولد جلالی" [Standalone]="true" [ReadOnly]="busy()" [Data]="form.controls.birthDate.value | hemoPickerDate" (DataValueChange)="setField('birthDate',pickerToJalali($event))"/></div>
+<div><app-dropdown Label="جنسیت" [ControlledOptions]="true" DataIdName="value" OptionName="label" [Options]="genderOptions" [ReadOnly]="busy()" [Data]="form.controls.gender.value" (DataValueChange)="setField('gender',$event)"/></div><div><app-input-string Label="تلفن همراه" Direction="ltr" [maxlength]="32" [ReadOnly]="busy()" [Data]="form.controls.mobile.value" (DataValueChange)="setField('mobile',$event)"/></div>
+<label class="wide">دلیل مستند اصلاح *<textarea pTextarea name="reason" [ngModel]="form.controls.reason.value" (ngModelChange)="setField('reason',$event)" [disabled]="busy()" rows="3" maxlength="2000"></textarea></label></div>
+<app-request-state [loading]="busy()" [error]="error()"/><div class="actions"><button pButton severity="success" [disabled]="busy()||form.invalid">ثبت اصلاح هویت</button><button pButton severity="secondary" [outlined]="true" type="button" (click)="open.set(false)">انصراف</button></div></form>
 }
 </section>`})
 export class PatientIdentityEditComponent implements OnDestroy{
+ readonly pickerToJalali=pickerToJalali;
+ readonly identificationOptions=[{value:'Unknown',label:'مجهول‌الهویه'},{value:'NationalId',label:'کد ملی'},{value:'Passport',label:'گذرنامه'}];
+ readonly genderOptions=[{value:'Unknown',label:'نامشخص'},{value:'Female',label:'زن'},{value:'Male',label:'مرد'}];
+ setField(key:'identificationType'|'identificationNumber'|'firstName'|'lastName'|'fatherName'|'birthDate'|'gender'|'mobile'|'reason',value:unknown){
+   const control=this.form.controls[key];if(this.busy()||control.disabled)return;
+   const next=typeof value==='string'?value:'';
+   if(key==='identificationType'&&!this.identificationOptions.some(x=>x.value===next))return;
+   if(key==='gender'&&!this.genderOptions.some(x=>x.value===next))return;
+   control.setValue(next);control.markAsDirty();
+ }
  private readonly scope=inject(HemoPageScope,{optional:true});private readonly access=inject(AdmissionPageAccess,{optional:true});private destroyed=false;
  private current(guid:string){return !this.destroyed&&(!this.scope||this.scope.isCurrent())&&(!this.access||this.access.can('identity'))&&this.patient().guid===guid;}
  ngOnDestroy(){this.destroyed=true;this.form.reset();}

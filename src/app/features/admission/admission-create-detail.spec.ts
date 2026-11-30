@@ -1,4 +1,9 @@
+import { DateAdapter,MAT_DATE_FORMATS,MAT_DATE_LOCALE } from '@angular/material/core';
+import { MaterialPersianDateAdapter,PERSIAN_DATE_FORMATS } from '../../../tools/material.persian-date.adapter';
+import { MessageService } from 'primeng/api';
 import { TestBed } from '@angular/core/testing';
+import { By } from '@angular/platform-browser';
+import { PatientIdentityEditComponent } from './patient-identity-edit.component';
 import { ActivatedRoute, Router, convertToParamMap, provideRouter } from '@angular/router';
 import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController,provideHttpClientTesting } from '@angular/common/http/testing';
@@ -21,7 +26,7 @@ describe('R02 admission creation and detail in company Angular19',()=>{
   const patient=(guid:string,name:string)=>({guid,firstName:name,lastName:'Fixture',hisNumber:'TEST',identificationType:'Unknown',identificationNumber:'TEST-ID',wristbandCode:'HEMO-TEST-001',birthDate:null,gender:'Unknown',admittedAt:'2026-01-01',status:'Active',identityStatus:'Pending',ward:'Ward',bedNumber:'1',physician:'Doctor',version:'v1'});
   beforeEach(()=>{
     current=true;params=new BehaviorSubject(convertToParamMap({guid:a}));
-    TestBed.configureTestingModule({providers:[provideRouter([]),provideNoopAnimations(),provideHttpClient(),provideHttpClientTesting(),
+    TestBed.configureTestingModule({providers:[{provide:DateAdapter,useClass:MaterialPersianDateAdapter,deps:[MAT_DATE_LOCALE]},{provide:MAT_DATE_FORMATS,useValue:PERSIAN_DATE_FORMATS},MessageService,provideRouter([]),provideNoopAnimations(),provideHttpClient(),provideHttpClientTesting(),
       {provide:API_BASE_URL,useValue:'https://fixture.invalid'},
       {provide:HemoRoleLifecycle,useValue:{capture:()=>({}),isCurrent:()=>current}},
       {provide:ActivatedRoute,useValue:{paramMap:params.asObservable(),snapshot:{queryParamMap:convertToParamMap({}),paramMap:convertToParamMap({guid:a})}}}]});
@@ -38,6 +43,11 @@ describe('R02 admission creation and detail in company Angular19',()=>{
     await access.calls.mostRecent().returnValue;
     f.detectChanges();
     expect(f.componentInstance.canCreate()).toBeTrue();
+    expect(f.nativeElement.querySelectorAll('app-input-string').length).toBeGreaterThan(5);
+    expect(f.nativeElement.querySelector('p-panel')).not.toBeNull();
+    expect(f.nativeElement.querySelectorAll('app-dropdown').length).toBe(5);
+    f.componentInstance.setText('hisNumber','۱۲۳');
+    expect(f.componentInstance.form.controls.hisNumber.value).toBe('۱۲۳');
     f.componentInstance.form.patchValue({identificationType:'Unknown',hisNumber:'۱۲۳',ward:'Ward',bedNumber:'1',physician:'Doctor'});
     const pending=f.componentInstance.submit();
     const r=http.expectOne(base);
@@ -63,6 +73,26 @@ describe('R02 admission creation and detail in company Angular19',()=>{
     current=false;r.flush(blob(a),{status:201,statusText:'Created'});await pending;
     expect(nav).not.toHaveBeenCalled();expect(f.componentInstance.canCreate()).toBeFalse();
     f.destroy();
+  });
+  it('renders the shared identity editor and preserves the verified identifier lock',async()=>{
+    const f=TestBed.createComponent(AdmissionDetailComponent);
+    const load=spyOn(f.componentInstance,'load').and.callThrough();
+    const access=spyOn(f.debugElement.injector.get(AdmissionPageAccess),'load').and.callThrough();
+    f.detectChanges();
+    http.expectOne(base+'/Capabilities').flush(blob({...caps,identity:true}));await access.calls.mostRecent().returnValue;
+    http.expectOne(base+'/'+a).flush(blob({...patient(a,'KnownPatient'),identificationType:'NationalId',identificationNumber:'1234567890',birthDate:'2000-01-01'}));await load.calls.mostRecent().returnValue;
+    f.detectChanges();
+    const editor=f.debugElement.query(By.directive(PatientIdentityEditComponent)).componentInstance as PatientIdentityEditComponent;
+    editor.open.set(true);f.detectChanges();await f.whenStable();f.detectChanges();
+    const host=f.nativeElement.querySelector('app-patient-identity-edit');
+    expect(host.querySelectorAll('app-input-string').length).toBe(5);
+    expect(host.querySelectorAll('app-dropdown').length).toBe(2);
+    expect(host.querySelectorAll('app-date-input').length).toBe(1);
+    expect(editor.form.controls.identificationType.disabled).toBeTrue();
+    expect(editor.form.controls.identificationNumber.disabled).toBeTrue();
+    editor.setField('identificationNumber','changed');expect(editor.form.getRawValue().identificationNumber).toBe('1234567890');
+    editor.setField('firstName','Corrected');expect(editor.form.controls.firstName.value).toBe('Corrected');
+    expect(editor.form.invalid).toBeTrue();f.destroy();
   });
   it('rejects a late old-patient response on param-only navigation, then saves the new version',async()=>{
     const f=TestBed.createComponent(AdmissionDetailComponent);

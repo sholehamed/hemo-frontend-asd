@@ -41,7 +41,7 @@ describe('R02 company role dashboard',()=>{
    const {f,c,task}=await open({PatientAdmission:{stats:true},BloodRequest:{stats:true},BloodBank:{stats:true},Transfusion:{stats:true},Hemovigilance:{stats:true},HemoQuality:{permissions:{equipmentStats:true,stats:true}}});
    stats('PatientAdmission',admission);stats('BloodRequest',requests);stats('BloodBank',bank);stats('Transfusion',transfer);stats('Hemovigilance',hv);stats('HemoQuality',equipment,'EquipmentStats');stats('HemoQuality',quality);
    await task;expect(c.sections().map(s=>s.id)).toEqual(['admission','requests','bank','transfer','hv','equipment','quality']);expect(c.sections().flatMap(s=>s.metrics).every(m=>!m.link)).toBeTrue();expect(c.visibleQuickLinks()).toEqual([]);
-   http.expectNone(r=>/BindPaging|Inventory|Detail|Candidates/.test(r.url));f.destroy();
+   f.detectChanges();expect(f.nativeElement.querySelectorAll('.section-nav button').length).toBe(7);expect(f.nativeElement.querySelectorAll('.module-panel').length).toBe(7);expect(f.nativeElement.querySelector('.dashboard-header button.p-button')).not.toBeNull();http.expectNone(r=>/BindPaging|Inventory|Detail|Candidates/.test(r.url));f.destroy();
  });
  it('fails closed on capability error and isolates aggregate request errors',async()=>{
    const {f,c,task}=await open({PatientAdmission:{stats:true},BloodBank:{stats:true},Hemovigilance:{stats:true}},['Hemovigilance']);

@@ -1,3 +1,6 @@
+import { MessageService } from 'primeng/api';
+import { DateAdapter,MAT_DATE_FORMATS,MAT_DATE_LOCALE } from '@angular/material/core';
+import { MaterialPersianDateAdapter,PERSIAN_DATE_FORMATS } from '../../../tools/material.persian-date.adapter';
 import { TestBed } from '@angular/core/testing';
 import { ActivatedRoute, convertToParamMap, provideRouter } from '@angular/router';
 import { provideHttpClient } from '@angular/common/http';
@@ -23,7 +26,7 @@ describe('R02 remaining bank workflows',()=>{
  const request=(guid:string):RequestDetail=>({request:{guid,requestNumber:'REQ-'+guid,patientAdmissionGuid:'patient-a',patientName:'Fixture '+guid,hisNumber:'TEST',ward:'Ward',source:'Nurse',formType:'General',priority:'Routine',status:'AwaitingBank',created:'2026-01-01',submittedAt:null,totalUnits:1,owned:false},clientRequestId:'fixture-key',version:'BAUG',bloodGroup:'O+',identityStatus:'Verified',bedNumber:'1',items:[{productCode:'RBC',quantity:1,requestedBloodGroup:null,specialInstructions:null}],clinical:blankClinical(),history:[],admissionChanged:false});
  beforeEach(()=>{
    current=true;mode='inventory';query=new BehaviorSubject(convertToParamMap({}));
-   TestBed.configureTestingModule({providers:[provideRouter([]),provideNoopAnimations(),provideHttpClient(),provideHttpClientTesting(),
+   TestBed.configureTestingModule({providers:[MessageService,{provide:DateAdapter,useClass:MaterialPersianDateAdapter,deps:[MAT_DATE_LOCALE]},{provide:MAT_DATE_FORMATS,useValue:PERSIAN_DATE_FORMATS},provideRouter([]),provideNoopAnimations(),provideHttpClient(),provideHttpClientTesting(),
      {provide:API_BASE_URL,useValue:'https://fixture.invalid'},
      {provide:HemoRoleLifecycle,useValue:{capture:()=>({}),isCurrent:()=>current}},
      {provide:ActivatedRoute,useValue:{queryParamMap:query.asObservable(),snapshot:{get data(){return {mode};},get queryParamMap(){return query.value;}}}}]});
@@ -71,6 +74,11 @@ describe('R02 remaining bank workflows',()=>{
  it('does not post temperature for history-only role',async()=>{
    const {f,c,load}=await temperature({temperatureHistory:true});http.expectOne(base+'/TemperatureHistory').flush(blob(page));await load.calls.mostRecent().returnValue;
    await c.save();http.expectNone(base+'/Temperature');f.destroy();
+ });
+ it('retains applied temperature filters when returning to the first page',async()=>{
+   const {f,c,load}=await temperature({temperatureHistory:true});http.expectOne(base+'/TemperatureHistory').flush(blob(page));await load.calls.mostRecent().returnValue;
+   c.equipment='applied';let task=c.load();let req=http.expectOne(base+'/TemperatureHistory');expect(req.request.body.equipment).toBe('applied');req.flush(blob(page));await task;
+   c.equipment='draft';task=c.load(1,false);req=http.expectOne(base+'/TemperatureHistory');expect(req.request.body.equipment).toBe('applied');req.flush(blob(page));await task;f.destroy();
  });
  it('requires documented concern and permits write-only temperature without history reads',async()=>{
    const {f,c}=await temperature({temperature:true});c.form={equipmentCode:'FIXTURE',temperature:5,assessment:'Concern',notes:''};c.measured={date:'1405/09/01',time:'10:00'};

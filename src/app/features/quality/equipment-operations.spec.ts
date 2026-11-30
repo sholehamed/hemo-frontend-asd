@@ -1,3 +1,6 @@
+import { MessageService } from 'primeng/api';
+import { DateAdapter,MAT_DATE_FORMATS,MAT_DATE_LOCALE } from '@angular/material/core';
+import { MaterialPersianDateAdapter,PERSIAN_DATE_FORMATS } from '../../../tools/material.persian-date.adapter';
 import {TestBed} from '@angular/core/testing';
 import {ActivatedRoute,Router,convertToParamMap,provideRouter} from '@angular/router';
 import {provideHttpClient} from '@angular/common/http';
@@ -23,7 +26,7 @@ describe('R02 scoped equipment operations',()=>{
  const page={data:[row],pageNumber:1,totalCount:1,totalPages:1,hasPreviousPage:false,hasNextPage:false};
  beforeEach(()=>{
    current=true;params=new BehaviorSubject(convertToParamMap({guid:'eq-a'}));query=new BehaviorSubject(convertToParamMap({}));
-   TestBed.configureTestingModule({providers:[provideRouter([]),provideNoopAnimations(),provideHttpClient(),provideHttpClientTesting(),
+   TestBed.configureTestingModule({providers:[MessageService,{provide:DateAdapter,useClass:MaterialPersianDateAdapter,deps:[MAT_DATE_LOCALE]},{provide:MAT_DATE_FORMATS,useValue:PERSIAN_DATE_FORMATS},provideRouter([]),provideNoopAnimations(),provideHttpClient(),provideHttpClientTesting(),
      {provide:API_BASE_URL,useValue:'https://fixture.invalid'},
      {provide:HemoRoleLifecycle,useValue:{capture:()=>({}),isCurrent:()=>current}},
      {provide:ActivatedRoute,useValue:{paramMap:params.asObservable(),queryParamMap:query.asObservable(),snapshot:{data:{mode:'equipment'},get paramMap(){return params.value;},get queryParamMap(){return query.value;}}}}]});
@@ -53,6 +56,18 @@ describe('R02 scoped equipment operations',()=>{
  it('does not offer archive or release when incident is open',async()=>{
    const {f,c}=await open({equipmentDetail:true,equipmentArchive:true,equipmentRelease:true},detail('eq-a',[incident],1));expect(c.actions()).not.toContain('Release');expect(c.actions()).not.toContain('Archive');f.destroy();
  });
+ it('renders shared service and temperature controls without granting release',async()=>{
+   const {f,c}=await open({equipmentDetail:true,equipmentService:true,equipmentTemperature:true});
+   c.select('Service');f.detectChanges();await f.whenStable();f.detectChanges();
+   expect(f.nativeElement.querySelectorAll('app-dropdown').length).toBe(2);
+   expect(f.nativeElement.querySelectorAll('app-date-input').length).toBe(2);
+   expect(f.nativeElement.querySelectorAll('app-input-string').length).toBe(2);
+   expect(c.actions()).not.toContain('Release');
+   c.select('Temperature');f.detectChanges();await f.whenStable();f.detectChanges();
+   expect(f.nativeElement.querySelectorAll('app-checkbox').length).toBe(4);
+   expect(c.form.alarmChecked||c.form.doorChecked||c.form.powerChecked).toBeFalse();
+   await c.save();http.expectNone(base+'/EquipmentTemperature');f.destroy();
+ });
  it('requires documented due date for accepted calibration',async()=>{
    const {f,c}=await open({equipmentDetail:true,equipmentService:true});c.select('Service');c.form.kind='Calibration';c.form.result='Accepted';c.form.notes='Fixture';c.form.provider='Fixture';c.form.checks='Fixture';c.form.reference='REF';c.useNow=true;
    await c.save();expect(c.error()).not.toBeNull();http.expectNone(base+'/EquipmentService');f.destroy();
@@ -73,6 +88,15 @@ describe('R02 scoped equipment operations',()=>{
    const first=c.load();const old=http.expectOne(base+'/EquipmentDetail/eq-a');params.next(convertToParamMap({guid:'eq-b'}));const second=load.calls.mostRecent().returnValue;
    http.expectOne(base+'/EquipmentDetail/eq-b').flush(blob(detail('eq-b')));await second;old.flush(blob(detail()));await first;
    expect(c.detail()?.equipment.guid).toBe('eq-b');current=false;f.detectChanges();const print=spyOn(window,'print');c.print();expect(print).not.toHaveBeenCalled();expect(f.nativeElement.textContent).not.toContain('Fixture equipment');f.destroy();
+ });
+ it('renders shared equipment list and registration and preserves submitted filters',async()=>{
+   const {f,c}=await list({equipmentList:true,equipmentCreate:true,equipmentDetail:true});
+   c.openCreate();f.detectChanges();await f.whenStable();f.detectChanges();
+   expect(f.nativeElement.querySelector('app-base')).not.toBeNull();
+   expect(f.nativeElement.querySelectorAll('app-input-string').length).toBe(7);
+   expect(f.nativeElement.querySelectorAll('app-dropdown').length).toBe(3);
+   c.search='applied';let task=c.load();let req=http.expectOne(base+'/EquipmentList');expect(req.request.body.search).toBe('applied');req.flush(blob(page));await task;
+   c.search='draft';task=c.load(1,false);req=http.expectOne(base+'/EquipmentList');expect(req.request.body.search).toBe('applied');req.flush(blob(page));await task;f.destroy();
  });
  it('requires detail capability for registration and confirmed ID is retained after navigation refusal',async()=>{
    const {f,c}=await list({equipmentList:true,equipmentCreate:true,equipmentDetail:true});

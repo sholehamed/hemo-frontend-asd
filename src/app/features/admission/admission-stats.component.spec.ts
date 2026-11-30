@@ -1,3 +1,5 @@
+import { DateAdapter,MAT_DATE_FORMATS,MAT_DATE_LOCALE } from '@angular/material/core';
+import { MaterialPersianDateAdapter,PERSIAN_DATE_FORMATS } from '../../../tools/material.persian-date.adapter';
 import { TestBed } from '@angular/core/testing';
 import { AdmissionsService,AdmissionStats } from '../../core/api/admissions.service';
 import { HemoRoleLifecycle } from '../../core/hemo/hemo-role-lifecycle';
@@ -9,7 +11,7 @@ describe('R02 active admission report scope',()=>{
   let component:AdmissionStatsComponent;
   beforeEach(()=>{
     current=true;api=jasmine.createSpyObj<AdmissionsService>('AdmissionsService',['stats']);
-    TestBed.configureTestingModule({providers:[
+    TestBed.configureTestingModule({providers:[{provide:DateAdapter,useClass:MaterialPersianDateAdapter,deps:[MAT_DATE_LOCALE]},{provide:MAT_DATE_FORMATS,useValue:PERSIAN_DATE_FORMATS},
       {provide:AdmissionsService,useValue:api},
       {provide:HemoRoleLifecycle,useValue:{capture:()=>({}),isCurrent:()=>current}}
     ]});

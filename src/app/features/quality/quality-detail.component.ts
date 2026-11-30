@@ -1,7 +1,14 @@
+import { DateInputComponent } from '../../Shared/Components/date-input/date-input.component';
+import { HemoPickerDatePipe,pickerToJalali } from '../../shared/hemo-picker-date';
 import {Component,OnInit,OnDestroy,inject,signal,computed} from '@angular/core';
 import {FormsModule} from '@angular/forms';
 import {ActivatedRoute,RouterLink} from '@angular/router';
-import {MatButtonModule} from '@angular/material/button';
+import {ButtonModule} from 'primeng/button';
+import {PanelModule} from 'primeng/panel';
+import {InputTextModule} from 'primeng/inputtext';
+import {TextareaModule} from 'primeng/textarea';
+import {InputStringComponent} from '../../Shared/Components/input-string/input-string.component';
+import {DropdownComponent} from '../../Shared/Components/dropdown/dropdown.component';
 import {HemoPageScope} from '../../core/hemo/hemo-page-scope';
 import {HemoCompanyHttp} from '../../core/api/hemo-company-http';
 import {QualityPageAccess} from './quality-page-access';
@@ -11,10 +18,11 @@ import {RequestStateComponent} from '../../shared/components/request-state.compo
 import {fa,message,downloadCsv} from '../../shared/admission-utils';
 import {bankDateTime,localFields,toUtc} from '../blood-bank/bank-time';
 import {QualityKind,QualityDetail,QualityLine,Owner,KINDS,QUALITY_STATUS,allowedRecordActions,allowedResolutionActions,key,statusColor} from './quality-model';
-import {HEADERS,LINES,blank,payload,display} from './quality-fields';
+import {HEADERS,LINES,blank,payload,display,fieldChoices} from './quality-fields';
 const ACT:Record<string,string>={Create:'ایجاد پیش‌نویس',Edit:'اصلاح پرونده',SaveLine:'ثبت ردیف',Submit:'ارسال برای بازبینی',Approve:'تأیید مستقل پرونده',Reject:'بازگشت برای اصلاح',Close:'بستن صورت‌جلسه',Progress:'ثبت پیشرفت مصوبه',Verify:'تأیید مستقل مصوبه',Return:'رد مصوبه / بازگشت',ResolutionProgress:'ثبت پیشرفت مصوبه',ResolutionVerify:'تأیید مصوبه',ResolutionReturn:'بازگشت مصوبه'};
-@Component({standalone:true,providers:[HemoPageScope,HemoCompanyHttp,QualityService,QualityPageAccess],imports:[FormsModule,RouterLink,MatButtonModule,RequestStateComponent],templateUrl:'./quality-detail.component.html',styleUrl:'./quality-detail.css'})
+@Component({standalone:true,providers:[HemoPageScope,HemoCompanyHttp,QualityService,QualityPageAccess],imports:[DateInputComponent,HemoPickerDatePipe,FormsModule,RouterLink,ButtonModule,PanelModule,InputTextModule,TextareaModule,InputStringComponent,DropdownComponent,RequestStateComponent],templateUrl:'./quality-detail.component.html',styleUrl:'./quality-detail.css'})
 export class QualityDetailComponent implements OnInit,OnDestroy{
+ readonly pickerToJalali=pickerToJalali;readonly fieldChoices=fieldChoices;
  readonly scope=inject(HemoPageScope);readonly auth=inject(QualityPageAccess);private api=inject(QualityService);private route=inject(ActivatedRoute);
  readonly kind=this.route.snapshot.data['kind'] as QualityKind;readonly title=KINDS[this.kind];readonly path=this.kind.toLowerCase();private guid='';
  readonly headerFields=HEADERS[this.kind];readonly lineFields=LINES[this.kind];readonly display=display;readonly key=key;readonly fa=fa;readonly date=bankDateTime;readonly color=statusColor;readonly status=QUALITY_STATUS;readonly labels=ACT;

@@ -5,36 +5,73 @@ import { AdmissionPageAccess } from './admission-page-access';
 import { Subscription } from 'rxjs';
 import { Component,OnInit,OnDestroy,inject,signal,computed } from '@angular/core';
 import { ActivatedRoute,RouterLink } from '@angular/router';
-import { FormBuilder,ReactiveFormsModule,Validators } from '@angular/forms';
-import { MatButtonModule } from '@angular/material/button';
+import { FormBuilder,FormsModule,ReactiveFormsModule,Validators } from '@angular/forms';
+import { ButtonModule } from 'primeng/button';
+import { PanelModule } from 'primeng/panel';
+import { TagModule } from 'primeng/tag';
+import { MessageModule } from 'primeng/message';
+import { TextareaModule } from 'primeng/textarea';
+import { InputStringComponent } from '../../Shared/Components/input-string/input-string.component';
 import { AdmissionView,AdmissionsService } from '../../core/api/admissions.service';
 import { RequestStateComponent } from '../../shared/components/request-state.component';
 import { PatientIdentityEditComponent } from './patient-identity-edit.component';
 import { WristbandComponent } from './wristband.component';
 import { label,message } from '../../shared/admission-utils';
 import { isoToJalali } from '../../shared/jalali-date';
-@Component({standalone:true,providers:[HemoPageScope,HemoCompanyHttp,AdmissionsService,AdmissionPageAccess],imports:[HemoRelatedLinksComponent,RouterLink,ReactiveFormsModule,MatButtonModule,RequestStateComponent,WristbandComponent,PatientIdentityEditComponent],template:`
+@Component({standalone:true,providers:[HemoPageScope,HemoCompanyHttp,AdmissionsService,AdmissionPageAccess],imports:[HemoRelatedLinksComponent,RouterLink,FormsModule,ReactiveFormsModule,ButtonModule,PanelModule,TagModule,MessageModule,TextareaModule,InputStringComponent,RequestStateComponent,WristbandComponent,PatientIdentityEditComponent],template:`
 @if(scope.isCurrent()){
-<section class="heading"><p class="eyebrow">پذیرش / جزئیات</p><h1>پرونده پذیرش و مچ‌بند</h1>@if(auth.can('list')){<a mat-button routerLink="/admission/list">بازگشت به فهرست</a>}@else{<a mat-button routerLink="/">بازگشت به صفحه اصلی</a>}</section>
-<app-request-state [loading]="busy()" [error]="error()"/>
-@if(success()){<div class="notice success">{{success()}}</div>}
-@if(patient();as p){
-<section class="panel"><div class="patient-title"><h2>{{p.firstName}} {{p.lastName}} <span class="status-pill" [class]="p.identityStatus">{{label(p.identityStatus)}}</span></h2><span class="mono">{{p.hisNumber}}</span></div>
-<div class="detail-grid" style="margin-top:12px"><div><small>نوع شناسه</small>{{label(p.identificationType)}}</div><div><small>شناسه هویتی</small><span class="mono">{{p.identificationNumber}}</span></div><div><small>تاریخ تولد</small>{{date(p.birthDate)||'نامشخص'}}</div><div><small>جنسیت</small>{{label(p.gender)}}</div><div><small>تاریخ پذیرش</small>{{date(p.admittedAt)}}</div><div><small>گروه خونی ثبت‌شده</small>{{p.bloodGroup||'نامشخص'}}</div><div><small>بخش / تخت</small>{{p.ward}} / {{p.bedNumber}}</div><div><small>پزشک معالج</small>{{p.physician}}</div><div><small>وضعیت</small>{{label(p.status)}}</div></div>
-@if(p.allergy||p.alloantibody||p.transfusionHistory==='Reaction'){<div class="notice warn">هشدار سابقه: اطلاعات ثبت‌شده را پیش از اقدام بررسی کنید.</div>}
-@if(auth.can('list')&&auth.can('detail')&&auth.can('reviews')){
-<div class="actions"><a mat-stroked-button routerLink="/admission/identity" [queryParams]="{guid:p.guid}">تطبیق هویت</a>
-@if(auth.can('history')){<a mat-stroked-button routerLink="/admission/history" [queryParams]="{guid:p.guid}">بررسی سوابق</a>}
-<a mat-stroked-button routerLink="/admission/discharge" [queryParams]="{guid:p.guid}">کنترل ترخیص</a></div>
-}
-<app-hemo-related-links [links]="relatedLinks()"/>
-</section>
-<app-wristband [patient]="p"/>
-@if(auth.can('identity')){<app-patient-identity-edit [patient]="p" (saved)="identitySaved()"/>}
-@if(auth.can('update')){<section class="panel"><h2>ویرایش اطلاعات بستری</h2><form [formGroup]="form" (ngSubmit)="save()"><div class="form-grid"><label>بخش *<input formControlName="ward"></label><label>شماره تخت *<input formControlName="bedNumber"></label><label>پزشک *<input formControlName="physician"></label><label>بیمه<input formControlName="insurance"></label><label class="wide">تشخیص<textarea formControlName="diagnosis" rows="2"></textarea></label><label class="wide">توضیحات<textarea formControlName="notes" rows="2"></textarea></label></div><div class="actions"><button mat-flat-button class="primary-button" [disabled]="busy()||form.invalid">ذخیره تغییرات</button><button mat-stroked-button type="button" (click)="load()">دریافت مجدد</button></div></form><p class="muted">ویرایش اطلاعات بستری، بررسی آمادگی ترخیص را نیازمند بازبینی می‌کند.</p></section>}
-}
-} @else {<p role="alert">نقش یا نشست تغییر کرده است. <a routerLink="/">بازگشت به صفحه اصلی</a></p>}
-`})
+<div class="company-admission-pilot admission-detail-pilot flex flex-col gap-4">
+  <div class="flex flex-wrap items-center justify-between gap-3">
+    <div><h1 class="m-0">پرونده پذیرش و مچ‌بند</h1><p class="text-muted-color m-0">پذیرش / جزئیات پرونده</p></div>
+    @if(auth.can('list')){<a pButton severity="secondary" [outlined]="true" routerLink="/admission/list"><i class="pi pi-arrow-right"></i><span>بازگشت به فهرست</span></a>}@else{<a pButton severity="secondary" [outlined]="true" routerLink="/">بازگشت به صفحه اصلی</a>}
+  </div>
+  <app-request-state [loading]="busy()" [error]="error()"/>
+  @if(success()){<p-message severity="success">{{success()}}</p-message>}
+  @if(patient();as p){
+    <p-panel header="مشخصات پرونده پذیرش">
+      <div class="flex flex-wrap justify-between items-center gap-3 mb-4">
+        <div class="flex items-center gap-3 min-w-0 max-w-full"><i class="pi pi-user text-2xl text-primary shrink-0"></i><div class="min-w-0 break-words"><h2 class="m-0">{{p.firstName}} {{p.lastName}}</h2><span class="text-muted-color">شماره پرونده: </span><span dir="ltr" class="admission-identifier">{{p.hisNumber}}</span></div></div>
+        <div class="flex flex-wrap gap-2"><p-tag [value]="label(p.identityStatus)" [severity]="p.identityStatus==='Verified'?'success':p.identityStatus==='Mismatch'?'danger':'warn'"/><p-tag [value]="label(p.status)" severity="info"/></div>
+      </div>
+      <div class="grid grid-cols-12 gap-4 border-t border-surface pt-4">
+        <div class="col-span-12 md:col-span-6 lg:col-span-4 xl:col-span-3"><div class="text-muted-color text-sm mb-1">نوع شناسه</div><div class="font-medium break-words">{{label(p.identificationType)}}</div></div>
+        <div class="col-span-12 md:col-span-6 lg:col-span-4 xl:col-span-3"><div class="text-muted-color text-sm mb-1">شناسه هویتی</div><div class="font-medium break-words"><span dir="ltr">{{p.identificationNumber}}</span></div></div>
+        <div class="col-span-12 md:col-span-6 lg:col-span-4 xl:col-span-3"><div class="text-muted-color text-sm mb-1">تاریخ تولد</div><div class="font-medium break-words">{{date(p.birthDate)||'نامشخص'}}</div></div>
+        <div class="col-span-12 md:col-span-6 lg:col-span-4 xl:col-span-3"><div class="text-muted-color text-sm mb-1">جنسیت</div><div class="font-medium break-words">{{label(p.gender)}}</div></div>
+        <div class="col-span-12 md:col-span-6 lg:col-span-4 xl:col-span-3"><div class="text-muted-color text-sm mb-1">تاریخ پذیرش</div><div class="font-medium break-words">{{date(p.admittedAt)}}</div></div>
+        <div class="col-span-12 md:col-span-6 lg:col-span-4 xl:col-span-3"><div class="text-muted-color text-sm mb-1">گروه خونی ثبت‌شده</div><div class="font-medium break-words"><span dir="ltr">{{p.bloodGroup||'نامشخص'}}</span></div></div>
+        <div class="col-span-12 md:col-span-6 lg:col-span-4 xl:col-span-3"><div class="text-muted-color text-sm mb-1">بخش / تخت</div><div class="font-medium break-words">{{p.ward}} / {{p.bedNumber}}</div></div>
+        <div class="col-span-12 md:col-span-6 lg:col-span-4 xl:col-span-3"><div class="text-muted-color text-sm mb-1">پزشک معالج</div><div class="font-medium break-words">{{p.physician}}</div></div>
+      </div>
+      @if(p.allergy||p.alloantibody||p.transfusionHistory==='Reaction'){<p-message severity="warn" class="mt-4">هشدار سابقه: اطلاعات ثبت‌شده را پیش از اقدام بررسی کنید.</p-message>}
+      @if(auth.can('list')&&auth.can('detail')&&auth.can('reviews')){
+        <div class="flex flex-wrap gap-2 mt-4"><a pButton severity="secondary" [outlined]="true" routerLink="/admission/identity" [queryParams]="{guid:p.guid}"><i class="pi pi-id-card"></i><span>تطبیق هویت</span></a>
+        @if(auth.can('history')){<a pButton severity="secondary" [outlined]="true" routerLink="/admission/history" [queryParams]="{guid:p.guid}">بررسی سوابق</a>}
+        <a pButton severity="secondary" [outlined]="true" routerLink="/admission/discharge" [queryParams]="{guid:p.guid}">کنترل ترخیص</a></div>
+      }
+      <app-hemo-related-links [links]="relatedLinks()"/>
+    </p-panel>
+    <app-wristband [patient]="p"/>
+    @if(auth.can('identity')){<app-patient-identity-edit [patient]="p" (saved)="identitySaved()"/>}
+    @if(auth.can('update')){
+      <p-panel header="ویرایش اطلاعات بستری">
+        <form #editUi="ngForm" (ngSubmit)="save()">
+          <div class="grid grid-cols-12 gap-4">
+            <div class="col-span-12 md:col-span-6 lg:col-span-4 xl:col-span-3"><app-input-string data-testid="detail-ward" Label="بخش" [Required]="true" [maxlength]="null" [Data]="form.controls.ward.value" [Submitted]="form.controls.ward.touched" (DataValueChange)="setText('ward',$event)"/></div>
+            <div class="col-span-12 md:col-span-6 lg:col-span-4 xl:col-span-3"><app-input-string data-testid="detail-bedNumber" Label="شماره تخت" [Required]="true" [maxlength]="null" [Data]="form.controls.bedNumber.value" [Submitted]="form.controls.bedNumber.touched" (DataValueChange)="setText('bedNumber',$event)"/></div>
+            <div class="col-span-12 md:col-span-6 lg:col-span-4 xl:col-span-3"><app-input-string data-testid="detail-physician" Label="پزشک" [Required]="true" [maxlength]="null" [Data]="form.controls.physician.value" [Submitted]="form.controls.physician.touched" (DataValueChange)="setText('physician',$event)"/></div>
+            <div class="col-span-12 md:col-span-6 lg:col-span-4 xl:col-span-3"><app-input-string data-testid="detail-insurance" Label="بیمه" [Required]="false" [maxlength]="null" [Data]="form.controls.insurance.value" [Submitted]="form.controls.insurance.touched" (DataValueChange)="setText('insurance',$event)"/></div>
+            <div class="col-span-12 md:col-span-6 flex flex-col gap-2"><label for="edit-diagnosis">تشخیص</label><textarea pTextarea id="edit-diagnosis" [formControl]="form.controls.diagnosis" rows="2"></textarea></div>
+            <div class="col-span-12 md:col-span-6 flex flex-col gap-2"><label for="edit-notes">توضیحات</label><textarea pTextarea id="edit-notes" [formControl]="form.controls.notes" rows="2"></textarea></div>
+          </div>
+          <p class="text-muted-color mt-3">ویرایش اطلاعات بستری، بررسی آمادگی ترخیص را نیازمند بازبینی می‌کند.</p>
+          <div class="flex flex-wrap gap-2 justify-end"><button pButton severity="secondary" [outlined]="true" type="button" (click)="load()">دریافت مجدد</button><button pButton severity="success" type="submit" [disabled]="busy()||form.invalid"><i class="pi pi-save"></i><span>ذخیره تغییرات</span></button></div>
+        </form>
+      </p-panel>
+    }
+  }
+</div>
+}@else{<p role="alert">نقش یا نشست تغییر کرده است. <a routerLink="/">بازگشت به صفحه اصلی</a></p>}`})
 export class AdmissionDetailComponent implements OnInit,OnDestroy{
  readonly scope=inject(HemoPageScope);readonly auth=inject(AdmissionPageAccess);
  private params?:Subscription;private guid='';private sequence=0;
@@ -42,6 +79,9 @@ export class AdmissionDetailComponent implements OnInit,OnDestroy{
  private route=inject(ActivatedRoute);private api=inject(AdmissionsService);private fb=inject(FormBuilder);
  readonly patient=signal<AdmissionView|null>(null);readonly busy=signal(false);readonly error=signal<string|null>(null);readonly success=signal<string|null>(null);readonly date=isoToJalali;readonly label=label;
  readonly form=this.fb.nonNullable.group({ward:['',Validators.required],bedNumber:['',Validators.required],physician:['',Validators.required],insurance:[''],diagnosis:[''],notes:['']});
+ setText(key:'ward'|'bedNumber'|'physician'|'insurance',value:unknown){
+   const control=this.form.controls[key];control.setValue(typeof value==='string'?value:'');control.markAsDirty();
+ }
  ngOnInit(){
    // Angular reuses the component for parameter-only navigation.
    this.params=this.route.paramMap.subscribe(params=>{

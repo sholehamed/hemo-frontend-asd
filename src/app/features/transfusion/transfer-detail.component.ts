@@ -1,8 +1,16 @@
+import { DateInputComponent } from '../../Shared/Components/date-input/date-input.component';
+import { HemoPickerDatePipe,pickerToJalali } from '../../shared/hemo-picker-date';
 import { HemoRelatedLinksComponent,RelatedLink } from '../../shared/components/hemo-related-links.component';
 import { Component,OnInit,OnDestroy,inject,signal,computed } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute,RouterLink } from '@angular/router';
-import { MatButtonModule } from '@angular/material/button';
+import { ButtonModule } from 'primeng/button';
+import { PanelModule } from 'primeng/panel';
+import { InputTextModule } from 'primeng/inputtext';
+import { TextareaModule } from 'primeng/textarea';
+import { InputStringComponent } from '../../Shared/Components/input-string/input-string.component';
+import { DropdownComponent } from '../../Shared/Components/dropdown/dropdown.component';
+import { CheckboxComponent } from '../../Shared/Components/checkbox/checkbox.component';
 import { HemoPageScope } from '../../core/hemo/hemo-page-scope';
 import { HemoCompanyHttp } from '../../core/api/hemo-company-http';
 import { TransferPageAccess } from './transfer-page-access';
@@ -16,13 +24,16 @@ import { TransferDetail,TransferAction,VitalPhase,STATUSES,ACTIONS,PHASES,CHECKS
 import {measuredFields,measuredUtc} from './transfer-time';
 const emptyAction=()=>({unitCode:'',wristbandCode:'',notes:'',temperature:null as number|null,condition:'',receiverName:'',needleReference:'',suspectedReaction:false,volumeMl:null as number|null});
 const emptyVital=()=>({phase:'' as VitalPhase|'',systolic:null as number|null,diastolic:null as number|null,pulse:null as number|null,temperature:null as number|null,spo2:null as number|null,respiration:null as number|null,urineMl:null as number|null,rateMlPerHour:null as number|null,notes:''});
-@Component({standalone:true,providers:[HemoPageScope,HemoCompanyHttp,TransfusionService,TransferPageAccess],imports:[HemoRelatedLinksComponent,FormsModule,RouterLink,MatButtonModule,RequestStateComponent],templateUrl:'./transfer-detail.component.html',styleUrl:'./transfer-detail.component.css'})
+@Component({standalone:true,providers:[HemoPageScope,HemoCompanyHttp,TransfusionService,TransferPageAccess],imports:[DateInputComponent,HemoPickerDatePipe,HemoRelatedLinksComponent,FormsModule,RouterLink,ButtonModule,PanelModule,InputTextModule,TextareaModule,InputStringComponent,DropdownComponent,CheckboxComponent,RequestStateComponent],templateUrl:'./transfer-detail.component.html',styleUrl:'./transfer-detail.component.css'})
 export class TransferDetailComponent implements OnInit,OnDestroy{
+ readonly pickerToJalali=pickerToJalali;
  readonly scope=inject(HemoPageScope);readonly auth=inject(TransferPageAccess);private api=inject(TransfusionService);private route=inject(ActivatedRoute);
  private guid='';readonly detail=signal<TransferDetail|null>(null);readonly busy=signal(false);readonly saving=signal(false);readonly error=signal<string|null>(null);readonly success=signal<string|null>(null);
  readonly action=signal<TransferAction|null>(null);readonly actions=computed(()=>{const d=this.detail();return d?allowedActions(d,this.auth.transferCapabilities()):[];});
  readonly phases=computed(()=>{const d=this.detail();if(!d||!this.auth.transferCan('vital'))return [];return allowedPhases(d.transfer.status).filter(p=>!['Post1h','Post2h'].includes(p)||!!d.transfer.endedAt);});
  readonly labels=STATUSES;readonly actionLabels=ACTIONS;readonly phaseLabels=PHASES;readonly checks=CHECKS;readonly color=statusClass;readonly fa=fa;readonly product=productLabel;readonly date=bankDateTime;
+ readonly conditionChoices=[{value:'Acceptable',label:'منطبق طبق بررسی مستند'}];
+ readonly phaseChoices=computed(()=>this.phases().map(value=>({value,label:PHASES[value]})));
  readonly formChecks=['Receive','Verify','Witness','Start'];readonly unitOnly=['ReceiptHold','Return','AcceptReturn','Dispose'];readonly conditionActions=['ReceiptHold','Return','AcceptReturn'];
  readonly measures:{key:'systolic'|'diastolic'|'pulse'|'temperature'|'spo2'|'respiration'|'urineMl'|'rateMlPerHour';label:string;optional?:boolean;step:string}[]=[
  {key:'systolic',label:'فشار سیستولیک (mmHg)',step:'1'},{key:'diastolic',label:'فشار دیاستولیک (mmHg)',step:'1'},{key:'pulse',label:'نبض (bpm)',step:'1'},{key:'temperature',label:'دمای بدن (°C)',step:'0.01'},{key:'spo2',label:'SpO₂ (%)',step:'1'},{key:'respiration',label:'تنفس (در دقیقه)',step:'1'},{key:'urineMl',label:'دیورز (mL)',optional:true,step:'0.01'},{key:'rateMlPerHour',label:'سرعت مشاهده‌شده (mL/h)',optional:true,step:'0.01'}];
