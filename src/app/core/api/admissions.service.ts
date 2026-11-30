@@ -5,7 +5,7 @@ import { firstValueFrom } from 'rxjs';
 export interface PatientIdentity {guid:string;firstName:string;lastName:string;fatherName:string|null;birthDate:string|null;gender:string;mobile:string|null}
 export interface CreateAdmission {
   identificationType:string;identificationNumber:string;firstName:string;lastName:string;fatherName:string|null;birthDate:string|null;gender:string;mobile:string|null;
-  hisNumber:string;ward:string;bedNumber:string;physician:string;admissionType:string;diagnosis:string|null;insurance:string|null;bloodGroup:string|null;transfusionHistory:string;
+  hisNumber:string;ward:string;bedNumber:string;physician:string;physicianUserGuid?:string|null;admissionType:string;diagnosis:string|null;insurance:string|null;bloodGroup:string|null;transfusionHistory:string;
   allergy:boolean;leukoreduced:boolean;irradiated:boolean;alloantibody:boolean;notes:string|null
 }
 export interface AdmissionView extends CreateAdmission {guid:string;patientGuid:string;admittedAt:string;identityStatus:string;identityReviewedAt:string|null;wristbandCode:string;status:string;historyReviewedAt:string|null;clearanceChecklist:number;clearanceNotes:string|null;clearanceReviewedAt:string|null;version:string}
@@ -15,7 +15,7 @@ export interface AdmissionGroup {name:string;count:number}
 export interface AdmissionStats {total:number;active:number;verified:number;mismatch:number;ready:number;wards:AdmissionGroup[];bloodGroups:AdmissionGroup[]}
 export interface AdmissionReview {kind:string;outcome:string;checklist:number;notes:string|null;reviewedAt:string}
 export interface ReviewRequest {guid:string;kind:'Identity'|'History'|'Clearance';outcome:string;checklist:number;notes:string|null;version:string}
-export interface UpdateAdmission {guid:string;ward:string;bedNumber:string;physician:string;diagnosis:string|null;insurance:string|null;notes:string|null;version:string}
+export interface UpdateAdmission {guid:string;ward:string;bedNumber:string;physician:string;physicianUserGuid?:string|null;diagnosis:string|null;insurance:string|null;notes:string|null;version:string}
 export interface UpdatePatientIdentity {guid:string;identificationType:string;identificationNumber:string;firstName:string;lastName:string;fatherName:string|null;birthDate:string|null;gender:string;mobile:string|null;reason:string;version:string}
 @Injectable({providedIn:'root'})
 export class AdmissionsService {
