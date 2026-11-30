@@ -6,6 +6,8 @@ import { PanelModule } from 'primeng/panel';
 import { BaseComponent,TableConfig } from '../../Shared/base/base.component';
 import { DropdownComponent } from '../../Shared/Components/dropdown/dropdown.component';
 import { InputStringComponent } from '../../Shared/Components/input-string/input-string.component';
+import { CheckboxComponent } from '../../Shared/Components/checkbox/checkbox.component';
+import { TextareaModule } from 'primeng/textarea';
 import { HemoPageScope } from '../../core/hemo/hemo-page-scope';
 import { HemoCompanyHttp } from '../../core/api/hemo-company-http';
 import { BankPageAccess } from './bank-page-access';
@@ -18,7 +20,7 @@ import { BLOOD_GROUPS,fa,message,downloadCsv } from '../../shared/admission-util
 import { REQUEST_PRODUCTS,productLabel,RequestDetail,RequestRow,RequestPage } from '../blood-requests/blood-request-model';
 import { UNIT_STATUS,UnitRow,BankPage,InventoryFilters,statusLabel } from './bank-model';
 import { bankDateTime } from './bank-time';
-@Component({standalone:true,providers:[HemoPageScope,HemoCompanyHttp,BloodBankService,BloodRequestsService,BankPageAccess,RequestPageAccess],imports:[FormsModule,RouterLink,ButtonModule,PanelModule,BaseComponent,DropdownComponent,InputStringComponent,RequestStateComponent],templateUrl:'./bank-inventory.component.html'})
+@Component({standalone:true,providers:[HemoPageScope,HemoCompanyHttp,BloodBankService,BloodRequestsService,BankPageAccess,RequestPageAccess],imports:[FormsModule,RouterLink,ButtonModule,PanelModule,BaseComponent,DropdownComponent,InputStringComponent,CheckboxComponent,TextareaModule,RequestStateComponent],templateUrl:'./bank-inventory.component.html'})
 export class BankInventoryComponent implements OnInit,OnDestroy{
  readonly scope=inject(HemoPageScope);readonly auth=inject(BankPageAccess);readonly requestAccess=inject(RequestPageAccess);private api=inject(BloodBankService);private requests=inject(BloodRequestsService);private route=inject(ActivatedRoute);
  readonly mode=this.route.snapshot.data['mode']??'inventory';readonly title=this.mode==='lab'?'آزمایش و Crossmatch':this.mode==='thaw'?'ذوب فرآورده‌ها':'مدیریت موجودی بانک خون';
@@ -74,6 +76,7 @@ export class BankInventoryComponent implements OnInit,OnDestroy{
    try{const p=await this.api.inventory({...this.filters,pageNumber,pageSize:20});if(this.current(seq))this.page.set(p);}
    catch(e){if(this.current(seq))this.error.set(message(e));}finally{if(this.current(seq))this.busy.set(false);}
  }
+ setAllocated(value:boolean){if(!this.canOpen()||this.choosing()||this.returning())return;this.allocatedOnly=value;this.toggleAllocated();}
  toggleAllocated(){if(!this.canOpen()||this.choosing()||this.returning())return;this.status=this.mode==='thaw'?'ThawQueue':'';void this.load();}
  reset(){if(!this.canOpen()||this.choosing()||this.returning())return;this.search=this.group=this.productCode=this.equipment='';this.status=this.mode==='thaw'?'ThawQueue':this.mode==='lab'?'Available':'';void this.load();}
  async returnRequest(){

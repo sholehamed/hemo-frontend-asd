@@ -28,3 +28,10 @@ test('calendar fields in HEMO use company DateInputComponent',()=>{
  assert.deepEqual(violations,[]);
  assert.ok(pickers>=30,'Shared calendar coverage unexpectedly decreased: '+pickers);
 });
+
+test('HEMO operational templates do not reintroduce raw legacy input controls',()=>{
+ const paths=files(root).filter(p=>/\\.component\\.(html|ts)$/.test(p)&&!p.includes('/login/'));
+ const violations=[];
+ for(const path of paths){const source=readFileSync(path,'utf8');for(const m of source.matchAll(/<(?:input|select|textarea)\\b[^>]*>/g)){if(!/\\b(?:pInputText|pTextarea)\\b/.test(m[0]))violations.push(path+': '+m[0]);}}
+ assert.deepEqual(violations,[]);
+});

@@ -91,9 +91,14 @@ try{
   await manager.locator('.layout-config-menu > button').first().click();
   await manager.locator('html.app-dark').waitFor({state:'attached'});
   assert.equal(await manager.locator('.module-panel').first().evaluate(e=>getComputedStyle(e).backgroundColor),'rgb(32, 43, 56)');
+  scenario='desktop-dashboard-dark-header';
+  const header=manager.locator('.dashboard-header');
+  assert.equal(await header.evaluate(e=>getComputedStyle(e).backgroundColor),'rgb(32, 43, 56)');
+  assert.equal(await header.locator('h1').evaluate(e=>getComputedStyle(e).color),'rgb(231, 238, 247)');
   scenario='desktop-dashboard-dark-metric';
   const metricColors=await manager.locator('.dashboard-metric:not(.attention)').first().evaluate(e=>({background:getComputedStyle(e).backgroundColor,color:getComputedStyle(e).color}));
   assert.deepEqual(metricColors,{background:'rgb(24, 34, 47)',color:'rgb(231, 238, 247)'});
+  assert.equal(await manager.locator('.dashboard-metric:not(.attention) strong').first().evaluate(e=>getComputedStyle(e).color),'rgb(163, 208, 255)');
   scenario='desktop-dashboard-section-navigation';
   assert.equal(await manager.locator('.section-nav button').count(),7);
   await manager.locator('.section-nav button').last().click();
@@ -201,6 +206,24 @@ try{
   assert.equal(await admission.locator('.company-admission-pilot h1').first().evaluate(e=>getComputedStyle(e).visibility),'hidden');
   await admission.emulateMedia({media:'screen'});
   console.log('PASS wristband print isolation');
+  // A synthetic, nonclinical DOM fixture verifies print flow independently of real wristband isolation.
+  scenario='multi-section-report-print';
+  await manager.evaluate(()=>{
+    const root=document.querySelector('.router-outlet.hemo-page');
+    const fixture=document.createElement('div');fixture.id='synthetic-print-fixture';
+    fixture.innerHTML='<section class="print-target" style="min-height:80px">Synthetic A</section><div class="no-print">Hidden action</div><section class="print-target" style="min-height:80px">Synthetic B</section>';
+    root.appendChild(fixture);
+  });
+  await manager.emulateMedia({media:'print'});
+  const report=manager.locator('#synthetic-print-fixture');
+  const sections=await report.locator('.print-target').evaluateAll(nodes=>nodes.map(e=>({position:getComputedStyle(e).position,visibility:getComputedStyle(e).visibility,top:e.getBoundingClientRect().top,bottom:e.getBoundingClientRect().bottom})));
+  assert.equal(sections.length,2);
+  assert.ok(sections.every(e=>e.position==='static'&&e.visibility==='visible'));
+  assert.ok(sections[1].top>=sections[0].bottom-1,'Report sections overlap');
+  assert.equal(await report.locator('.no-print').evaluate(e=>getComputedStyle(e).display),'none');
+  await manager.emulateMedia({media:'screen'});
+  await report.evaluate(e=>e.remove());
+  console.log('PASS synthetic multi-section report print flow');
   scenario='company-route-scope';
   await admission.goto(base+'/');
   await visible(admission,'.layout-main');

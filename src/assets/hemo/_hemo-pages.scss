@@ -82,7 +82,31 @@
   // Zero specificity for the blanket hide rule; explicit print targets must override it.
   :where(body:has(.hemo-page .print-target)) * { visibility: hidden !important; }
   .hemo-page .print-target, .hemo-page .print-target * { visibility: visible !important; }
-  .hemo-page .print-target { position: absolute; inset: 0 auto auto 0; background: white; color: #172235; }
+  .hemo-page .print-target { background: white; color: #172235; }
+  // Wristband keeps its isolated physical label layout; reports use document flow so sections cannot overlap.
+  .hemo-page .print-target.wristband { position: absolute; inset: 0 auto auto 0; }
+  body:has(.hemo-page .print-target:not(.wristband)) {
+    background: white !important;
+    // Keep only print targets, their descendants, and the ancestor path to them.
+    :where(*):not(:has(.print-target)):not(.print-target):not(.print-target *) { display: none !important; }
+    :is(.layout-wrapper,.layout-main-container,.layout-main,.hemo-page) {
+      position: static !important; margin: 0 !important; padding: 0 !important;
+      width: 100% !important; max-width: 100% !important; min-height: 0 !important;
+      height: auto !important; overflow: visible !important; transform: none !important;
+    }
+    .hemo-page {
+      --hemo-bg: #fff; --hemo-subtle: #f5f7fa; --hemo-text: #263347; --hemo-muted: #52647c;
+      --hemo-border: #dbe2e9; --hemo-accent: #11457f;
+      --hemo-danger: #9f1834; --hemo-danger-bg: #fff1f3;
+      --hemo-good: #11624b; --hemo-good-bg: #e6f7ef;
+      --hemo-warn: #805400; --hemo-warn-bg: #fff4db;
+      .print-target:not(.wristband) { position: static !important; inset: auto !important; width: 100%; }
+      .table-wrap,.table-scroll { overflow: visible; }
+      .print-target tr { break-inside: avoid; }
+      .print-target th,.print-target td { white-space: normal; overflow-wrap: anywhere; }
+      .print-target thead { display: table-header-group; }
+    }
+  }
   .hemo-page .no-print { display: none !important; }
   .hemo-page .print-only { display: block; }
 }
@@ -113,4 +137,14 @@
     }
     .p-button span, .mdc-button__label { min-width: 0; overflow-wrap: anywhere; }
   }
+}
+
+// Shared HEMO controls: constrain intrinsic widths in all migrated forms, not company routes.
+.hemo-page .form-grid {
+  > div, > label, app-input-string, app-dropdown, app-date-input, app-checkbox { min-width: 0; max-width: 100%; }
+  input.p-inputtext, textarea.p-textarea { width: 100%; min-width: 0; max-width: 100%; }
+}
+.hemo-page p-panel { display:block; min-width:0; max-width:100%; margin-block: 12px; }
+@media screen and (max-width:580px) {
+  .hemo-page .form-grid .p-button, .hemo-page .actions .p-button { min-height:44px; height:auto; white-space:normal; max-width:100%; }
 }
