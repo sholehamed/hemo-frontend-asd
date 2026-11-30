@@ -24,7 +24,13 @@ test('shared real components are reused and HIS cannot pretend to send',()=>{
  assert.match(review,/save\('Reviewed'\)/);
  assert.match(review,/save\('Ready'\)/);
  const his=read('src/app/features/admission/admission-his.component.ts');
- assert.match(his,/button mat-flat-button disabled>اجرای همگام‌سازی/);
+ for(const title of ['اجرای همگام‌سازی','تست اتصال HIS','ارسال مجدد']){
+  const button=[...his.matchAll(/<button\b([^>]*)>([^<]+)<\/button>/g)].find(m=>m[2].trim()===title);
+  assert.ok(button,'Missing HIS action: '+title);
+  assert.match(button[1],/\bpButton\b/);
+  assert.match(button[1],/\sdisabled(?:\s|$)/);
+  assert.doesNotMatch(button[1],/\(click\)/);
+ }
 });
 test('JWT and role headers use existing contract, only sent to same-origin Identity path',()=>{
  const source=read('src/app/core/auth/identity.interceptor.ts');
