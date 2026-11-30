@@ -29,7 +29,11 @@ describe('R05 physician management and lookup',()=>{
  it('renders the company table and edits an existing profile using the current version',async()=>{
    const f=TestBed.createComponent(PhysicianManagementComponent);const c=f.componentInstance;
    spyOn(window,'confirm').and.returnValue(true);
-   const init=spyOn(c,'ngOnInit').and.callThrough();f.detectChanges();await init.calls.mostRecent().returnValue;f.detectChanges();
+   // Angular registers lifecycle hooks on the component prototype, not on instance spies.
+   f.detectChanges();await f.whenStable();f.detectChanges();
+   expect(api.capabilities).toHaveBeenCalledTimes(1);
+   expect(api.list).toHaveBeenCalledTimes(1);
+   expect(c.page()?.data).toEqual([row]);
    expect(f.nativeElement.querySelector('app-base')).not.toBeNull();
    c.openEdit(row);f.detectChanges();expect(f.nativeElement.querySelector('app-checkbox')).not.toBeNull();
    c.form.active=false;await c.save();
