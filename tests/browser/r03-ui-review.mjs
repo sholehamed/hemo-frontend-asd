@@ -529,6 +529,34 @@ try{
   assert.equal(await viewer.locator('app-tree-base').count(),0);
   console.log('PASS R06 existing template roles page and viewer denied');
 
+  scenario='r06-admin-template-users';
+  const [userResponse,userNavigation]=await Promise.all([
+    master.waitForResponse(r=>new URL(r.url()).pathname.toLowerCase()==='/identity/user/bindpaging'&&r.request().method()==='POST'),
+    master.goto(base+'/Identity/UserManagement/User')
+  ]);
+  assert.equal(userNavigation?.status(),200);assert.equal(userResponse.status(),200);
+  await visible(master,'app-base');
+  await shot(master,'admin-template-users');
+  scenario='r06-admin-template-create-user';
+  await master.getByRole('button',{name:'ثبت جدید',exact:true}).click();
+  await master.waitForURL('**/Identity/UserManagement/User/CreateUser');
+  await master.getByPlaceholder('نام کاربری',{exact:true}).fill('r06.browser.user');
+  await master.getByPlaceholder('رمز عبور',{exact:true}).fill('Synthetic!R06-Only');
+  await master.getByPlaceholder('کد ملی',{exact:true}).fill('0000000000');
+  await master.getByPlaceholder('نام',{exact:true}).fill('Synthetic');
+  await master.getByPlaceholder('نام خانوادگی',{exact:true}).fill('Browser staff');
+  await master.getByPlaceholder('موبایل',{exact:true}).fill('09120000000');
+  const [userCreated]=await Promise.all([
+    master.waitForResponse(r=>new URL(r.url()).pathname.toLowerCase()==='/identity/user'&&r.request().method()==='POST'),
+    master.getByRole('button',{name:'ذخیره',exact:true}).click()
+  ]);
+  assert.equal(userCreated.status(),201);
+  await master.waitForURL('**/Identity/UserManagement/User');
+  scenario='r06-viewer-denied-template-users';
+  await viewer.goto(base+'/Identity/UserManagement/User');await viewer.waitForURL('**/auth/forbidden');
+  assert.equal(await viewer.locator('app-base').count(),0);
+  console.log('PASS R06 existing template user list create and viewer denied');
+
   scenario='company-route-scope';
   await admission.goto(base+'/');
   await visible(admission,'.layout-main');
