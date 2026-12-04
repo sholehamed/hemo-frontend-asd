@@ -1,3 +1,4 @@
+import { sharedSettingsWritable } from '../../../../core/hemo/shared-settings-mode';
 import { MessageService } from 'primeng/api';
 
 import { Component, ViewChild } from '@angular/core';
@@ -19,6 +20,7 @@ import { UpdateApiComponent } from "./UpdateApi/UpdateApi.component";
     standalone: true
 })
 export class ApiWithPaginationComponent {
+    readonly canWriteSharedSettings = sharedSettingsWritable();
     TableConfig: TableConfig[] = [];
     Visible: boolean = false;
     @ViewChild(BaseComponent) BaseComponent: BaseComponent;
@@ -27,6 +29,7 @@ export class ApiWithPaginationComponent {
     }
 
     UpateApiList() {
+        if (!this.canWriteSharedSettings()) return;
         let SendData: ApiUpateApiListCommand = new ApiUpateApiListCommand();
         this.ApiClient.upateApiList(SendData).subscribe(Data => {
             StaticFunctions.ShowSuccess(this.MessageService);
@@ -37,6 +40,7 @@ export class ApiWithPaginationComponent {
 
     SelectedItem: any;
     OpenModal(SelectedItem: any) {
+        if (!this.canWriteSharedSettings()) return;
         debugger
         this.SelectedItem = SelectedItem;
         this.Visible = true;
