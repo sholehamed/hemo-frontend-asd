@@ -11,3 +11,7 @@ test('R05 physician route is independently guarded and lazily loaded without cha
 test('R05 care catalog route is separately guarded and lazily loaded',()=>{
  assert.match(read('src/app/core/hemo/hemo-master-data.routes.ts'),/path:'hemo\/master-data\/care-locations',canActivate:\[authGuardGuard\],loadComponent:/);
 });
+
+test('R05 reference catalog route is separately guarded and lazily loaded',()=>{
+ assert.match(read('src/app/core/hemo/hemo-master-data.routes.ts'),/path:'hemo\/master-data\/references',canActivate:\[authGuardGuard\],loadComponent:/);
+});

@@ -9,7 +9,7 @@ import { RequestCapabilities } from '../../features/blood-requests/blood-request
 export interface Token { key:string;firstName:string;lastName:string;expireDate:string;forceChangePassword:boolean;multiLogin:boolean;userRole:number }
 export interface CurrentRole { name:string;gkey:number;orgLocationName:string;organizationName:string }
 export interface LoginRequest {username:string;password:string;userEnteredCaptchaCode:string;captchaId:string;otpCode:string|null}
-export interface AdmissionCapabilities {stats:boolean;list:boolean;detail:boolean;find:boolean;history:boolean;reviews:boolean;create:boolean;update:boolean;review:boolean;identity:boolean;physicianLookup?:boolean;careBedLookup?:boolean;locationHistory?:boolean}
+export interface AdmissionCapabilities {stats:boolean;list:boolean;detail:boolean;find:boolean;history:boolean;reviews:boolean;create:boolean;update:boolean;review:boolean;identity:boolean;physicianLookup?:boolean;careBedLookup?:boolean;locationHistory?:boolean;insuranceLookup?:boolean}
 const KEY='hemo-asd-session';
 function read():Token|null { try { const x=JSON.parse(sessionStorage.getItem(KEY)??'null') as Token|null;return x&&x.key&&Date.parse(x.expireDate)>Date.now()?x:null; }catch{return null;} }
 @Injectable({providedIn:'root'})

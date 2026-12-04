@@ -5,7 +5,7 @@ import { firstValueFrom } from 'rxjs';
 export interface PatientIdentity {guid:string;firstName:string;lastName:string;fatherName:string|null;birthDate:string|null;gender:string;mobile:string|null}
 export interface CreateAdmission {
   identificationType:string;identificationNumber:string;firstName:string;lastName:string;fatherName:string|null;birthDate:string|null;gender:string;mobile:string|null;
-  hisNumber:string;ward:string;bedNumber:string;bedGuid?:string|null;physician:string;physicianUserGuid?:string|null;admissionType:string;diagnosis:string|null;insurance:string|null;bloodGroup:string|null;transfusionHistory:string;
+  hisNumber:string;ward:string;bedNumber:string;bedGuid?:string|null;physician:string;physicianUserGuid?:string|null;admissionType:string;diagnosis:string|null;insurance:string|null;insuranceGuid?:string|null;bloodGroup:string|null;transfusionHistory:string;
   allergy:boolean;leukoreduced:boolean;irradiated:boolean;alloantibody:boolean;notes:string|null
 }
 export interface AdmissionView extends CreateAdmission {roomName?:string|null;guid:string;patientGuid:string;admittedAt:string;identityStatus:string;identityReviewedAt:string|null;wristbandCode:string;status:string;historyReviewedAt:string|null;clearanceChecklist:number;clearanceNotes:string|null;clearanceReviewedAt:string|null;version:string}
@@ -17,7 +17,7 @@ export interface AdmissionLocationEvent {guid:string;action:string;previousBedGu
 export interface AdmissionLocationPage {data:AdmissionLocationEvent[];pageNumber:number;totalCount:number;totalPages:number;hasPreviousPage:boolean;hasNextPage:boolean}
 export interface AdmissionReview {kind:string;outcome:string;checklist:number;notes:string|null;reviewedAt:string}
 export interface ReviewRequest {guid:string;kind:'Identity'|'History'|'Clearance';outcome:string;checklist:number;notes:string|null;version:string}
-export interface UpdateAdmission {guid:string;ward:string;bedNumber:string;bedGuid?:string|null;physician:string;physicianUserGuid?:string|null;diagnosis:string|null;insurance:string|null;notes:string|null;version:string}
+export interface UpdateAdmission {guid:string;ward:string;bedNumber:string;bedGuid?:string|null;physician:string;physicianUserGuid?:string|null;diagnosis:string|null;insurance:string|null;insuranceGuid?:string|null;notes:string|null;version:string}
 export interface UpdatePatientIdentity {guid:string;identificationType:string;identificationNumber:string;firstName:string;lastName:string;fatherName:string|null;birthDate:string|null;gender:string;mobile:string|null;reason:string;version:string}
 @Injectable({providedIn:'root'})
 export class AdmissionsService {
