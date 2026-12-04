@@ -512,6 +512,20 @@ try{
   assert.equal(affected.status,'Quarantined');assert.equal(affected.equipmentGuid,equipment.selected.guid);assert.equal(affected.supplySourceGuid,supply.guid);
   console.log('PASS R05 temperature concern preserves quarantine interlock');
 
+  scenario='r06-admin-template-roles';
+  const rolePage=master.waitForResponse(r=>new URL(r.url()).pathname.toLowerCase()==='/identity/role/bindpaging'&&r.request().method()==='POST');
+  await master.goto(base+'/Identity/UserManagement/Role');
+  await visible(master,'app-tree-base');
+  const roleResponse=await rolePage;assert.equal(roleResponse.status(),200);
+  const roleRows=(await roleResponse.json()).data;
+  assert.ok(roleRows.some(x=>x.data.name.includes('پذیرش')));
+  await master.locator('app-tree-base').getByText('HEMO | کارشناس پذیرش',{exact:true}).waitFor();
+  await shot(master,'admin-template-roles');
+  scenario='r06-viewer-denied-template-roles';
+  await viewer.goto(base+'/Identity/UserManagement/Role');await viewer.waitForURL('**/auth/forbidden');
+  assert.equal(await viewer.locator('app-tree-base').count(),0);
+  console.log('PASS R06 existing template roles page and viewer denied');
+
   scenario='company-route-scope';
   await admission.goto(base+'/');
   await visible(admission,'.layout-main');
