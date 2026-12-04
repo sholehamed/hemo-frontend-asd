@@ -1,3 +1,4 @@
+import { sharedSettingsWritable } from '../../../../core/hemo/shared-settings-mode';
 import { MessageService, ConfirmationService } from 'primeng/api';
 
 import { Component, ViewChild } from '@angular/core';
@@ -17,6 +18,7 @@ import { NgClass } from '@angular/common';
     standalone: true
 })
 export class SubSystemWithPaginationComponent {
+    readonly canWriteSharedSettings = sharedSettingsWritable();
     TableConfig: TableConfig[] = []
     @ViewChild(BaseComponent) BaseComponent: BaseComponent;
     constructor(private SubSystemClient: SubSystemClient, private MessageService: MessageService, private ConfirmationService: ConfirmationService) {
@@ -38,6 +40,7 @@ export class SubSystemWithPaginationComponent {
         }))
     }
     updateIsActive(Data: any) {
+        if (!this.canWriteSharedSettings()) return;
         let SendData: SubSystemUpdateSubSystemIsActiveCommand = new SubSystemUpdateSubSystemIsActiveCommand();
         SendData.guid = Data.guid;
         SendData.active = !Data.active;
@@ -48,6 +51,7 @@ export class SubSystemWithPaginationComponent {
 
     }
     Delete(item: any) {
+        if (!this.canWriteSharedSettings()) return;
 
         StaticFunctions.confirm(this.ConfirmationService, () => {
             this.SubSystemClient.deleteSubSystem(item.guid).subscribe(Data => {
