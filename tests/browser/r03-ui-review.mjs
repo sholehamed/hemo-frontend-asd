@@ -557,6 +557,33 @@ try{
   assert.equal(await viewer.locator('app-base').count(),0);
   console.log('PASS R06 existing template user list create and viewer denied');
 
+  for (const [page,apiName,selector] of [
+    ['SystemSetting/Menu','Menu','app-tree-base'],
+    ['SystemSetting/Api','Api','app-base'],
+    ['SystemSetting/MenuApi','MenuApi','app-base'],
+    ['SystemSetting/SubSystem','SubSystem','app-base'],
+    ['Organization/OrgLocation','OrgLocation','app-tree-base'],
+    ['Organization/OrgLocationType','OrgLocationType','app-base']
+  ]) {
+    scenario='r06-settings-'+apiName.toLowerCase();
+    const [list,navigation]=await Promise.all([
+      master.waitForResponse(r=>new URL(r.url()).pathname.toLowerCase()===('/identity/'+apiName+'/bindpaging').toLowerCase()&&r.request().method()==='POST'),
+      master.goto(base+'/Identity/'+page)
+    ]);
+    assert.equal(navigation?.status(),200);assert.equal(list.status(),200);
+    await visible(master,selector);
+    await master.getByRole('note').waitFor();
+    assert.equal(await master.getByRole('button',{name:'ثبت جدید',exact:true}).count(),0);
+    assert.equal(await master.getByRole('button',{name:'ثبت سرشاخه جدید',exact:true}).count(),0);
+    assert.equal(await master.getByRole('button',{name:'بروز رسانی لیست',exact:true}).count(),0);
+    assert.equal(await master.locator(selector+' .pi-trash').count(),0);
+    await shot(master,'admin-'+apiName.toLowerCase());
+  }
+  scenario='r06-viewer-denied-system-settings';
+  await viewer.goto(base+'/Identity/SystemSetting/Api');await viewer.waitForURL('**/auth/forbidden');
+  assert.equal(await viewer.locator('app-base').count(),0);
+  console.log('PASS R06 shared settings pages and scoped organization view');
+  
   scenario='company-route-scope';
   await admission.goto(base+'/');
   await visible(admission,'.layout-main');
