@@ -513,10 +513,13 @@ try{
   console.log('PASS R05 temperature concern preserves quarantine interlock');
 
   scenario='r06-admin-template-roles';
-  const rolePage=master.waitForResponse(r=>new URL(r.url()).pathname.toLowerCase()==='/identity/role/bindpaging'&&r.request().method()==='POST');
-  await master.goto(base+'/Identity/UserManagement/Role');
+  const [roleResponse,navigation]=await Promise.all([
+    master.waitForResponse(r=>new URL(r.url()).pathname.toLowerCase()==='/identity/role/bindpaging'&&r.request().method()==='POST'),
+    master.goto(base+'/Identity/UserManagement/Role')
+  ]);
+  assert.equal(navigation?.status(),200);
   await visible(master,'app-tree-base');
-  const roleResponse=await rolePage;assert.equal(roleResponse.status(),200);
+  assert.equal(roleResponse.status(),200);
   const roleRows=(await roleResponse.json()).data;
   assert.ok(roleRows.some(x=>x.data.name.includes('پذیرش')));
   await master.locator('app-tree-base').getByText('HEMO | کارشناس پذیرش',{exact:true}).waitFor();
