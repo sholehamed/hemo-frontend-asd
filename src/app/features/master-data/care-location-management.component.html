@@ -4,7 +4,7 @@
 @if(!busy()&&!can('careLocationList')){<section class="panel">مجوز مشاهده اطلاعات پایه محل بستری تأیید نشده است.</section>}
 @if(can('careLocationList')){
 <p-panel header="فیلتر محل بستری"><form class="form-grid" (ngSubmit)="load()">
-<div><app-dropdown Label="نوع محل" [ControlledOptions]="true" [Options]="kinds" DataIdName="value" OptionName="label" [Data]="kind()" [ReadOnly]="busy()||saving()||!!editing()" (DataValueChange)="setKind($event)"/></div>
+<div><app-dropdown data-testid="care-location-kind" Label="نوع محل" [ControlledOptions]="true" [Options]="kinds" DataIdName="value" OptionName="label" [Data]="kind()" [ReadOnly]="busy()||saving()||!!editing()" (DataValueChange)="setKind($event)"/></div>
 <div><app-input-string Label="جستجوی نام یا شماره" [maxlength]="100" [Data]="search" [ReadOnly]="busy()||saving()||!!editing()" (DataValueChange)="search=$event??''"/></div>
 <div><app-dropdown Label="وضعیت" [ControlledOptions]="true" [Options]="activeOptions" DataIdName="value" OptionName="label" [Data]="activeFilter" [ReadOnly]="busy()||saving()||!!editing()" (DataValueChange)="activeFilter=$event??''"/></div>
 <div class="actions"><button pButton type="submit" severity="secondary" [outlined]="true" [disabled]="busy()||saving()||!!editing()">جستجو</button>@if(can('careLocationCreate')){<button pButton type="button" severity="success" [disabled]="busy()||saving()||!!editing()" (click)="openCreate()">ثبت {{title()}}</button>}</div>
