@@ -47,6 +47,7 @@ describe('R02 admission creation and detail in company Angular19',()=>{
     expect(f.nativeElement.querySelector('p-panel')).not.toBeNull();
     expect(f.nativeElement.querySelectorAll('app-dropdown').length).toBe(5);
     expect(f.nativeElement.querySelector('app-physician-picker')).toBeNull();
+    expect(f.nativeElement.querySelector('app-care-location-picker')).toBeNull();
     f.componentInstance.setText('hisNumber','۱۲۳');
     expect(f.componentInstance.form.controls.hisNumber.value).toBe('۱۲۳');
     f.componentInstance.form.patchValue({identificationType:'Unknown',hisNumber:'۱۲۳',ward:'Ward',bedNumber:'1',physician:'Doctor'});
@@ -54,6 +55,7 @@ describe('R02 admission creation and detail in company Angular19',()=>{
     const r=http.expectOne(base);
     expect(r.request.method).toBe('POST');
     expect(r.request.body.physicianUserGuid).toBeUndefined();
+    expect(r.request.body.bedGuid).toBeUndefined();
     expect(r.request.body).toEqual(jasmine.objectContaining({identificationType:'Unknown',identificationNumber:'',hisNumber:'123',ward:'Ward'}));
     r.flush(blob(a),{status:201,statusText:'Created'});
     await pending;
@@ -74,6 +76,23 @@ describe('R02 admission creation and detail in company Angular19',()=>{
     c.pickPhysician({userGuid:b,name:'Fixture Physician'});
     const pending=c.submit();const r=http.expectOne(base);
     expect(r.request.body).toEqual(jasmine.objectContaining({physician:'Fixture Physician',physicianUserGuid:b}));
+    r.flush(blob(a),{status:201,statusText:'Created'});await pending;f.destroy();
+  });
+  it('uses the selected bed GUID and clears the reference on manual edit',async()=>{
+    const f=TestBed.createComponent(AdmissionCreateComponent);
+    const access=spyOn(f.debugElement.injector.get(AdmissionPageAccess),'load').and.callThrough();
+    spyOn(TestBed.inject(Router),'navigate').and.resolveTo(true);
+    f.detectChanges();http.expectOne(base+'/Capabilities').flush(blob({...caps,careBedLookup:true}));await access.calls.mostRecent().returnValue;
+    f.detectChanges();
+    const c=f.componentInstance;
+    expect(f.nativeElement.querySelector('app-care-location-picker')).not.toBeNull();
+    c.form.patchValue({identificationType:'Unknown',hisNumber:'FIX-CARE',physician:'Doctor'});
+    const bed={guid:b,label:'Ward / Room / 01',bed:{bedGuid:b,wardGuid:a,roomGuid:a,ward:'Ward',roomName:'Room',bedNumber:'01'}};
+    c.pickBed(bed);expect(c.bedGuid()).toBe(b);expect(c.roomName()).toBe('Room');
+    c.setText('bedNumber','Manual');expect(c.bedGuid()).toBeNull();expect(c.roomName()).toBeNull();
+    c.pickBed(bed);
+    const pending=c.submit();const r=http.expectOne(base);
+    expect(r.request.body).toEqual(jasmine.objectContaining({ward:'Ward',bedNumber:'01',bedGuid:b}));
     r.flush(blob(a),{status:201,statusText:'Created'});await pending;f.destroy();
   });
   it('rejects denied creation and does not navigate on a stale response',async()=>{
