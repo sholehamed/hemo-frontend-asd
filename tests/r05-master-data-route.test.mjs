@@ -7,3 +7,7 @@ test('R05 physician route is independently guarded and lazily loaded without cha
  assert.ok(read('src/app.routes.ts').includes('...hemoMasterDataRoutes'));
  assert.equal(JSON.parse(read('docs/delivery/r02-active-route-contract.json')).paths.length,62);
 });
+
+test('R05 care catalog route is separately guarded and lazily loaded',()=>{
+ assert.match(read('src/app/core/hemo/hemo-master-data.routes.ts'),/path:'hemo\/master-data\/care-locations',canActivate:\[authGuardGuard\],loadComponent:/);
+});
