@@ -226,7 +226,7 @@ try{
   console.log('PASS synthetic multi-section report print flow');
   // R05 runs against the pinned backend's opt-in synthetic master data.
   scenario='r05-manager-page';
-  const master=await open('hemo.masterdata.manager',1440);
+  const master=await open('hemo.admin',1440);
   const api='/Identity/HemoMasterData';
   const listed=master.waitForResponse(r=>new URL(r.url()).pathname===api+'/PhysicianList'&&r.request().method()==='POST');
   await master.goto(base+'/hemo/master-data/physicians');
