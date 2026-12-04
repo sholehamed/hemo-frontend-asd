@@ -56,9 +56,26 @@ describe('R02 company bank unit operations',()=>{
    const {f,c}=await receive({receive:true,unit:true});const nav=spyOn(TestBed.inject(Router),'navigate').and.resolveTo(false);
    const task=c.save();const req=http.expectOne(base+'/Receive');expect(req.request.body.unitCode).toBe('FIXTURE-001');
    expect(Date.parse(req.request.body.expiresAt)).toBeGreaterThan(Date.parse(req.request.body.receivedAt));
+   expect(req.request.body.supplySourceGuid).toBeUndefined();expect(req.request.body.equipmentGuid).toBeUndefined();
    req.flush(blob('unit-a'));await task;
    expect(nav).toHaveBeenCalledWith(['/hemo/bank/unit','unit-a']);expect(c.savedGuid()).toBe('unit-a');
    await c.save();http.expectNone(base+'/Receive');f.destroy();
+ });
+ it('sends selected supply and operational equipment references but clears them on manual edits',async()=>{
+   const {f,c}=await receive({receive:true,unit:true,supplySourceLookup:true,receiveEquipmentLookup:true});
+   const supply={guid:'supply-a',name:'Synthetic supplier',label:'Synthetic supplier'};
+   const equipment={guid:'eq-a',name:'Fixture',label:'Fixture',equipment:{guid:'eq-a',code:'FIX-EQ',name:'Fixture',category:'Refrigerator',status:'Operational',operational:true}};
+   c.pickSupply(supply);c.pickEquipment(equipment);
+   expect(c.supplySourceGuid()).toBe('supply-a');expect(c.equipmentGuid()).toBe('eq-a');
+   c.setReference('supplySource','Manual');c.setReference('equipmentCode','MANUAL');
+   expect(c.supplySourceGuid()).toBeNull();expect(c.equipmentGuid()).toBeNull();
+   c.pickEquipment({...equipment,equipment:{...equipment.equipment,status:'Hold',operational:false}});
+   expect(c.equipmentGuid()).toBeNull();
+   c.pickSupply(supply);c.pickEquipment(equipment);
+   spyOn(TestBed.inject(Router),'navigate').and.resolveTo(true);
+   const task=c.save();const req=http.expectOne(base+'/Receive');
+   expect(req.request.body).toEqual(jasmine.objectContaining({supplySourceGuid:'supply-a',supplySource:'Synthetic supplier',equipmentGuid:'eq-a',equipmentCode:'FIX-EQ'}));
+   req.flush(blob('unit-a'));await task;f.destroy();
  });
  it('does not navigate on a late receipt after scope invalidation',async()=>{
    const {f,c}=await receive({receive:true,unit:true});const nav=spyOn(TestBed.inject(Router),'navigate').and.resolveTo(true);

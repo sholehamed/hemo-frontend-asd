@@ -54,7 +54,7 @@ export class ReferenceManagementComponent implements OnInit,OnDestroy{
   this.saving.set(true);this.error.set(null);
   try{if(edit==='create')await this.api.referenceCreate({kind,name});
    else await this.api.referenceEdit({kind,guid:edit.guid,name,active,version:edit.version});
-   if(!current())return;this.saving.set(false);this.cancel();this.success.set('اطلاعات اطلاعات پایه ذخیره شد.');await this.load(1,false);
+   if(!current())return;this.saving.set(false);this.cancel();this.success.set('اطلاعات پایه ذخیره شد.');await this.load(1,false);
   }catch(e){if(current())this.error.set(message(e));}finally{if(current())this.saving.set(false);}
  }
 }

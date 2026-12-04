@@ -1,7 +1,7 @@
 @if(scope.isCurrent()){
 <section class="heading"><p class="eyebrow">HEMO / اطلاعات پایه</p><h1>مدیریت بیمه و منابع تأمین</h1><p class="muted">اطلاعات پایه مرکز جاری؛ فعال بودن مرجع به معنی اعتبارسنجی پوشش بیمه یا تأیید تأمین‌کننده نیست.</p></section>
 <app-request-state [loading]="busy()||saving()" [error]="error()"/>@if(success()){<div class="notice success">{{success()}}</div>}
-@if(!busy()&&!can('referenceCatalogList')){<section class="panel">مجوز مشاهده اطلاعات پایه اطلاعات پایه تأیید نشده است.</section>}
+@if(!busy()&&!can('referenceCatalogList')){<section class="panel">مجوز مشاهده اطلاعات پایه تأیید نشده است.</section>}
 @if(can('referenceCatalogList')){
 <p-panel header="فیلتر اطلاعات پایه"><form class="form-grid" (ngSubmit)="load()">
 <div><app-dropdown data-testid="reference-kind" Label="نوع مرجع" [ControlledOptions]="true" [Options]="kinds" DataIdName="value" OptionName="label" [Data]="kind()" [ReadOnly]="busy()||saving()||!!editing()" (DataValueChange)="setKind($event)"/></div>

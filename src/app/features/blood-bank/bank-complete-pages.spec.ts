@@ -86,6 +86,17 @@ describe('R02 remaining bank workflows',()=>{
    const task=c.save();const req=http.expectOne(base+'/Temperature');expect(req.request.body.assessment).toBe('Concern');req.flush(blob('temperature-a'));await task;
    http.expectNone(base+'/TemperatureHistory');expect(c.success()).not.toBeNull();expect(c.form.temperature).toBeNull();f.destroy();
  });
+ it('permits a selected held equipment for recording a documented concern, not for clinical use',async()=>{
+   const {f,c}=await temperature({temperature:true,temperatureEquipmentLookup:true});
+   const equipment={guid:'eq-held',name:'Fixture',label:'Fixture',equipment:{guid:'eq-held',code:'FIX-HELD',name:'Fixture',category:'Refrigerator',status:'Hold',operational:false}};
+   c.pickEquipment(equipment);expect(c.equipmentGuid()).toBe('eq-held');
+   c.setEquipment('MANUAL');expect(c.equipmentGuid()).toBeNull();c.pickEquipment(equipment);
+   c.form.temperature=9;c.form.assessment='Concern';c.form.notes='Synthetic concern';c.measured={date:'1405/09/01',time:'10:00'};
+   spyOn(window,'confirm').and.returnValue(true);
+   const task=c.save();const req=http.expectOne(base+'/Temperature');
+   expect(req.request.body).toEqual(jasmine.objectContaining({equipmentGuid:'eq-held',equipmentCode:'FIX-HELD',assessment:'Concern'}));
+   req.flush(blob('temperature-a'));await task;expect(c.success()).not.toBeNull();f.destroy();
+ });
  it('rejects old lab report results when the route request changes',async()=>{
    query.next(convertToParamMap({request:'request-a'}));
    const f=TestBed.createComponent(BankLabHistoryComponent),c=f.componentInstance;
