@@ -124,7 +124,17 @@ try{
   // Count only the five controls owned by the admission form.
   assert.equal(await form.locator('app-dropdown').count(),5,'Company dropdown missing');
   scenario='mobile-admission-date-picker';
-  assert.equal(await form.locator('app-date-input[data-testid="admission-birthDate"]').count(),1,'Company date picker missing');
+  const birthPicker=form.getByTestId('admission-birthDate');
+  assert.equal(await birthPicker.count(),1,'Company date picker missing');
+  await birthPicker.locator('input').click();
+  await visible(admission,'mat-calendar');
+  await admission.locator('mat-calendar .mat-calendar-body-cell:not([disabled])').first().click();
+  assert.ok((await birthPicker.locator('input').inputValue()).length>0);
+  await birthPicker.getByRole('button',{name:'انتخاب تاریخ تولد',exact:true}).click();
+  await visible(admission,'mat-calendar');
+  await admission.locator('mat-calendar .mat-calendar-body-cell:not([disabled])').nth(1).click();
+  assert.ok((await birthPicker.locator('input').inputValue()).length>0);
+  console.log('PASS admission shared date picker opens from field and calendar button');
   scenario='mobile-admission-panels';
   assert.ok(await form.locator('p-panel').count()>=3,'Company panel missing');
   scenario='mobile-admission-submit-size';
@@ -584,6 +594,38 @@ try{
   assert.equal(await viewer.locator('app-base').count(),0);
   console.log('PASS R06 shared settings pages and scoped organization view');
   
+  scenario='nurse-request-active-admission';
+  const nurse=await open('hemo.nurse',1440);
+  await nurse.goto(base+'/hemo/requests/new');
+  const formType=nurse.locator('.form-type').filter({hasText:'اشعه‌دیده'});
+  await formType.waitFor();
+  assert.ok(await formType.isDisabled());
+  const patientPicker=nurse.locator('app-admission-picker');
+  await patientPicker.locator('input').fill(fixture.his);
+  const [patientList]=await Promise.all([
+    nurse.waitForResponse(r=>new URL(r.url()).pathname==='/Identity/PatientAdmission/BindPaging'&&r.request().method()==='POST'),
+    patientPicker.getByRole('button',{name:'جستجو',exact:true}).click()
+  ]);
+  assert.equal(patientList.status(),200);
+  assert.equal(patientList.request().postDataJSON().status,'Active');
+  const selectedRow=patientPicker.locator('tbody tr').filter({hasText:fixture.his});
+  await selectedRow.getByRole('button',{name:'انتخاب پرونده',exact:true}).click();
+  await selectedRow.getByRole('button',{name:'انتخاب شده',exact:true}).waitFor();
+  scenario='nurse-request-items';
+  await formType.click();
+  await nurse.getByRole('button',{name:'مرحله بعد',exact:true}).click();
+  await visible(nurse,'.line-item');
+  assert.equal(await nurse.locator('.line-item').count(),1);
+  assert.ok((await nurse.locator('.line-item').textContent()).includes('گلبول قرمز اشعه‌دیده'));
+  scenario='nurse-request-date-picker';
+  const samplePicker=nurse.locator('app-date-input').filter({has:nurse.locator('label',{hasText:'تاریخ نمونه‌گیری'})});
+  await samplePicker.getByRole('button',{name:'انتخاب تاریخ نمونه‌گیری',exact:true}).click();
+  await visible(nurse,'mat-calendar');
+  await nurse.locator('mat-calendar .mat-calendar-body-cell:not([disabled])').first().click();
+  assert.ok((await samplePicker.locator('input').inputValue()).length>0);
+  await shot(nurse,'nurse-request-items-date');
+  console.log('PASS nurse active admission selection, requested item and shared calendar');
+
   scenario='company-route-scope';
   await admission.goto(base+'/');
   await visible(admission,'.layout-main');
