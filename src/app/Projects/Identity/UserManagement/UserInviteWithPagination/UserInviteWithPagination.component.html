@@ -9,7 +9,7 @@
     </ng-template>
     <ng-template #RowActions let-Item>
         <td>
-           <p-button (onClick)="Delete(Item)" pTooltip="حذف" icon="pi pi-trash" [rounded]="true" severity="danger" />
+           @if (canDelete(Item)) { <p-button (onClick)="Delete(Item)" pTooltip="حذف" icon="pi pi-trash" [rounded]="true" severity="danger" /> }
         </td>
 
     </ng-template>

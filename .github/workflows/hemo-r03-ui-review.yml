@@ -20,7 +20,7 @@ jobs:
       - uses: actions/checkout@v4
         with:
           repository: sholehamed/hemo-backend-asd
-          ref: e7d6fd26870f7165d6b1f16cce0b53584c5a17fa
+          ref: 202fd0d93044ca1fe8539927cf8f721047fe4eba
           path: hemo-browser-backend
           persist-credentials: false
       - uses: actions/setup-node@v4
