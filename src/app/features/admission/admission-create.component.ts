@@ -82,7 +82,7 @@ export class AdmissionCreateComponent implements OnInit,OnDestroy{
   const v=this.form.getRawValue();const id=normalizeDigits(v.identificationNumber).trim();const birth=v.birthDate?jalaliToIso(v.birthDate):null;
   if(v.identificationType!=='Unknown'&&(!v.firstName.trim()||!v.lastName.trim()||!birth||!id)){this.error.set('نام، نام خانوادگی، تاریخ تولد و شناسه هویتی الزامی است.');return;}
   if(v.identificationType==='NationalId'&&!isNationalId(id)){this.error.set('کد ملی نامعتبر است.');return;}
-  if(v.birthDate&&!birth){this.error.set('تاریخ تولد جلالی معتبر نیست.');return;}
+  if(v.birthDate&&!birth){this.error.set('تاریخ تولد معتبر نیست.');return;}
   const req:CreateAdmission={...v,...(this.insuranceGuid()?{insuranceGuid:this.insuranceGuid()}:{}),...(this.bedGuid()?{bedGuid:this.bedGuid()}:{}),...(this.physicianUserGuid()?{physicianUserGuid:this.physicianUserGuid()}:{}),identificationNumber:v.identificationType==='Unknown'?'':id,birthDate:birth,firstName:v.firstName.trim(),lastName:v.lastName.trim(),hisNumber:normalizeDigits(v.hisNumber).trim(),fatherName:v.fatherName.trim()||null,mobile:normalizeDigits(v.mobile).trim()||null,diagnosis:v.diagnosis.trim()||null,insurance:v.insurance.trim()||null,bloodGroup:v.bloodGroup||null,notes:v.notes.trim()||null};
   this.busy.set(true);
   try{const guid=await this.api.create(req);if(!this.scope.isCurrent())return;await this.router.navigate(['/admission/detail',guid],{queryParams:{created:1}});}
