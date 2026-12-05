@@ -359,6 +359,21 @@ try{
     await master.locator('app-base tr').filter({hasText:name}).waitFor();
     return id;
   }
+  scenario='r07-facility-code';
+  const facilityPage=await kind('بیمارستان / مرکز','Facility');
+  assert.equal(facilityPage.data.length,1);
+  const facilityRow=facilityPage.data[0];
+  assert.match(facilityRow.code,/^[1-9][0-9]*$/);
+  await master.locator('app-base tr').filter({hasText:facilityRow.name}).waitFor();
+  assert.equal(await master.getByRole('button',{name:'ویرایش',exact:true}).count(),0);
+  scenario='r07-ward-code';
+  await kind('بخش','Ward');
+  await master.locator('app-base tr').filter({hasText:ward.name}).getByRole('button',{name:'ویرایش',exact:true}).click();
+  const wardCodeField=master.getByTestId('care-ward-code').locator('input');
+  assert.equal(await wardCodeField.inputValue(),'DEMO01');
+  assert.equal(await wardCodeField.evaluate(e=>e.readOnly||e.disabled),true);
+  await master.getByRole('button',{name:'انصراف',exact:true}).click();
+  console.log('PASS scoped hospital code and immutable seeded ward code');
   scenario='r05-care-create-room';
   await kind('اتاق','Room');
   const roomName='Synthetic browser room R05';
