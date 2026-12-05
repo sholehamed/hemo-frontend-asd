@@ -26,6 +26,7 @@ export class ReferenceManagementComponent implements OnInit,OnDestroy{
  form={name:'',active:true,category:'Inpatient'};
  can(key:keyof PhysicianCapabilities){return this.scope.isCurrent()&&this.caps()?.[key]===true;}
  title(){return this.kinds.find(x=>x.value===this.kind())!.label;}
+ categoryLabel(value:string|null|undefined){return this.categories.find(x=>x.value===value)?.label??'—';}
  async ngOnInit(){
   if(!this.scope.isCurrent())return;this.busy.set(true);
   try{const c=await this.api.capabilities();if(this.scope.isCurrent())this.caps.set(c);}
