@@ -5,10 +5,10 @@ import { firstValueFrom } from 'rxjs';
 export interface PatientIdentity {guid:string;firstName:string;lastName:string;fatherName:string|null;birthDate:string|null;gender:string;mobile:string|null}
 export interface CreateAdmission {
   identificationType:string;identificationNumber:string;firstName:string;lastName:string;fatherName:string|null;birthDate:string|null;gender:string;mobile:string|null;
-  hisNumber:string;ward:string;bedNumber:string;bedGuid?:string|null;physician:string;physicianUserGuid?:string|null;admissionType:string;diagnosis:string|null;insurance:string|null;insuranceGuid?:string|null;bloodGroup:string|null;transfusionHistory:string;
+  hisNumber:string;ward:string;bedNumber:string;bedGuid?:string|null;physician:string;physicianUserGuid?:string|null;admissionType:string;admissionTypeGuid?:string|null;diagnosis:string|null;insurance:string|null;insuranceGuid?:string|null;bloodGroup:string|null;transfusionHistory:string;
   allergy:boolean;leukoreduced:boolean;irradiated:boolean;alloantibody:boolean;notes:string|null
 }
-export interface AdmissionView extends CreateAdmission {roomName?:string|null;guid:string;patientGuid:string;admittedAt:string;identityStatus:string;identityReviewedAt:string|null;wristbandCode:string;status:string;historyReviewedAt:string|null;clearanceChecklist:number;clearanceNotes:string|null;clearanceReviewedAt:string|null;version:string}
+export interface AdmissionView extends CreateAdmission {admissionTypeName?:string|null;roomName?:string|null;guid:string;patientGuid:string;admittedAt:string;identityStatus:string;identityReviewedAt:string|null;wristbandCode:string;status:string;historyReviewedAt:string|null;clearanceChecklist:number;clearanceNotes:string|null;clearanceReviewedAt:string|null;version:string}
 export interface AdmissionFilters {search?:string;ward?:string;identityStatus?:string;bloodGroup?:string;status?:string;pageNumber?:number;pageSize?:number;from?:string|null;to?:string|null}
 export interface AdmissionPage {data:AdmissionView[];pageNumber:number;totalCount:number;totalPages:number;hasPreviousPage:boolean;hasNextPage:boolean}
 export interface AdmissionGroup {name:string;count:number}

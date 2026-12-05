@@ -113,6 +113,19 @@ describe('R02 admission creation and detail in company Angular19',()=>{
     expect(r.request.body).toEqual(jasmine.objectContaining({insurance:'Fixture insurance',insuranceGuid:b}));
     r.flush(blob(a),{status:201,statusText:'Created'});await pending;f.destroy();
   });
+  it('requires a catalog selection when granted and submits the selected admission type reference',async()=>{
+    const f=TestBed.createComponent(AdmissionCreateComponent);
+    const access=spyOn(f.debugElement.injector.get(AdmissionPageAccess),'load').and.callThrough();
+    spyOn(TestBed.inject(Router),'navigate').and.resolveTo(true);
+    f.detectChanges();http.expectOne(base+'/Capabilities').flush(blob({...caps,admissionTypeLookup:true}));await access.calls.mostRecent().returnValue;
+    const c=f.componentInstance;
+    c.form.patchValue({identificationType:'Unknown',hisNumber:'FIX-TYPE',ward:'Ward',bedNumber:'1',physician:'Doctor'});
+    await c.submit();http.expectNone(base);
+    c.pickAdmissionType({guid:b,name:'Fixture type',label:'Fixture type'});
+    const pending=c.submit();const r=http.expectOne(base);
+    expect(r.request.body.admissionTypeGuid).toBe(b);
+    r.flush(blob(a),{status:201,statusText:'Created'});await pending;f.destroy();
+  });
   it('rejects denied creation and does not navigate on a stale response',async()=>{
     const f=TestBed.createComponent(AdmissionCreateComponent);
     const access=spyOn(f.debugElement.injector.get(AdmissionPageAccess),'load').and.callThrough();

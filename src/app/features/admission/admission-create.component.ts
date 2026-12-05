@@ -28,11 +28,13 @@ export class AdmissionCreateComponent implements OnInit,OnDestroy{
  readonly pickerToJalali=pickerToJalali;
  readonly scope=inject(HemoPageScope);readonly auth=inject(AdmissionPageAccess);
  ngOnInit(){void this.auth.load();}
- ngOnDestroy(){this.scope.invalidate();this.insuranceGuid.set(null);this.physicianUserGuid.set(null);this.bedGuid.set(null);this.roomName.set(null);this.form.reset();}
+ ngOnDestroy(){this.scope.invalidate();this.admissionTypeGuid.set(null);this.admissionTypeName.set(null);this.insuranceGuid.set(null);this.physicianUserGuid.set(null);this.bedGuid.set(null);this.roomName.set(null);this.form.reset();}
  canCreate(){return this.auth.can('create')&&this.auth.can('find')&&this.auth.can('detail');}
  readonly compact=input(false);
  private fb=inject(FormBuilder);private api=inject(AdmissionsService);private router=inject(Router);
  readonly bloodGroups=BLOOD_GROUPS;readonly busy=signal(false);readonly lookupBusy=signal(false);readonly error=signal<string|null>(null);readonly notice=signal<string|null>(null);
+ readonly admissionTypeGuid=signal<string|null>(null);readonly admissionTypeName=signal<string|null>(null);
+ pickAdmissionType(row:ReferenceOption){if(!this.canCreate()||!this.auth.can('admissionTypeLookup')||this.busy()||this.lookupBusy())return;this.admissionTypeGuid.set(row.guid);this.admissionTypeName.set(row.name);}
  readonly insuranceGuid=signal<string|null>(null);
  pickInsurance(row:ReferenceOption){if(!this.canCreate()||!this.auth.can('insuranceLookup')||this.busy()||this.lookupBusy())return;this.form.controls.insurance.setValue(row.name);this.form.controls.insurance.markAsDirty();this.insuranceGuid.set(row.guid);}
  readonly bedGuid=signal<string|null>(null);readonly roomName=signal<string|null>(null);
@@ -79,11 +81,12 @@ export class AdmissionCreateComponent implements OnInit,OnDestroy{
   if(!this.canCreate()||this.busy()||this.lookupBusy())return;
   this.error.set(null);this.notice.set(null);this.form.markAllAsTouched();
   if(this.form.invalid){this.error.set('فیلدهای الزامی و محدودیت طول را بررسی کنید.');return;}
+  if(this.auth.can('admissionTypeLookup')&&!this.admissionTypeGuid()){this.error.set('نوع پذیرش را از اطلاعات پایه انتخاب کنید.');return;}
   const v=this.form.getRawValue();const id=normalizeDigits(v.identificationNumber).trim();const birth=v.birthDate?jalaliToIso(v.birthDate):null;
   if(v.identificationType!=='Unknown'&&(!v.firstName.trim()||!v.lastName.trim()||!birth||!id)){this.error.set('نام، نام خانوادگی، تاریخ تولد و شناسه هویتی الزامی است.');return;}
   if(v.identificationType==='NationalId'&&!isNationalId(id)){this.error.set('کد ملی نامعتبر است.');return;}
   if(v.birthDate&&!birth){this.error.set('تاریخ تولد معتبر نیست.');return;}
-  const req:CreateAdmission={...v,...(this.insuranceGuid()?{insuranceGuid:this.insuranceGuid()}:{}),...(this.bedGuid()?{bedGuid:this.bedGuid()}:{}),...(this.physicianUserGuid()?{physicianUserGuid:this.physicianUserGuid()}:{}),identificationNumber:v.identificationType==='Unknown'?'':id,birthDate:birth,firstName:v.firstName.trim(),lastName:v.lastName.trim(),hisNumber:normalizeDigits(v.hisNumber).trim(),fatherName:v.fatherName.trim()||null,mobile:normalizeDigits(v.mobile).trim()||null,diagnosis:v.diagnosis.trim()||null,insurance:v.insurance.trim()||null,bloodGroup:v.bloodGroup||null,notes:v.notes.trim()||null};
+  const req:CreateAdmission={...v,...(this.admissionTypeGuid()?{admissionTypeGuid:this.admissionTypeGuid()}:{}),...(this.insuranceGuid()?{insuranceGuid:this.insuranceGuid()}:{}),...(this.bedGuid()?{bedGuid:this.bedGuid()}:{}),...(this.physicianUserGuid()?{physicianUserGuid:this.physicianUserGuid()}:{}),identificationNumber:v.identificationType==='Unknown'?'':id,birthDate:birth,firstName:v.firstName.trim(),lastName:v.lastName.trim(),hisNumber:normalizeDigits(v.hisNumber).trim(),fatherName:v.fatherName.trim()||null,mobile:normalizeDigits(v.mobile).trim()||null,diagnosis:v.diagnosis.trim()||null,insurance:v.insurance.trim()||null,bloodGroup:v.bloodGroup||null,notes:v.notes.trim()||null};
   this.busy.set(true);
   try{const guid=await this.api.create(req);if(!this.scope.isCurrent())return;await this.router.navigate(['/admission/detail',guid],{queryParams:{created:1}});}
   catch(e){if(this.scope.isCurrent())this.error.set(message(e));}finally{if(this.scope.isCurrent())this.busy.set(false);}

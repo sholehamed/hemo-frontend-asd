@@ -49,6 +49,7 @@ import { isoToJalali } from '../../shared/jalali-date';
         <div class="col-span-12 md:col-span-6 lg:col-span-4 xl:col-span-3"><div class="text-muted-color text-sm mb-1">گروه خونی ثبت‌شده</div><div class="font-medium break-words"><span dir="ltr">{{p.bloodGroup||'نامشخص'}}</span></div></div>
         <div class="col-span-12 md:col-span-6 lg:col-span-4 xl:col-span-3"><div class="text-muted-color text-sm mb-1">بخش / تخت</div><div class="font-medium break-words">{{p.ward}} / @if(p.roomName){ {{p.roomName}} / }{{p.bedNumber}}</div></div>
         <div class="col-span-12 md:col-span-6 lg:col-span-4 xl:col-span-3"><div class="text-muted-color text-sm mb-1">پزشک معالج</div><div class="font-medium break-words">{{p.physician}}</div></div>
+        <div class="col-span-12 md:col-span-6 lg:col-span-4 xl:col-span-3"><div class="text-muted-color text-sm mb-1">نوع پذیرش</div><div class="font-medium break-words">{{p.admissionTypeName||label(p.admissionType)}}</div></div>
       </div>
       @if(p.allergy||p.alloantibody||p.transfusionHistory==='Reaction'){<p-message severity="warn" class="mt-4">هشدار سابقه: اطلاعات ثبت‌شده را پیش از اقدام بررسی کنید.</p-message>}
       @if(auth.can('list')&&auth.can('detail')&&auth.can('reviews')){

@@ -121,8 +121,21 @@ try{
   assert.ok(await form.locator('app-input-string').count()>5,'Company shared input missing');
   scenario='mobile-admission-dropdowns';
   // The company shell also contains a role selector (app-dropdown).
-  // Count only the five controls owned by the admission form.
-  assert.equal(await form.locator('app-dropdown').count(),5,'Company dropdown missing');
+  // Four direct dropdowns remain; the fifth is the lazy catalog picker.
+  assert.equal(await form.locator('app-dropdown').count(),4,'Company dropdown missing');
+  scenario='mobile-admission-type-catalog';
+  const typePicker=form.getByTestId('admission-type-picker');
+  await typePicker.getByRole('button',{name:'انتخاب نوع پذیرش',exact:true}).waitFor();
+  const typeLookup=admission.waitForResponse(r=>new URL(r.url()).pathname==='/Identity/HemoMasterData/AdmissionTypeLookup'&&r.request().method()==='POST');
+  await typePicker.getByRole('button',{name:'انتخاب نوع پذیرش',exact:true}).click();
+  const typeResponse=await typeLookup;
+  assert.equal(typeResponse.status(),200);
+  assert.ok((await typeResponse.json()).data.some(x=>x.name==='بستری'));
+  await typePicker.locator('app-dropdown').getByRole('combobox').click();
+  await admission.getByRole('option',{name:'بستری',exact:true}).click();
+  await typePicker.getByRole('button',{name:'تأیید انتخاب',exact:true}).click();
+  await form.locator('small').filter({hasText:'بستری'}).first().waitFor();
+  console.log('PASS admission type catalog uses company dropdown and live lookup');
   scenario='mobile-admission-date-picker';
   const birthPicker=form.getByTestId('admission-birthDate');
   assert.equal(await birthPicker.count(),1,'Company date picker missing');
