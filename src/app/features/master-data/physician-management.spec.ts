@@ -56,6 +56,14 @@ describe('R05 physician management and lookup',()=>{
    const pending=c.load();c.close();resolve(page([row]));await pending;
    expect(c.page()).toBeNull();expect(c.selected()).toBeNull();f.destroy();
  });
+ it('allows selecting an eligible physician user without a supplementary profile',async()=>{
+   const user:PhysicianChoice={userGuid:'user-without-profile',name:'Fixture Physician User',medicalCouncilNumber:null,specialty:null};
+   api.choices.and.resolveTo(page([user]));
+   const f=TestBed.createComponent(PhysicianPickerComponent);const c=f.componentInstance;
+   const emit=spyOn(c.picked,'emit'),load=spyOn(c,'load').and.callThrough();c.open();await load.calls.mostRecent().returnValue;
+   expect(c.options()[0].label).toBe(user.name);
+   c.select(user.userGuid);c.apply();expect(emit).toHaveBeenCalledOnceWith(user);f.destroy();
+ });
  it('does not emit the selected user after role change',async()=>{
    const f=TestBed.createComponent(PhysicianPickerComponent);const c=f.componentInstance;
    const emit=spyOn(c.picked,'emit');const load=spyOn(c,'load').and.callThrough();c.open();await load.calls.mostRecent().returnValue;

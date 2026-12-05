@@ -2,7 +2,7 @@ import { Injectable,inject } from '@angular/core';
 import { firstValueFrom } from 'rxjs';
 import { HemoCompanyHttp } from './hemo-company-http';
 export interface PhysicianPage<T>{data:T[];pageNumber:number;totalCount:number;totalPages:number;hasPreviousPage:boolean;hasNextPage:boolean}
-export interface PhysicianChoice{userGuid:string;name:string;medicalCouncilNumber?:string;specialty?:string|null}
+export interface PhysicianChoice{userGuid:string;name:string;medicalCouncilNumber?:string|null;specialty?:string|null}
 export interface PhysicianProfile extends PhysicianChoice{guid:string;medicalCouncilNumber:string;specialty:string|null;active:boolean;selectable:boolean;version:string}
 export interface PhysicianCapabilities{physicianList:boolean;physicianCandidates:boolean;physicianLookup:boolean;physicianCreate:boolean;physicianEdit:boolean;careLocationList?:boolean;careLocationCreate?:boolean;careLocationEdit?:boolean;careBedLookup?:boolean;referenceCatalogList?:boolean;referenceCatalogCreate?:boolean;referenceCatalogEdit?:boolean;insuranceLookup?:boolean;supplySourceLookup?:boolean;bankEquipmentLookup?:boolean}
 export type CareKind='Ward'|'Room'|'Bed';
