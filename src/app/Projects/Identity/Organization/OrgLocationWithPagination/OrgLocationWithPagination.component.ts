@@ -1,3 +1,4 @@
+import { sharedSettingsWritable } from '../../../../core/hemo/shared-settings-mode';
 
 import { Component, ViewChild } from '@angular/core';
 import {  ButtonModule } from 'primeng/button';
@@ -17,6 +18,7 @@ import { TreeBaseComponent } from '../../../../Shared/tree-base/tree-base.compon
     standalone:true
 })
 export class OrgLocationWithPaginationComponent {
+    readonly canWriteSharedSettings = sharedSettingsWritable();
     @ViewChild(TreeBaseComponent) TreeBaseComponent: TreeBaseComponent;
     TableConfig: TableConfig[] = [];
     constructor(private OrgLocationClient:OrgLocationClient

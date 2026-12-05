@@ -1,4 +1,5 @@
 import { Routes } from '@angular/router';
+import { hemoMasterDataRoutes } from './app/core/hemo/hemo-master-data.routes';
 import { hemoDashboardRoutes } from './app/core/hemo/hemo-dashboard.routes';
 import { MENU_ROLE_CONTEXT } from './app/Shared/layout/component/menu-role-context';
 import { HemoRoleLifecycle } from './app/core/hemo/hemo-role-lifecycle';
@@ -27,6 +28,7 @@ export const appRoutes: Routes = [
             ...hemoHvReadRoutes,
             ...hemoQualityReadRoutes,
             ...hemoDashboardRoutes,
+            ...hemoMasterDataRoutes,
             { path: '', component: Dashboard, canActivate: [authGuardGuard], },
             { path: 'Identity', loadChildren: () => import('./app/Projects/Identity/Identity.routes') },
             { path: 'pages', loadChildren: () => import('./app/Shared/pages/pages.routes') },

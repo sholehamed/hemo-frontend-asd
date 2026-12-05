@@ -124,7 +124,17 @@ try{
   // Count only the five controls owned by the admission form.
   assert.equal(await form.locator('app-dropdown').count(),5,'Company dropdown missing');
   scenario='mobile-admission-date-picker';
-  assert.equal(await form.locator('app-date-input[data-testid="admission-birthDate"]').count(),1,'Company date picker missing');
+  const birthPicker=form.getByTestId('admission-birthDate');
+  assert.equal(await birthPicker.count(),1,'Company date picker missing');
+  await birthPicker.locator('input').click();
+  await visible(admission,'mat-calendar');
+  await admission.locator('mat-calendar .mat-calendar-body-cell:not([disabled])').first().click();
+  assert.ok((await birthPicker.locator('input').inputValue()).length>0);
+  await birthPicker.getByRole('button',{name:'انتخاب تاریخ تولد',exact:true}).click();
+  await visible(admission,'mat-calendar');
+  await admission.locator('mat-calendar .mat-calendar-body-cell:not([disabled])').nth(1).click();
+  assert.ok((await birthPicker.locator('input').inputValue()).length>0);
+  console.log('PASS admission shared date picker opens from field and calendar button');
   scenario='mobile-admission-panels';
   assert.ok(await form.locator('p-panel').count()>=3,'Company panel missing');
   scenario='mobile-admission-submit-size';
@@ -224,6 +234,398 @@ try{
   await manager.emulateMedia({media:'screen'});
   await report.evaluate(e=>e.remove());
   console.log('PASS synthetic multi-section report print flow');
+  // R05 runs against the pinned backend's opt-in synthetic master data.
+  scenario='r05-manager-page';
+  const master=await open('hemo.admin',1440);
+  const api='/Identity/HemoMasterData';
+  const listed=master.waitForResponse(r=>new URL(r.url()).pathname===api+'/PhysicianList'&&r.request().method()==='POST');
+  await master.goto(base+'/hemo/master-data/physicians');
+  await scoped(master);
+  const listResponse=await listed;assert.equal(listResponse.status(),200);
+  const profile=(await listResponse.json()).data.find(x=>x.medicalCouncilNumber==='DEMO-R05-DOCTOR');
+  assert.ok(profile?.selectable);
+  const doctorRow=master.locator('app-base tr').filter({hasText:'DEMO-R05-DOCTOR'});
+  await doctorRow.waitFor({state:'visible'});
+  await fits(master);await shot(master,'physician-management-desktop');
+  await master.setViewportSize({width:390,height:900});await fits(master);await shot(master,'physician-management-mobile');
+  scenario='r05-manager-edit';
+  await doctorRow.getByRole('button',{name:'ویرایش',exact:true}).click();
+  const specialty=master.getByTestId('physician-specialty').locator('input');
+  await specialty.fill('Synthetic browser R05');
+  master.once('dialog',dialog=>dialog.accept());
+  const edited=master.waitForResponse(r=>new URL(r.url()).pathname===api+'/PhysicianEdit'&&r.request().method()==='POST');
+  const refreshed=master.waitForResponse(r=>new URL(r.url()).pathname===api+'/PhysicianList'&&r.request().method()==='POST');
+  await master.getByRole('button',{name:'ذخیره',exact:true}).click();
+  const editedResponse=await edited;
+  assert.equal(editedResponse.status(),204);
+  assert.equal(editedResponse.request().postDataJSON().version,profile.version);
+  assert.equal(editedResponse.request().postDataJSON().guid,profile.guid);
+  assert.equal((await (await refreshed).json()).data.find(x=>x.guid===profile.guid).specialty,'Synthetic browser R05');
+  await doctorRow.getByText('Synthetic browser R05',{exact:true}).waitFor();
+  console.log('PASS R05 real physician management and versioned edit');
+
+  scenario='r05-admission-physician-lookup';
+  await admission.goto(base+'/admission/detail/'+fixture.id);
+  const picker=admission.locator('app-physician-picker');
+  await picker.getByRole('button',{name:'انتخاب از فهرست پزشکان'}).waitFor();
+  const lookup=admission.waitForResponse(r=>new URL(r.url()).pathname===api+'/PhysicianLookup'&&r.request().method()==='POST');
+  await picker.getByRole('button',{name:'انتخاب از فهرست پزشکان'}).click();
+  const lookupResponse=await lookup;assert.equal(lookupResponse.status(),200);
+  const chosen=(await lookupResponse.json()).data.find(x=>x.userGuid===profile.userGuid);
+  assert.ok(chosen);
+  await picker.locator('app-dropdown').getByRole('combobox').click();
+  await admission.getByRole('option').filter({hasText:'DEMO-R05-DOCTOR'}).click();
+  await picker.getByRole('button',{name:'انتخاب پزشک',exact:true}).click();
+  assert.equal(await admission.getByTestId('detail-physician').locator('input').inputValue(),chosen.name);
+  scenario='r05-admission-physician-save';
+  const updated=admission.waitForResponse(r=>new URL(r.url()).pathname==='/Identity/PatientAdmission'&&r.request().method()==='PUT');
+  const reloaded=admission.waitForResponse(r=>new URL(r.url()).pathname==='/Identity/PatientAdmission/'+fixture.id&&r.request().method()==='GET');
+  await admission.getByRole('button',{name:'ذخیره تغییرات'}).click();
+  const updatedResponse=await updated;assert.equal(updatedResponse.status(),204);
+  assert.equal(updatedResponse.request().postDataJSON().physicianUserGuid,chosen.userGuid);
+  const linked=await (await reloaded).json();
+  assert.equal(linked.physicianUserGuid,chosen.userGuid);
+  assert.equal(linked.physician,chosen.name);
+  console.log('PASS R05 admission physician linkage persisted over HTTP');
+  scenario='r05-viewer-denied-management';
+  const viewer=await open('hemo.viewer',390);
+  await viewer.goto(base+'/hemo/master-data/physicians');
+  await viewer.waitForURL('**/auth/forbidden');
+  assert.equal(await viewer.locator('app-base').count(),0);
+  console.log('PASS R05 viewer denied physician management');
+
+  scenario='r05-care-manager-page';
+  await master.setViewportSize({width:1440,height:960});
+  const careResponse=(page,endpoint,method='POST',filter=()=>true)=>page.waitForResponse(r=>new URL(r.url()).pathname===api+'/'+endpoint&&r.request().method()===method&&filter(r.request().postDataJSON()));
+  const wardListed=careResponse(master,'CareLocationList','POST',b=>b?.kind==='Ward');
+  await master.goto(base+'/hemo/master-data/care-locations');
+  await scoped(master);
+  const wards=await wardListed;assert.equal(wards.status(),200);
+  const ward=(await wards.json()).data.find(x=>x.name==='بخش آموزشی R05');
+  assert.ok(ward?.selectable);
+  await master.locator('app-base tr').filter({hasText:ward.name}).waitFor();
+  await fits(master);await shot(master,'care-location-management-desktop');
+  await master.setViewportSize({width:390,height:900});await fits(master);await shot(master,'care-location-management-mobile');
+  await master.setViewportSize({width:1440,height:960});
+  async function kind(label,value){
+    const changed=careResponse(master,'CareLocationList','POST',b=>b?.kind===value);
+    await master.getByTestId('care-location-kind').getByRole('combobox').click();
+    await master.getByRole('option',{name:label,exact:true}).click();
+    const response=await changed;assert.equal(response.status(),200);
+    return response.json();
+  }
+  async function createLocation(kindLabel,kindValue,parentKind,parentLabel,parentGuid,name){
+    await master.getByRole('button',{name:'ثبت '+kindLabel,exact:true}).click();
+    const editor=master.locator('app-care-location-picker');
+    const parentListed=careResponse(master,'CareLocationList','POST',b=>b?.kind===parentKind&&b.active===true);
+    await editor.getByRole('button',{name:parentKind==='Ward'?'انتخاب بخش والد':'انتخاب اتاق والد',exact:true}).click();
+    const parentResponse=await parentListed;assert.equal(parentResponse.status(),200);
+    assert.ok((await parentResponse.json()).data.some(x=>x.guid===parentGuid&&x.selectable));
+    await editor.locator('app-dropdown').getByRole('combobox').click();
+    await master.getByRole('option',{name:parentLabel,exact:true}).click();
+    await editor.getByRole('button',{name:'تأیید انتخاب',exact:true}).click();
+    await master.getByTestId('care-location-name').locator('input').fill(name);
+    master.once('dialog',dialog=>dialog.accept());
+    const created=careResponse(master,'CareLocationCreate');
+    const refreshed=careResponse(master,'CareLocationList','POST',b=>b?.kind===kindValue);
+    await master.getByRole('button',{name:'ذخیره',exact:true}).click();
+    const response=await created;assert.equal(response.status(),200);
+    assert.deepEqual(response.request().postDataJSON(),{kind:kindValue,name,parentGuid});
+    const id=await response.json();
+    const list=await refreshed;assert.equal(list.status(),200);
+    assert.ok((await list.json()).data.some(x=>x.guid===id&&x.parentGuid===parentGuid&&x.name===name));
+    await master.locator('app-base tr').filter({hasText:name}).waitFor();
+    return id;
+  }
+  scenario='r05-care-create-room';
+  await kind('اتاق','Room');
+  const roomName='Synthetic browser room R05';
+  const roomGuid=await createLocation('اتاق','Room','Ward',ward.name,ward.guid,roomName);
+  scenario='r05-care-create-bed';
+  await kind('تخت','Bed');
+  const bedName='R05-BROWSER-01';
+  const bedGuid=await createLocation('تخت','Bed','Room',ward.name+' / '+roomName,roomGuid,bedName);
+  // Retrieve current version through the real list before editing.
+  scenario='r05-care-edit-bed';
+  const listAgain=careResponse(master,'CareLocationList','POST',b=>b?.kind==='Bed');
+  await master.getByRole('button',{name:'جستجو',exact:true}).click();
+  const bedRow=(await (await listAgain).json()).data.find(x=>x.guid===bedGuid);
+  assert.ok(bedRow?.version);
+  await master.locator('app-base tr').filter({hasText:bedName}).getByRole('button',{name:'ویرایش',exact:true}).click();
+  const renamedBed='R05-BROWSER-02';
+  await master.getByTestId('care-location-name').locator('input').fill(renamedBed);
+  master.once('dialog',dialog=>dialog.accept());
+  const careEdited=careResponse(master,'CareLocationEdit');
+  const careRefreshed=careResponse(master,'CareLocationList','POST',b=>b?.kind==='Bed');
+  await master.getByRole('button',{name:'ذخیره',exact:true}).click();
+  const careEditResponse=await careEdited;assert.equal(careEditResponse.status(),204);
+  assert.deepEqual(careEditResponse.request().postDataJSON(),{kind:'Bed',guid:bedGuid,name:renamedBed,active:true,version:bedRow.version});
+  assert.ok((await (await careRefreshed).json()).data.some(x=>x.guid===bedGuid&&x.name===renamedBed));
+  console.log('PASS R05 real ward room bed catalog and versioned edit');
+
+  scenario='r05-care-admission-lookup';
+  await admission.goto(base+'/admission/detail/'+fixture.id);
+  const carePicker=admission.locator('app-care-location-picker');
+  await carePicker.getByRole('button',{name:'انتخاب محل بستری',exact:true}).waitFor();
+  const careLookup=careResponse(admission,'CareBedLookup');
+  await carePicker.getByRole('button',{name:'انتخاب محل بستری',exact:true}).click();
+  const careLookupResponse=await careLookup;assert.equal(careLookupResponse.status(),200);
+  const selectedBed=(await careLookupResponse.json()).data.find(x=>x.bedGuid===bedGuid);
+  assert.ok(selectedBed);
+  await carePicker.locator('app-dropdown').getByRole('combobox').click();
+  await admission.getByRole('option').filter({hasText:renamedBed}).click();
+  await carePicker.getByRole('button',{name:'تأیید انتخاب',exact:true}).click();
+  assert.equal(await admission.getByTestId('detail-ward').locator('input').inputValue(),ward.name);
+  assert.equal(await admission.getByTestId('detail-bedNumber').locator('input').inputValue(),renamedBed);
+  scenario='r05-care-admission-save';
+  const careSaved=admission.waitForResponse(r=>new URL(r.url()).pathname==='/Identity/PatientAdmission'&&r.request().method()==='PUT');
+  const careReloaded=admission.waitForResponse(r=>new URL(r.url()).pathname==='/Identity/PatientAdmission/'+fixture.id&&r.request().method()==='GET');
+  await admission.getByRole('button',{name:'ذخیره تغییرات'}).click();
+  const careSaveResponse=await careSaved;assert.equal(careSaveResponse.status(),204);
+  assert.equal(careSaveResponse.request().postDataJSON().bedGuid,bedGuid);
+  const savedLocation=await (await careReloaded).json();
+  assert.equal(savedLocation.bedGuid,bedGuid);assert.equal(savedLocation.roomName,roomName);assert.equal(savedLocation.bedNumber,renamedBed);
+  assert.equal(savedLocation.physicianUserGuid,chosen.userGuid);
+  scenario='r05-care-location-history';
+  const locationHistory=admission.locator('app-admission-location-history');
+  const historyRequested=admission.waitForResponse(r=>new URL(r.url()).pathname==='/Identity/PatientAdmission/'+fixture.id+'/LocationHistory'&&r.request().method()==='GET');
+  await locationHistory.getByRole('button',{name:'دریافت تاریخچه',exact:true}).click();
+  const historyResponse=await historyRequested;assert.equal(historyResponse.status(),200);
+  const history=(await historyResponse.json()).data;
+  assert.ok(history.some(x=>x.action==='Initial'));
+  assert.ok(history.some(x=>x.action==='Changed'&&x.bedGuid===bedGuid&&x.previousBedNumber===linked.bedNumber&&x.roomName===roomName));
+  await locationHistory.locator('app-base tr').filter({hasText:renamedBed}).waitFor();
+  await fits(admission);await shot(admission,'admission-location-history-mobile');
+  console.log('PASS R05 persisted bed linkage and location history');
+  scenario='r05-care-viewer-history';
+  await viewer.goto(base+'/admission/detail/'+fixture.id);
+  const viewerHistory=viewer.locator('app-admission-location-history');
+  const viewerRead=viewer.waitForResponse(r=>new URL(r.url()).pathname==='/Identity/PatientAdmission/'+fixture.id+'/LocationHistory'&&r.request().method()==='GET');
+  await viewerHistory.getByRole('button',{name:'دریافت تاریخچه',exact:true}).click();
+  assert.equal((await viewerRead).status(),200);
+  await viewerHistory.locator('app-base tr').filter({hasText:renamedBed}).waitFor();
+  assert.equal(await viewer.locator('app-care-location-picker').count(),0);
+  scenario='r05-care-viewer-denied-management';
+  await viewer.goto(base+'/hemo/master-data/care-locations');
+  await viewer.waitForURL('**/auth/forbidden');
+  assert.equal(await viewer.locator('app-base').count(),0);
+  console.log('PASS R05 viewer history allowed but care management denied');
+
+  scenario='r05-reference-manager-page';
+  const refListed=careResponse(master,'ReferenceCatalogList','POST',b=>b?.kind==='Insurance');
+  await master.goto(base+'/hemo/master-data/references');await scoped(master);
+  const refListResponse=await refListed;assert.equal(refListResponse.status(),200);
+  const insuranceSeed=(await refListResponse.json()).data.find(x=>x.name==='بیمه آموزشی R05');assert.ok(insuranceSeed?.active);
+  await master.locator('app-base tr').filter({hasText:insuranceSeed.name}).waitFor();
+  await fits(master);await shot(master,'reference-management-desktop');
+  await master.setViewportSize({width:390,height:900});await fits(master);await shot(master,'reference-management-mobile');
+  await master.setViewportSize({width:1440,height:960});
+  scenario='r05-reference-create-insurance';
+  const insuranceName='Synthetic browser insurance';
+  await master.getByRole('button',{name:'ثبت بیمه',exact:true}).click();
+  await master.getByTestId('reference-name').locator('input').fill(insuranceName);
+  master.once('dialog',dialog=>dialog.accept());
+  const refCreated=careResponse(master,'ReferenceCatalogCreate'),refRefreshed=careResponse(master,'ReferenceCatalogList','POST',b=>b?.kind==='Insurance');
+  await master.getByRole('button',{name:'ذخیره',exact:true}).click();
+  const refCreateResponse=await refCreated;assert.equal(refCreateResponse.status(),200);
+  assert.deepEqual(refCreateResponse.request().postDataJSON(),{kind:'Insurance',name:insuranceName});
+  const insuranceGuid=await refCreateResponse.json();
+  const insuranceRow=(await (await refRefreshed).json()).data.find(x=>x.guid===insuranceGuid);assert.ok(insuranceRow?.version);
+  scenario='r05-reference-versioned-edit';
+  const insuranceRenamed='Synthetic browser insurance updated';
+  await master.locator('app-base tr').filter({hasText:insuranceName}).getByRole('button',{name:'ویرایش',exact:true}).click();
+  await master.getByTestId('reference-name').locator('input').fill(insuranceRenamed);
+  master.once('dialog',dialog=>dialog.accept());
+  const refEdited=careResponse(master,'ReferenceCatalogEdit'),refReloaded=careResponse(master,'ReferenceCatalogList','POST',b=>b?.kind==='Insurance');
+  await master.getByRole('button',{name:'ذخیره',exact:true}).click();
+  const refEditResponse=await refEdited;assert.equal(refEditResponse.status(),204);
+  assert.deepEqual(refEditResponse.request().postDataJSON(),{kind:'Insurance',guid:insuranceGuid,name:insuranceRenamed,active:true,version:insuranceRow.version});
+  assert.ok((await (await refReloaded).json()).data.some(x=>x.guid===insuranceGuid&&x.name===insuranceRenamed));
+  scenario='r05-reference-supply-list';
+  const supplyListed=careResponse(master,'ReferenceCatalogList','POST',b=>b?.kind==='SupplySource');
+  await master.getByTestId('reference-kind').getByRole('combobox').click();
+  await master.getByRole('option',{name:'منبع تأمین',exact:true}).click();
+  const supplyListResponse=await supplyListed;assert.equal(supplyListResponse.status(),200);
+  const supply=(await supplyListResponse.json()).data.find(x=>x.name==='منبع تأمین آموزشی R05');assert.ok(supply?.active);
+  await master.locator('app-base tr').filter({hasText:supply.name}).waitFor();
+  console.log('PASS R05 reference catalog create edit and supply list');
+  async function pickReference(page,picker,button,endpoint,match,option,filter=()=>true){
+    await picker.getByRole('button',{name:button,exact:true}).waitFor();
+    const requested=careResponse(page,endpoint,'POST',filter);
+    await picker.getByRole('button',{name:button,exact:true}).click();
+    const response=await requested;assert.equal(response.status(),200);
+    const rows=(await response.json()).data;
+    const selected=rows.find(match);assert.ok(selected);
+    await picker.locator('app-dropdown').getByRole('combobox').click();
+    await page.getByRole('option').filter({hasText:option}).click();
+    await picker.getByRole('button',{name:'تأیید انتخاب',exact:true}).click();
+    return {selected,rows};
+  }
+  scenario='r05-reference-admission-insurance';
+  await admission.goto(base+'/admission/detail/'+fixture.id);
+  await pickReference(admission,admission.locator('app-reference-picker'),'انتخاب بیمه','InsuranceLookup',x=>x.guid===insuranceGuid,insuranceRenamed);
+  assert.equal(await admission.getByTestId('detail-insurance').locator('input').inputValue(),insuranceRenamed);
+  const insuranceSaved=admission.waitForResponse(r=>new URL(r.url()).pathname==='/Identity/PatientAdmission'&&r.request().method()==='PUT');
+  const insuranceReloaded=admission.waitForResponse(r=>new URL(r.url()).pathname==='/Identity/PatientAdmission/'+fixture.id&&r.request().method()==='GET');
+  await admission.getByRole('button',{name:'ذخیره تغییرات'}).click();
+  const insuranceSaveResponse=await insuranceSaved;assert.equal(insuranceSaveResponse.status(),204);assert.equal(insuranceSaveResponse.request().postDataJSON().insuranceGuid,insuranceGuid);
+  const insured=await (await insuranceReloaded).json();assert.equal(insured.insuranceGuid,insuranceGuid);assert.equal(insured.insurance,insuranceRenamed);
+  assert.equal(insured.physicianUserGuid,chosen.userGuid);assert.equal(insured.bedGuid,bedGuid);
+  console.log('PASS R05 persisted insurance and previous references');
+  scenario='r05-reference-viewer-denied';
+  await viewer.goto(base+'/hemo/master-data/references');await viewer.waitForURL('**/auth/forbidden');
+  assert.equal(await viewer.locator('app-base').count(),0);
+  scenario='r05-reference-bank-receive';
+  const bank=await open('hemo.bloodbank',1440);
+  await bank.goto(base+'/hemo/bank/receive');await scoped(bank);
+  const supplyPicker=bank.locator('app-reference-picker').nth(0);
+  await pickReference(bank,supplyPicker,'انتخاب منبع تأمین','SupplySourceLookup',x=>x.guid===supply.guid,supply.name);
+  const equipmentPicker=bank.locator('app-reference-picker').nth(1);
+  const equipment=await pickReference(bank,equipmentPicker,'انتخاب تجهیز','BankEquipmentLookup',x=>x.code==='DEMO-ST07-FRIDGE','DEMO-ST07-FRIDGE',b=>b?.purpose==='Receive');
+  assert.ok(equipment.rows.every(x=>x.operational));
+  await bank.getByTestId('receive-unit-code').locator('input').fill('FIX-BROWSER-R05-REF');
+  async function chooseOption(page,testId,label){
+    await page.getByTestId(testId).getByRole('combobox').click();await page.getByRole('option',{name:label,exact:true}).click();
+  }
+  await chooseOption(bank,'receive-product','گلبول قرمز متراکم');
+  await chooseOption(bank,'receive-group','O+');
+  // Real company Jalali picker, choose a date in the next month in the isolated synthetic fixture.
+  await bank.getByTestId('receive-expiry-date').locator('input').click();
+  await bank.locator('mat-calendar .mat-calendar-next-button').click();
+  await bank.locator('mat-calendar .mat-calendar-body-cell:not([disabled])').first().click();
+  await bank.locator('input[name="expiryTime"]').fill('12:00');
+  const received=bank.waitForResponse(r=>new URL(r.url()).pathname==='/Identity/BloodBank/Receive'&&r.request().method()==='POST');
+  await bank.getByRole('button',{name:'ثبت دریافت',exact:true}).click();
+  const receivedResponse=await received;assert.equal(receivedResponse.status(),201);
+  const receivedBody=receivedResponse.request().postDataJSON();
+  assert.equal(receivedBody.supplySourceGuid,supply.guid);assert.equal(receivedBody.equipmentGuid,equipment.selected.guid);
+  const newUnit=await receivedResponse.json();
+  await bank.waitForURL('**/hemo/bank/unit/'+newUnit);
+  console.log('PASS R05 bank receive with real supply and equipment references');
+  scenario='r05-reference-bank-temperature';
+  await bank.goto(base+'/hemo/bank/temperature');
+  const temperaturePicker=bank.locator('app-reference-picker');
+  const tempEquipment=await pickReference(bank,temperaturePicker,'انتخاب تجهیز','BankEquipmentLookup',x=>x.guid===equipment.selected.guid,'DEMO-ST07-FRIDGE',b=>b?.purpose==='Temperature');
+  assert.ok(tempEquipment.rows.some(x=>!x.operational));
+  await bank.locator('input[name="temp"]').fill('9');
+  await chooseOption(bank,'temperature-assessment','نگرانی / انحراف');
+  await bank.locator('textarea[name="notes"]').fill('Synthetic browser concern');
+  bank.once('dialog',dialog=>dialog.accept());
+  const temperatureSaved=bank.waitForResponse(r=>new URL(r.url()).pathname==='/Identity/BloodBank/Temperature'&&r.request().method()==='POST');
+  await bank.getByRole('button',{name:'ثبت دما',exact:true}).click();
+  const tempSaveResponse=await temperatureSaved;assert.equal(tempSaveResponse.status(),200);
+  assert.equal(tempSaveResponse.request().postDataJSON().equipmentGuid,equipment.selected.guid);
+  const affectedUnit=bank.waitForResponse(r=>new URL(r.url()).pathname==='/Identity/BloodBank/Unit/'+newUnit&&r.request().method()==='GET');
+  await bank.goto(base+'/hemo/bank/unit/'+newUnit);
+  const affectedResponse=await affectedUnit;assert.equal(affectedResponse.status(),200);
+  const affected=(await affectedResponse.json()).unit;
+  assert.equal(affected.status,'Quarantined');assert.equal(affected.equipmentGuid,equipment.selected.guid);assert.equal(affected.supplySourceGuid,supply.guid);
+  console.log('PASS R05 temperature concern preserves quarantine interlock');
+
+  scenario='r06-admin-template-roles';
+  const [roleResponse,navigation]=await Promise.all([
+    master.waitForResponse(r=>new URL(r.url()).pathname.toLowerCase()==='/identity/role/bindpaging'&&r.request().method()==='POST'),
+    master.goto(base+'/Identity/UserManagement/Role')
+  ]);
+  assert.equal(navigation?.status(),200);
+  await visible(master,'app-tree-base');
+  assert.equal(roleResponse.status(),200);
+  const roleRows=(await roleResponse.json()).data;
+  assert.ok(roleRows.some(x=>x.data.name.includes('پذیرش')));
+  await master.locator('app-tree-base').getByText('HEMO | کارشناس پذیرش',{exact:true}).waitFor();
+  await shot(master,'admin-template-roles');
+  scenario='r06-viewer-denied-template-roles';
+  await viewer.goto(base+'/Identity/UserManagement/Role');await viewer.waitForURL('**/auth/forbidden');
+  assert.equal(await viewer.locator('app-tree-base').count(),0);
+  console.log('PASS R06 existing template roles page and viewer denied');
+
+  scenario='r06-admin-template-users';
+  const [userResponse,userNavigation]=await Promise.all([
+    master.waitForResponse(r=>new URL(r.url()).pathname.toLowerCase()==='/identity/user/bindpaging'&&r.request().method()==='POST'),
+    master.goto(base+'/Identity/UserManagement/User')
+  ]);
+  assert.equal(userNavigation?.status(),200);assert.equal(userResponse.status(),200);
+  await visible(master,'app-base');
+  await shot(master,'admin-template-users');
+  scenario='r06-admin-template-create-user';
+  await master.getByRole('button',{name:'ثبت جدید',exact:true}).click();
+  await master.waitForURL('**/Identity/UserManagement/User/CreateUser');
+  await master.getByPlaceholder('نام کاربری',{exact:true}).fill('r06.browser.user');
+  await master.getByPlaceholder('رمز عبور',{exact:true}).fill('Synthetic!R06-Only');
+  await master.getByPlaceholder('کد ملی',{exact:true}).fill('0000000000');
+  await master.getByPlaceholder('نام',{exact:true}).fill('Synthetic');
+  await master.getByPlaceholder('نام خانوادگی',{exact:true}).fill('Browser staff');
+  await master.getByPlaceholder('موبایل',{exact:true}).fill('09120000000');
+  const [userCreated]=await Promise.all([
+    master.waitForResponse(r=>new URL(r.url()).pathname.toLowerCase()==='/identity/user'&&r.request().method()==='POST'),
+    master.getByRole('button',{name:'ذخیره',exact:true}).click()
+  ]);
+  assert.equal(userCreated.status(),201);
+  await master.waitForURL('**/Identity/UserManagement/User');
+  scenario='r06-viewer-denied-template-users';
+  await viewer.goto(base+'/Identity/UserManagement/User');await viewer.waitForURL('**/auth/forbidden');
+  assert.equal(await viewer.locator('app-base').count(),0);
+  console.log('PASS R06 existing template user list create and viewer denied');
+
+  for (const [page,apiName,selector] of [
+    ['SystemSetting/Menu','Menu','app-tree-base'],
+    ['SystemSetting/Api','Api','app-base'],
+    ['SystemSetting/MenuApi','MenuApi','app-base'],
+    ['SystemSetting/SubSystem','SubSystem','app-base'],
+    ['Organization/OrgLocation','OrgLocation','app-tree-base'],
+    ['Organization/OrgLocationType','OrgLocationType','app-base']
+  ]) {
+    scenario='r06-settings-'+apiName.toLowerCase();
+    const [list,navigation]=await Promise.all([
+      master.waitForResponse(r=>new URL(r.url()).pathname.toLowerCase()===('/identity/'+apiName+'/bindpaging').toLowerCase()&&r.request().method()==='POST'),
+      master.goto(base+'/Identity/'+page)
+    ]);
+    assert.equal(navigation?.status(),200);assert.equal(list.status(),200);
+    await visible(master,selector);
+    await master.getByRole('note').waitFor();
+    assert.equal(await master.getByRole('button',{name:'ثبت جدید',exact:true}).count(),0);
+    assert.equal(await master.getByRole('button',{name:'ثبت سرشاخه جدید',exact:true}).count(),0);
+    assert.equal(await master.getByRole('button',{name:'بروز رسانی لیست',exact:true}).count(),0);
+    assert.equal(await master.locator(selector+' .pi-trash').count(),0);
+    await shot(master,'admin-'+apiName.toLowerCase());
+  }
+  scenario='r06-viewer-denied-system-settings';
+  await viewer.goto(base+'/Identity/SystemSetting/Api');await viewer.waitForURL('**/auth/forbidden');
+  assert.equal(await viewer.locator('app-base').count(),0);
+  console.log('PASS R06 shared settings pages and scoped organization view');
+  
+  scenario='nurse-request-active-admission';
+  const nurse=await open('hemo.nurse',1440);
+  await nurse.goto(base+'/hemo/requests/new');
+  const formType=nurse.locator('.form-type').filter({hasText:'اشعه‌دیده'});
+  await formType.waitFor();
+  assert.ok(await formType.isDisabled());
+  const patientPicker=nurse.locator('app-admission-picker');
+  await patientPicker.locator('input').fill(fixture.his);
+  const [patientList]=await Promise.all([
+    nurse.waitForResponse(r=>new URL(r.url()).pathname==='/Identity/PatientAdmission/BindPaging'&&r.request().method()==='POST'),
+    patientPicker.getByRole('button',{name:'جستجو',exact:true}).click()
+  ]);
+  assert.equal(patientList.status(),200);
+  assert.equal(patientList.request().postDataJSON().status,'Active');
+  const selectedRow=patientPicker.locator('tbody tr').filter({hasText:fixture.his});
+  await selectedRow.getByRole('button',{name:'انتخاب پرونده',exact:true}).click();
+  await selectedRow.getByRole('button',{name:'انتخاب شده',exact:true}).waitFor();
+  scenario='nurse-request-items';
+  await formType.click();
+  await nurse.getByRole('button',{name:'مرحله بعد',exact:true}).click();
+  await visible(nurse,'.line-item');
+  assert.equal(await nurse.locator('.line-item').count(),1);
+  assert.ok((await nurse.locator('.line-item').textContent()).includes('گلبول قرمز اشعه‌دیده'));
+  scenario='nurse-request-date-picker';
+  const samplePicker=nurse.locator('app-date-input').filter({has:nurse.locator('label',{hasText:'تاریخ نمونه‌گیری'})});
+  await samplePicker.getByRole('button',{name:'انتخاب تاریخ نمونه‌گیری',exact:true}).click();
+  await visible(nurse,'mat-calendar');
+  await nurse.locator('mat-calendar .mat-calendar-body-cell:not([disabled])').first().click();
+  assert.ok((await samplePicker.locator('input').inputValue()).length>0);
+  await shot(nurse,'nurse-request-items-date');
+  console.log('PASS nurse active admission selection, requested item and shared calendar');
+
   scenario='company-route-scope';
   await admission.goto(base+'/');
   await visible(admission,'.layout-main');

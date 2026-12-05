@@ -1,3 +1,4 @@
+import { sharedSettingsWritable } from '../../../../core/hemo/shared-settings-mode';
 
 import { Component, ViewChild } from '@angular/core';
 import {  ButtonModule } from 'primeng/button';
@@ -18,6 +19,7 @@ import { TreeBaseComponent } from '../../../../Shared/tree-base/tree-base.compon
     standalone:true
 })
 export class MenuApiWithPaginationComponent {
+    readonly canWriteSharedSettings = sharedSettingsWritable();
     TableConfig: TableConfig[] = [];
      @ViewChild(BaseComponent) BaseComponent: BaseComponent;
     constructor(private MenuApiClient:MenuApiClient,private ConfirmationService:ConfirmationService,private MessageService:MessageService) {
@@ -39,6 +41,7 @@ export class MenuApiWithPaginationComponent {
     }
 
            Delete(item: any) {
+        if (!this.canWriteSharedSettings()) return;
 
                     StaticFunctions.confirm(this.ConfirmationService, () => {
                         this.MenuApiClient.deleteMenuApi(item.guid).subscribe(Data => {

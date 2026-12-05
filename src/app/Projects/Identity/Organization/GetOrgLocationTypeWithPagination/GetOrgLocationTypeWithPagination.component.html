@@ -1,16 +1,19 @@
+@if (!canWriteSharedSettings()) {
+    <p class="mb-3 text-sm" role="note">تنظیمات مشترک سیستم — فقط مشاهده</p>
+}
 
 <app-base
     [Name]="'مدیریت لیست نوع شرکت ها'" 
     [DataUrl]="'Identity/OrgLocationType/BindPaging'"
     [TableConfig]="TableConfig">
     <ng-template #Actions>
-        <p-button [routerLink]="['/Identity/Organization/OrgLocationType/CreateOrgLocationType']" label="ثبت جدید" [raised]="true"
-            severity="success" />
+        @if (canWriteSharedSettings()) { <p-button [routerLink]="['/Identity/Organization/OrgLocationType/CreateOrgLocationType']" label="ثبت جدید" [raised]="true"
+            severity="success" /> }
     </ng-template>
     <ng-template #RowActions let-Item>
         <td>
-           <p-button [routerLink]="['/Identity/Organization/OrgLocationType/ChangeOrgLocationType/'+Item.guid]" pTooltip="ویرایش" icon="pi pi-pencil" [rounded]="true" severity="warn" />
-           <p-button (onClick)="Delete(Item)" pTooltip="حذف" icon="pi pi-trash" [rounded]="true" severity="danger" />
+           @if (canWriteSharedSettings()) { <p-button [routerLink]="['/Identity/Organization/OrgLocationType/ChangeOrgLocationType/'+Item.guid]" pTooltip="ویرایش" icon="pi pi-pencil" [rounded]="true" severity="warn" /> }
+           @if (canWriteSharedSettings()) { <p-button (onClick)="Delete(Item)" pTooltip="حذف" icon="pi pi-trash" [rounded]="true" severity="danger" /> }
         </td>
 
     </ng-template>

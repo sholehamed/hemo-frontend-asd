@@ -1,3 +1,5 @@
+import { ReferencePickerComponent } from '../master-data/reference-picker.component';
+import type { ReferenceOption } from '../../core/api/master-data.service';
 import { DateInputComponent } from '../../Shared/Components/date-input/date-input.component';
 import { HemoPickerDatePipe,pickerToJalali } from '../../shared/hemo-picker-date';
 import { Component,OnInit,OnDestroy,inject,signal } from '@angular/core';
@@ -16,7 +18,7 @@ import { RequestStateComponent } from '../../shared/components/request-state.com
 import { BankPage,TemperatureView,TemperatureFilters,ASSESSMENTS } from './bank-model';
 import { bankDateTime,localFields,toUtc } from './bank-time';
 import { message,fa,downloadCsv } from '../../shared/admission-utils';
-@Component({standalone:true,providers:[HemoPageScope,HemoCompanyHttp,BloodBankService,BankPageAccess],imports:[DateInputComponent,HemoPickerDatePipe,FormsModule,ButtonModule,InputStringComponent,DropdownComponent,TextareaModule,InputTextModule,BaseComponent,RequestStateComponent],templateUrl:'./bank-temperature.component.html'})
+@Component({standalone:true,providers:[HemoPageScope,HemoCompanyHttp,BloodBankService,BankPageAccess],imports:[DateInputComponent,HemoPickerDatePipe,FormsModule,ButtonModule,InputStringComponent,DropdownComponent,TextareaModule,InputTextModule,BaseComponent,ReferencePickerComponent,RequestStateComponent],templateUrl:'./bank-temperature.component.html'})
 export class BankTemperatureComponent implements OnInit,OnDestroy{
  readonly pickerToJalali=pickerToJalali;
  readonly scope=inject(HemoPageScope);readonly auth=inject(BankPageAccess);private api=inject(BloodBankService);readonly page=signal<BankPage<TemperatureView>|null>(null);readonly busy=signal(false);readonly error=signal<string|null>(null);readonly success=signal<string|null>(null);
@@ -24,11 +26,14 @@ export class BankTemperatureComponent implements OnInit,OnDestroy{
  readonly assessmentChoices=this.assessments.map(([value,label])=>({value,label}));
  readonly assessmentFilters=[{value:'',label:'همه'},...this.assessmentChoices];
  readonly tableConfig:TableConfig[]=Array.from({length:5},()=>({Name:'',PersianName:'',FilterTypeBy:'',FilterType:0,ShowInRow:true,field:null}));
+ readonly equipmentGuid=signal<string|null>(null);
+ setEquipment(value:unknown){if(!this.auth.bankCan('temperature')||this.busy()||this.saving())return;const next=typeof value==='string'?value:'';if(next!==this.form.equipmentCode)this.equipmentGuid.set(null);this.form.equipmentCode=next;}
+ pickEquipment(row:ReferenceOption){if(!row.equipment||!this.auth.bankCan('temperature')||!this.auth.bankCan('temperatureEquipmentLookup')||this.busy()||this.saving())return;this.form.equipmentCode=row.equipment.code;this.equipmentGuid.set(row.guid);}
  form={equipmentCode:'',temperature:null as number|null,assessment:'',notes:''};measured=localFields();equipment='';assessment='';fromDate='';toDate='';private filters:TemperatureFilters={};
  private seq=0;readonly saving=signal(false);
  private current(seq:number){return this.scope.isCurrent()&&seq===this.seq;}
  async ngOnInit(){await this.auth.load();if(this.scope.isCurrent())await this.load();}
- ngOnDestroy(){this.scope.invalidate();++this.seq;this.page.set(null);this.form={equipmentCode:'',temperature:null,assessment:'',notes:''};this.success.set(null);}
+ ngOnDestroy(){this.scope.invalidate();this.equipmentGuid.set(null);++this.seq;this.page.set(null);this.form={equipmentCode:'',temperature:null,assessment:'',notes:''};this.success.set(null);}
  async load(pageNumber=1,applyFilters=true){
    if(!this.auth.bankCan('temperatureHistory')||this.saving())return;
    const seq=++this.seq;this.busy.set(true);this.error.set(null);this.page.set(null);
@@ -48,7 +53,7 @@ export class BankTemperatureComponent implements OnInit,OnDestroy{
      const f=this.form;
      if(!f.equipmentCode.trim()||f.temperature===null||!Number.isFinite(f.temperature)||!Object.prototype.hasOwnProperty.call(ASSESSMENTS,f.assessment)||(f.assessment!=='Acceptable'&&!f.notes.trim()))throw new Error('اطلاعات اندازه‌گیری و ارزیابی مستند را تکمیل کنید.');
      if(f.assessment!=='Acceptable'&&!window.confirm('ثبت نگرانی یا وضعیت نامشخص باعث توقف واحدهای این تجهیز می‌شود. ادامه؟'))return;
-     await this.api.temperature({...f,temperature:f.temperature,measuredAt:toUtc(this.measured.date,this.measured.time),notes:f.notes||null});
+     await this.api.temperature({...f,...(this.equipmentGuid()?{equipmentGuid:this.equipmentGuid()}:{}),temperature:f.temperature,measuredAt:toUtc(this.measured.date,this.measured.time),notes:f.notes||null});
      if(!this.current(seq))return;
      this.success.set('اندازه‌گیری ثبت شد.');this.form={equipmentCode:f.equipmentCode,temperature:null,assessment:'',notes:''};this.measured=localFields();
      this.saving.set(false);await this.load(1,false);

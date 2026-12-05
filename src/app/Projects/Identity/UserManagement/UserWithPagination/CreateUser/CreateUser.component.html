@@ -8,7 +8,7 @@
                     [maxlength]="16"></app-input-string>
             </div>
             <div *ngIf="ChangePage==false" class="col-span-12 md:col-span-6 lg:col-span-4 xl:col-span-3">
-                <app-input-string [Label]="'رمز عبور'" [Placeholder]="'رمز عبور'" [ReadOnly]="false" [Required]="true"
+                <app-input-string [Label]="'رمز عبور'" [Placeholder]="'رمز عبور'" [Type]="'password'" [ReadOnly]="false" [Required]="true"
                     [Data]="CreateUserCommand.password" (DataValueChange)="CreateUserCommand.password=$event"
                     [Submitted]="Form.submitted"></app-input-string>
             </div>
@@ -40,7 +40,7 @@
                     [Submitted]="Form.submitted" [maxlength]="64"></app-input-string>
             </div>
               <div *ngIf="ChangePage==true" class="col-span-12 md:col-span-6 lg:col-span-4 xl:col-span-3">
-                <app-input-string [Label]="'رمز عبور'" [Placeholder]="'رمز عبور'" [ReadOnly]="false" [Required]="true"
+                <app-input-string [Label]="'رمز عبور'" [Placeholder]="'رمز عبور'" [Type]="'password'" [ReadOnly]="false" [Required]="true"
                     [Data]="CreateUserCommand.password2" (DataValueChange)="CreateUserCommand.password2=$event"
                     [Submitted]="Form.submitted"></app-input-string>
             </div>

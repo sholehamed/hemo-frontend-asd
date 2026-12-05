@@ -1,4 +1,5 @@
 
+import { sharedSettingsWritable } from '../../../../core/hemo/shared-settings-mode';
 import { Component, ViewChild } from '@angular/core';
 import {  ButtonModule } from 'primeng/button';
 import { RouterLink } from '@angular/router';
@@ -18,6 +19,10 @@ import { StaticFunctions } from '../../../../Shared/Services/StaticFunctions';
     standalone:true
 })
 export class UserInviteWithPaginationComponent {
+    readonly canWriteSharedSettings = sharedSettingsWritable();
+    canDelete(item: any): boolean {
+        return item.userAcceptedStatus !== 'تایید شده' || this.canWriteSharedSettings();
+    }
     @ViewChild(BaseComponent) BaseComponent: BaseComponent;
     TableConfig: TableConfig[] = [];
     constructor(private UserInviteClient:UserInviteClient
@@ -42,6 +47,7 @@ export class UserInviteWithPaginationComponent {
     }
 
     Delete(item: any) {
+        if (!this.canDelete(item)) return;
 
         StaticFunctions.confirm(this.ConfirmationService, () => {
             this.UserInviteClient.deleteUserInvite(item.guid).subscribe(Data => {

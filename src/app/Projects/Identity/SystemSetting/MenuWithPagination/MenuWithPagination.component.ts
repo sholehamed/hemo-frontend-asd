@@ -1,3 +1,4 @@
+import { sharedSettingsWritable } from '../../../../core/hemo/shared-settings-mode';
 import { DragDropItem, TreeBaseComponent } from './../../../../Shared/tree-base/tree-base.component';
 
 import { Component, ViewChild } from '@angular/core';
@@ -18,6 +19,7 @@ import { NgClass } from '@angular/common';
     standalone: true
 })
 export class MenuWithPaginationComponent {
+    readonly canWriteSharedSettings = sharedSettingsWritable();
     TableConfig: TableConfig[] = [];
     @ViewChild(TreeBaseComponent) TreeBaseComponent: TreeBaseComponent;
     constructor(private MenuClient: MenuClient
@@ -40,6 +42,7 @@ export class MenuWithPaginationComponent {
     }
 
     Delete(item: any) {
+        if (!this.canWriteSharedSettings()) return;
 
         StaticFunctions.confirm(this.ConfirmationService, () => {
             this.MenuClient.deleteMenu(item.node.data.guid).subscribe(Data => {
@@ -50,6 +53,7 @@ export class MenuWithPaginationComponent {
 
     }
     updateVisibility(item: any) {
+        if (!this.canWriteSharedSettings()) return;
 
         let updateVisibility: MenuUpdateVisibilityCommand = new MenuUpdateVisibilityCommand();
         updateVisibility.guid = item.node.data.guid;
@@ -61,6 +65,7 @@ export class MenuWithPaginationComponent {
 
     }
     updateMenuIsPublic(item: any) {
+        if (!this.canWriteSharedSettings()) return;
 
         let _MenuUpdateMenuIsPublicCommand: MenuUpdateMenuIsPublicCommand = new MenuUpdateMenuIsPublicCommand();
         _MenuUpdateMenuIsPublicCommand.guid = item.node.data.guid;
@@ -72,6 +77,7 @@ export class MenuWithPaginationComponent {
 
     }
     OnDragDrop(Data: DragDropItem) {
+        if (!this.canWriteSharedSettings()) return;
 
         let menuUpdateTreeCommand: MenuUpdateTreeCommand = new MenuUpdateTreeCommand();
         menuUpdateTreeCommand.sourceGUID = Data.Drag.node.data.guid;
