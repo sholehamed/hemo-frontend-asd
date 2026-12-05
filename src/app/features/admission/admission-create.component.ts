@@ -1,5 +1,5 @@
 import { ReferencePickerComponent } from '../master-data/reference-picker.component';
-import type { ReferenceOption } from '../../core/api/master-data.service';
+import { MasterDataService, type AdmissionAlertDefinition, type ReferenceOption } from '../../core/api/master-data.service';
 import { CareLocationPickerComponent } from '../master-data/care-location-picker.component';
 import type { CareChoice } from '../../core/api/master-data.service';
 import { PhysicianPickerComponent } from '../master-data/physician-picker.component';
@@ -23,12 +23,22 @@ import { AdmissionsService,CreateAdmission } from '../../core/api/admissions.ser
 import { RequestStateComponent } from '../../shared/components/request-state.component';
 import { isoToJalali,jalaliToIso,normalizeDigits } from '../../shared/jalali-date';
 import { BLOOD_GROUPS,isNationalId,message } from '../../shared/admission-utils';
-@Component({selector:'app-admission-create',standalone:true,providers:[HemoPageScope,HemoCompanyHttp,AdmissionsService,AdmissionPageAccess],imports:[DateInputComponent,HemoPickerDatePipe,FormsModule,ReactiveFormsModule,RouterLink,ButtonModule,PanelModule,DropdownComponent,TextareaModule,MessageModule,InputStringComponent,CheckboxComponent,RequestStateComponent,PhysicianPickerComponent,CareLocationPickerComponent,ReferencePickerComponent],templateUrl:'./admission-create.component.html'})
+@Component({selector:'app-admission-create',standalone:true,providers:[HemoPageScope,HemoCompanyHttp,AdmissionsService,AdmissionPageAccess,MasterDataService],imports:[DateInputComponent,HemoPickerDatePipe,FormsModule,ReactiveFormsModule,RouterLink,ButtonModule,PanelModule,DropdownComponent,TextareaModule,MessageModule,InputStringComponent,CheckboxComponent,RequestStateComponent,PhysicianPickerComponent,CareLocationPickerComponent,ReferencePickerComponent],templateUrl:'./admission-create.component.html'})
 export class AdmissionCreateComponent implements OnInit,OnDestroy{
  readonly pickerToJalali=pickerToJalali;
  readonly scope=inject(HemoPageScope);readonly auth=inject(AdmissionPageAccess);
- ngOnInit(){void this.auth.load();}
- ngOnDestroy(){this.scope.invalidate();this.admissionTypeGuid.set(null);this.admissionTypeName.set(null);this.insuranceGuid.set(null);this.physicianUserGuid.set(null);this.bedGuid.set(null);this.roomName.set(null);this.form.reset();}
+ private master=inject(MasterDataService);
+ readonly alertDefinitions=signal<AdmissionAlertDefinition[]>([]);
+ readonly alertMetadataUnavailable=signal(false);
+ ngOnInit(){void this.loadAdmissionMetadata();}
+ async loadAdmissionMetadata(){
+   await this.auth.load();
+   if(!this.scope.isCurrent()||!this.canCreate()||!this.auth.can('admissionAlertLookup'))return;
+   try{const rows=await this.master.admissionAlertDefinitions();if(this.scope.isCurrent())this.alertDefinitions.set(rows);}
+   catch{if(this.scope.isCurrent())this.alertMetadataUnavailable.set(true);}
+ }
+ alertNote(code:string){return this.alertDefinitions().find(x=>x.code===code)?.name??null;}
+ ngOnDestroy(){this.scope.invalidate();this.alertDefinitions.set([]);this.admissionTypeGuid.set(null);this.admissionTypeName.set(null);this.insuranceGuid.set(null);this.physicianUserGuid.set(null);this.bedGuid.set(null);this.roomName.set(null);this.form.reset();}
  canCreate(){return this.auth.can('create')&&this.auth.can('find')&&this.auth.can('detail');}
  readonly compact=input(false);
  private fb=inject(FormBuilder);private api=inject(AdmissionsService);private router=inject(Router);
