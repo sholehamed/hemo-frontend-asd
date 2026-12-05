@@ -90,7 +90,7 @@ try {
   for(const [name,value] of Object.entries({firstName:'Synthetic',lastName:'Browser',hisNumber:his,ward:'BrowserFixture',bedNumber:'B1',physician:'Fixture'}))
     await ap.locator('[data-testid="admission-'+name+'"] input').fill(value);
   scenario='admission-type-selection';
-  const typePicker=ap.locator('app-reference-picker').filter({has:ap.getByRole('button',{name:'انتخاب نوع پذیرش',exact:true})});
+  const typePicker=ap.getByTestId('admission-type-picker');
   if(await typePicker.count()){
     const lookup=waitApi(ap,'/Identity/HemoMasterData/AdmissionTypeLookup','POST',200);
     await typePicker.getByRole('button',{name:'انتخاب نوع پذیرش',exact:true}).click();

@@ -124,7 +124,7 @@ try{
   // Four direct dropdowns remain; the fifth is the lazy catalog picker.
   assert.equal(await form.locator('app-dropdown').count(),4,'Company dropdown missing');
   scenario='mobile-admission-type-catalog';
-  const typePicker=form.locator('app-reference-picker').filter({has:form.getByRole('button',{name:'انتخاب نوع پذیرش',exact:true})});
+  const typePicker=form.getByTestId('admission-type-picker');
   await typePicker.getByRole('button',{name:'انتخاب نوع پذیرش',exact:true}).waitFor();
   const typeLookup=admission.waitForResponse(r=>new URL(r.url()).pathname==='/Identity/HemoMasterData/AdmissionTypeLookup'&&r.request().method()==='POST');
   await typePicker.getByRole('button',{name:'انتخاب نوع پذیرش',exact:true}).click();
