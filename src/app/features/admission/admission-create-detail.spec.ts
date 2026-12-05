@@ -129,9 +129,10 @@ describe('R02 admission creation and detail in company Angular19',()=>{
   it('loads local alert notes without changing the existing clinical flags',async()=>{
     const f=TestBed.createComponent(AdmissionCreateComponent);const c=f.componentInstance;
     const access=spyOn(f.debugElement.injector.get(AdmissionPageAccess),'load').and.callThrough();
+    const metadata=spyOn(c,'loadAdmissionMetadata').and.callThrough();
     f.detectChanges();http.expectOne(base+'/Capabilities').flush(blob({...caps,admissionAlertLookup:true}));await access.calls.mostRecent().returnValue;
     http.expectOne('https://fixture.invalid/Identity/HemoMasterData/AdmissionAlertLookup').flush(blob([{code:'Allergy',name:'Fixture center note'}]));
-    await f.whenStable();f.detectChanges();
+    await metadata.calls.mostRecent().returnValue;await f.whenStable();f.detectChanges();
     expect(c.alertNote('Allergy')).toBe('Fixture center note');expect(c.alertNote('Irradiated')).toBeNull();
     expect(c.form.controls.allergy.value).toBeFalse();
     c.setFlag('irradiated',true);expect(c.form.controls.irradiated.value).toBeTrue();
@@ -140,9 +141,10 @@ describe('R02 admission creation and detail in company Angular19',()=>{
   it('keeps clinical flags available when alert metadata lookup fails',async()=>{
     const f=TestBed.createComponent(AdmissionCreateComponent);const c=f.componentInstance;
     const access=spyOn(f.debugElement.injector.get(AdmissionPageAccess),'load').and.callThrough();
+    const metadata=spyOn(c,'loadAdmissionMetadata').and.callThrough();
     f.detectChanges();http.expectOne(base+'/Capabilities').flush(blob({...caps,admissionAlertLookup:true}));await access.calls.mostRecent().returnValue;
-    http.expectOne('https://fixture.invalid/Identity/HemoMasterData/AdmissionAlertLookup').flush('Unavailable',{status:503,statusText:'Unavailable'});
-    await f.whenStable();f.detectChanges();
+    http.expectOne('https://fixture.invalid/Identity/HemoMasterData/AdmissionAlertLookup').flush(blob({message:'Unavailable'}),{status:503,statusText:'Unavailable'});
+    await metadata.calls.mostRecent().returnValue;await f.whenStable();f.detectChanges();
     expect(c.alertMetadataUnavailable()).toBeTrue();expect(c.alertNote('Allergy')).toBeNull();
     c.setFlag('allergy',true);expect(c.form.controls.allergy.value).toBeTrue();f.destroy();
   });
