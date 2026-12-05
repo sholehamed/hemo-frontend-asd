@@ -8,6 +8,8 @@ export interface PhysicianCapabilities{physicianList:boolean;physicianCandidates
 export type CareKind='Ward'|'Room'|'Bed';
 export interface CareLocationRow {guid:string;name:string;parentGuid:string|null;parentName:string|null;active:boolean;selectable:boolean;version:string}
 export interface CareBedChoice {bedGuid:string;bedNumber:string;roomGuid:string;roomName:string;wardGuid:string;ward:string}
+export interface CareParentChoice {guid:string;name:string}
+export interface CareBedLookupPage extends PhysicianPage<CareBedChoice>{facilityName?:string|null;wards?:CareParentChoice[]|null;rooms?:CareParentChoice[]|null}
 export interface CareChoice {guid:string;label:string;bed?:CareBedChoice}
 export type ReferenceKind='Insurance'|'SupplySource';
 export type ReferencePickerMode='Insurance'|'SupplySource'|'ReceiveEquipment'|'TemperatureEquipment';
@@ -23,7 +25,7 @@ export class MasterDataService{
  choices(mode:'candidate'|'lookup',filter:{search:string;pageNumber:number;pageSize:number}){return firstValueFrom(this.http.post<PhysicianPage<PhysicianChoice>>(this.url+(mode==='candidate'?'/PhysicianCandidates':'/PhysicianLookup'),filter));}
  create(input:{userGuid:string;medicalCouncilNumber:string;specialty:string|null}){return firstValueFrom(this.http.post<string>(this.url+'/PhysicianCreate',input));}
  careList(input:{kind:CareKind;search?:string;parentGuid?:string;active?:boolean;pageNumber:number;pageSize:number}){return firstValueFrom(this.http.post<PhysicianPage<CareLocationRow>>(this.url+'/CareLocationList',input));}
- careLookup(input:{search?:string;wardGuid?:string;roomGuid?:string;pageNumber:number;pageSize:number}){return firstValueFrom(this.http.post<PhysicianPage<CareBedChoice>>(this.url+'/CareBedLookup',input));}
+ careLookup(input:{search?:string;wardGuid?:string;roomGuid?:string;pageNumber:number;pageSize:number;includeHierarchy?:boolean}){return firstValueFrom(this.http.post<CareBedLookupPage>(this.url+'/CareBedLookup',input));}
  careCreate(input:{kind:CareKind;name:string;parentGuid?:string}){return firstValueFrom(this.http.post<string>(this.url+'/CareLocationCreate',input));}
  careEdit(input:{kind:CareKind;guid:string;name:string;active:boolean;version:string}){return firstValueFrom(this.http.post<void>(this.url+'/CareLocationEdit',input));}
  referenceList(input:{kind:ReferenceKind;search?:string;active?:boolean;pageNumber:number;pageSize:number}){return firstValueFrom(this.http.post<PhysicianPage<ReferenceRow>>(this.url+'/ReferenceCatalogList',input));}

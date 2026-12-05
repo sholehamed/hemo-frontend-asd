@@ -372,7 +372,7 @@ try{
   const careLookupResponse=await careLookup;assert.equal(careLookupResponse.status(),200);
   const selectedBed=(await careLookupResponse.json()).data.find(x=>x.bedGuid===bedGuid);
   assert.ok(selectedBed);
-  await carePicker.locator('app-dropdown').getByRole('combobox').click();
+  await carePicker.getByTestId('care-bed').getByRole('combobox').click();
   await admission.getByRole('option').filter({hasText:renamedBed}).click();
   await carePicker.getByRole('button',{name:'تأیید انتخاب',exact:true}).click();
   assert.equal(await admission.getByTestId('detail-ward').locator('input').inputValue(),ward.name);
