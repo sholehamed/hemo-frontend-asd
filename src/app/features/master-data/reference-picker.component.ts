@@ -9,7 +9,7 @@ import {RequestStateComponent} from '../../shared/components/request-state.compo
 import {fa,message} from '../../shared/admission-utils';
 @Component({selector:'app-reference-picker',standalone:true,providers:[MasterDataService],imports:[FormsModule,ButtonModule,InputStringComponent,DropdownComponent,RequestStateComponent],template:`
 @if(scope.isCurrent()){
- @if(!opened()){<button pButton type="button" severity="secondary" [outlined]="true" [disabled]="disabled()" (click)="open()">{{mode()==='Insurance'?'انتخاب بیمه':mode()==='SupplySource'?'انتخاب منبع تأمین':'انتخاب تجهیز'}}</button>}
+ @if(!opened()){<button pButton type="button" severity="secondary" [outlined]="true" [disabled]="disabled()" (click)="open()">{{mode()==='Insurance'?'انتخاب بیمه':mode()==='SupplySource'?'انتخاب منبع تأمین':mode()==='AdmissionType'?'انتخاب نوع پذیرش':'انتخاب تجهیز'}}</button>}
  @else{
  <div class="panel flex flex-col gap-2 mt-2">
  <app-input-string Label="جستجوی اطلاعات پایه" [maxlength]="100" [ReadOnly]="busy()||disabled()" [Data]="search" (DataValueChange)="search=$event??''"/>
@@ -42,7 +42,7 @@ export class ReferencePickerComponent implements OnDestroy{
   try{
    const filter={search:this.applied,pageNumber,pageSize:20};
    let result:PhysicianPage<ReferenceOption>;
-   if(mode==='Insurance'||mode==='SupplySource'){const p=await this.api.referenceLookup(mode,filter);result={...p,data:p.data.map(x=>({...x,label:x.name}))};}
+   if(mode==='Insurance'||mode==='SupplySource'||mode==='AdmissionType'){const p=await this.api.referenceLookup(mode,filter);result={...p,data:p.data.map(x=>({...x,label:x.name}))};}
    else{const p=await this.api.equipmentLookup(mode==='ReceiveEquipment'?'Receive':'Temperature',filter);result={...p,data:p.data.map(x=>({guid:x.guid,name:x.name,label:x.code+' / '+x.name+' / '+(x.operational?'عملیاتی':'غیرعملیاتی'),equipment:x}))};}
    if(current()){this.page.set(result);this.options.set(result.data);}
   }catch(e){if(current())this.error.set(message(e));}finally{if(current())this.busy.set(false);}

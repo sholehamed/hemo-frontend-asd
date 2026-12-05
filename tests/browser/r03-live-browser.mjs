@@ -89,6 +89,16 @@ try {
   const his='FIX-BROWSER-'+Date.now();
   for(const [name,value] of Object.entries({firstName:'Synthetic',lastName:'Browser',hisNumber:his,ward:'BrowserFixture',bedNumber:'B1',physician:'Fixture'}))
     await ap.locator('[data-testid="admission-'+name+'"] input').fill(value);
+  scenario='admission-type-selection';
+  const typePicker=ap.locator('app-reference-picker').filter({has:ap.getByRole('button',{name:'انتخاب نوع پذیرش',exact:true})});
+  if(await typePicker.count()){
+    const lookup=waitApi(ap,'/Identity/HemoMasterData/AdmissionTypeLookup','POST',200);
+    await typePicker.getByRole('button',{name:'انتخاب نوع پذیرش',exact:true}).click();
+    await lookup;
+    await typePicker.locator('app-dropdown').getByRole('combobox').click();
+    await ap.getByRole('option',{name:'بستری',exact:true}).click();
+    await typePicker.getByRole('button',{name:'تأیید انتخاب',exact:true}).click();
+  }
   scenario='admission-submit';
   const created=waitApi(ap,'/Identity/PatientAdmission','POST',201);
   await ap.getByRole('button',{name:'ثبت نهایی پرونده و پذیرش'}).click();

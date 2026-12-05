@@ -31,6 +31,12 @@ describe('R05 reference catalog management and lookup',()=>{
    c.openEdit(insurance);f.detectChanges();expect(f.nativeElement.querySelector('app-checkbox')).not.toBeNull();c.form.active=false;await c.save();
    expect(api.referenceEdit).toHaveBeenCalledOnceWith({kind:'Insurance',guid:insurance.guid,name:insurance.name,active:false,version:insurance.version});f.destroy();
  });
+ it('creates a new admission type in a stable category using the existing management page',async()=>{
+   const f=TestBed.createComponent(ReferenceManagementComponent);const c=f.componentInstance;spyOn(window,'confirm').and.returnValue(true);
+   await c.ngOnInit();c.setKind('AdmissionType');await f.whenStable();
+   c.openCreate();c.form.name='Fixture admission type';c.form.category='Emergency';await c.save();
+   expect(api.referenceCreate).toHaveBeenCalledOnceWith({kind:'AdmissionType',name:'Fixture admission type',category:'Emergency'});f.destroy();
+ });
  it('uses the operation-specific equipment lookup',async()=>{
    const f=TestBed.createComponent(ReferencePickerComponent);const c=f.componentInstance;f.componentRef.setInput('mode','TemperatureEquipment');
    const load=spyOn(c,'load').and.callThrough();c.open();await load.calls.mostRecent().returnValue;
