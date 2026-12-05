@@ -36,6 +36,14 @@ describe('R05 care catalog management and lookup',()=>{
    c.form.active=false;await c.save();
    expect(api.careEdit).toHaveBeenCalledOnceWith({kind:'Ward',guid:ward.guid,name:ward.name,active:false,version:ward.version});f.destroy();
  });
+ it('registers a normalized ward code and keeps the hospital list read-only',async()=>{
+   const f=TestBed.createComponent(CareLocationManagementComponent);const c=f.componentInstance;
+   spyOn(window,'confirm').and.returnValue(true);await c.ngOnInit();
+   c.openCreate();c.form.name='Ward code';c.form.code='r07a';await c.save();
+   expect(api.careCreate).toHaveBeenCalledOnceWith({kind:'Ward',name:'Ward code',code:'R07A'});
+   const load=spyOn(c,'load').and.callThrough();c.setKind('Facility');await load.calls.mostRecent().returnValue;
+   c.openCreate();c.openEdit(ward);expect(c.editing()).toBeNull();expect(api.careEdit).not.toHaveBeenCalled();f.destroy();
+ });
  it('requires an explicitly selected parent for a room',async()=>{
    const f=TestBed.createComponent(CareLocationManagementComponent);const c=f.componentInstance;
    spyOn(window,'confirm').and.returnValue(true);await c.ngOnInit();
