@@ -48,10 +48,21 @@ describe('R05 care catalog management and lookup',()=>{
    const f=TestBed.createComponent(CareLocationPickerComponent);const c=f.componentInstance;
    const load=spyOn(c,'load').and.callThrough();c.open();await load.calls.mostRecent().returnValue;
    c.search='Ward A';await c.load();c.search='unsaved';await c.load(2,false);
-   expect(api.careLookup.calls.mostRecent().args).toEqual([{search:'Ward A',pageNumber:2,pageSize:20}]);
+   expect(api.careLookup.calls.mostRecent().args).toEqual([{search:'Ward A',pageNumber:2,pageSize:20,includeHierarchy:true}]);
    let resolve!:(p:PhysicianPage<CareBedChoice>)=>void;api.careLookup.and.returnValue(new Promise(r=>resolve=r));
    const pending=c.load();c.close();resolve(page([bed]));await pending;
    expect(c.page()).toBeNull();expect(c.selected()).toBeNull();f.destroy();
+ });
+ it('filters beds by the selected ward and room and clears the old selection on parent change',async()=>{
+   api.careLookup.and.resolveTo({...page([bed]),facilityName:'Fixture hospital',wards:[{guid:ward.guid,name:ward.name}],rooms:[{guid:bed.roomGuid,name:bed.roomName}]});
+   const f=TestBed.createComponent(CareLocationPickerComponent);const c=f.componentInstance;
+   const load=spyOn(c,'load').and.callThrough();c.open();await load.calls.mostRecent().returnValue;
+   c.select(bed.bedGuid);c.chooseWard(ward.guid);await load.calls.mostRecent().returnValue;
+   expect(c.selected()).toBeNull();expect(c.roomGuid()).toBeNull();
+   expect(api.careLookup.calls.mostRecent().args[0]).toEqual(jasmine.objectContaining({wardGuid:ward.guid,includeHierarchy:true}));
+   c.chooseRoom(bed.roomGuid);await load.calls.mostRecent().returnValue;
+   expect(api.careLookup.calls.mostRecent().args[0]).toEqual(jasmine.objectContaining({wardGuid:ward.guid,roomGuid:bed.roomGuid}));
+   c.chooseWard(null);await load.calls.mostRecent().returnValue;expect(c.roomGuid()).toBeNull();f.destroy();
  });
  it('does not emit a bed after a role change',async()=>{
    const f=TestBed.createComponent(CareLocationPickerComponent);const c=f.componentInstance;

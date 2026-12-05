@@ -14,6 +14,7 @@ import { fa,message } from '../../shared/admission-utils';
   @if(!opened()){<button pButton type="button" severity="secondary" [outlined]="true" [disabled]="disabled()" (click)="open()">انتخاب از فهرست پزشکان</button>}
   @else{
     <div class="panel flex flex-col gap-2 mt-2">
+      @if(mode()==='lookup'){<p class="muted">کاربران دارای نقش و مجوز معتبر پزشک در مرکز جاری؛ شماره نظام پزشکی در صورت ثبت نمایش داده می‌شود.</p>}
       <app-input-string Label="جستجوی نام یا شماره نظام پزشکی" [ReadOnly]="busy()||disabled()" [maxlength]="100" [Data]="search" (DataValueChange)="search=$event??''"/>
       <div class="actions"><button pButton type="button" severity="secondary" [outlined]="true" [disabled]="busy()||disabled()" (click)="load()">جستجو</button><button pButton type="button" [text]="true" (click)="close()">بستن</button></div>
       <app-request-state [loading]="busy()" [error]="error()"/>
