@@ -11,8 +11,9 @@ export interface CareBedChoice {bedGuid:string;bedNumber:string;roomGuid:string;
 export interface CareParentChoice {guid:string;name:string}
 export interface CareBedLookupPage extends PhysicianPage<CareBedChoice>{facilityName?:string|null;wards?:CareParentChoice[]|null;rooms?:CareParentChoice[]|null}
 export interface CareChoice {guid:string;label:string;bed?:CareBedChoice}
-export type ReferenceKind='Insurance'|'SupplySource'|'AdmissionType';
-export type ReferencePickerMode=ReferenceKind|'ReceiveEquipment'|'TemperatureEquipment';
+export type ReferenceKind='Insurance'|'SupplySource'|'AdmissionType'|'AdmissionAlert';
+export interface AdmissionAlertDefinition {code:string;name:string}
+export type ReferencePickerMode=Exclude<ReferenceKind,'AdmissionAlert'>|'ReceiveEquipment'|'TemperatureEquipment';
 export interface ReferenceChoice {guid:string;name:string}
 export interface ReferenceRow extends ReferenceChoice {active:boolean;version:string;category?:string|null}
 export interface EquipmentChoice extends ReferenceChoice {code:string;category:string;status:string;operational:boolean}
@@ -31,7 +32,8 @@ export class MasterDataService{
  referenceList(input:{kind:ReferenceKind;search?:string;active?:boolean;pageNumber:number;pageSize:number}){return firstValueFrom(this.http.post<PhysicianPage<ReferenceRow>>(this.url+'/ReferenceCatalogList',input));}
  referenceCreate(input:{kind:ReferenceKind;name:string;category?:string}){return firstValueFrom(this.http.post<string>(this.url+'/ReferenceCatalogCreate',input));}
  referenceEdit(input:{kind:ReferenceKind;guid:string;name:string;active:boolean;version:string}){return firstValueFrom(this.http.post<void>(this.url+'/ReferenceCatalogEdit',input));}
- referenceLookup(mode:ReferenceKind,input:{search?:string;pageNumber:number;pageSize:number}){return firstValueFrom(this.http.post<PhysicianPage<ReferenceChoice>>(this.url+(mode==='Insurance'?'/InsuranceLookup':mode==='AdmissionType'?'/AdmissionTypeLookup':'/SupplySourceLookup'),input));}
+ referenceLookup(mode:Exclude<ReferenceKind,'AdmissionAlert'>,input:{search?:string;pageNumber:number;pageSize:number}){return firstValueFrom(this.http.post<PhysicianPage<ReferenceChoice>>(this.url+(mode==='Insurance'?'/InsuranceLookup':mode==='AdmissionType'?'/AdmissionTypeLookup':'/SupplySourceLookup'),input));}
+ admissionAlertDefinitions(){return firstValueFrom(this.http.post<AdmissionAlertDefinition[]>(this.url+'/AdmissionAlertLookup',{}));}
  equipmentLookup(purpose:'Receive'|'Temperature',input:{search?:string;pageNumber:number;pageSize:number}){return firstValueFrom(this.http.post<PhysicianPage<EquipmentChoice>>(this.url+'/BankEquipmentLookup',{...input,purpose}));}
  edit(input:{guid:string;medicalCouncilNumber:string;specialty:string|null;active:boolean;version:string}){return firstValueFrom(this.http.post<void>(this.url+'/PhysicianEdit',input));}
 }

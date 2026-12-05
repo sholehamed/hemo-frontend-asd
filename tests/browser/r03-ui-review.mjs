@@ -136,6 +136,15 @@ try{
   await typePicker.getByRole('button',{name:'تأیید انتخاب',exact:true}).click();
   await form.locator('small').filter({hasText:'بستری'}).first().waitFor();
   console.log('PASS admission type catalog uses company dropdown and live lookup');
+  scenario='mobile-admission-alert-metadata';
+  await form.getByTestId('alert-note-allergy').waitFor();
+  assert.ok((await form.getByTestId('alert-note-allergy').textContent()).includes('Synthetic local label'));
+  for(const field of ['allergy','alloantibody','leukoreduced','irradiated']){
+    const note=form.getByTestId('alert-note-'+field);
+    await note.waitFor();
+    assert.equal(await note.locator('..').locator('app-checkbox').count(),1);
+  }
+  console.log('PASS scoped alert metadata preserves four clinical checkboxes');
   scenario='mobile-admission-date-picker';
   const birthPicker=form.getByTestId('admission-birthDate');
   assert.equal(await birthPicker.count(),1,'Company date picker missing');

@@ -37,6 +37,12 @@ describe('R05 reference catalog management and lookup',()=>{
    c.openCreate();c.form.name='Fixture admission type';c.form.category='Emergency';await c.save();
    expect(api.referenceCreate).toHaveBeenCalledOnceWith({kind:'AdmissionType',name:'Fixture admission type',category:'Emergency'});f.destroy();
  });
+ it('registers metadata for a protected clinical alert code',async()=>{
+   const f=TestBed.createComponent(ReferenceManagementComponent);const c=f.componentInstance;spyOn(window,'confirm').and.returnValue(true);
+   await c.ngOnInit();c.setKind('AdmissionAlert');await f.whenStable();
+   c.openCreate();c.form.name='Fixture alert note';c.form.category='Allergy';await c.save();
+   expect(api.referenceCreate).toHaveBeenCalledOnceWith({kind:'AdmissionAlert',name:'Fixture alert note',category:'Allergy'});f.destroy();
+ });
  it('uses the operation-specific equipment lookup',async()=>{
    const f=TestBed.createComponent(ReferencePickerComponent);const c=f.componentInstance;f.componentRef.setInput('mode','TemperatureEquipment');
    const load=spyOn(c,'load').and.callThrough();c.open();await load.calls.mostRecent().returnValue;

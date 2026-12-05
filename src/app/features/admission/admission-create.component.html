@@ -40,16 +40,18 @@
       </div>
     </p-panel>
     <p-panel header="۳. سوابق انتقال خون و هشدارهای ایمنی">
+      @if(alertMetadataUnavailable()){<p class="text-muted-color">توضیحات تکمیلی مرکز بارگذاری نشد؛ هشدارهای اصلی همچنان قابل ثبت هستند.</p>}
+      <p class="text-muted-color">علامت نخورده به معنی رد بالینی یا بررسی قطعی نیست.</p>
       <p-message severity="warn">گروه خونی تنها در صورت وجود سابقه مستند معتبر وارد شود. این ثبت، نتیجه آزمایش سازگاری یا مجوز تزریق نیست.</p-message>
       <div class="grid grid-cols-12 gap-4 mt-4">
         <div class="col-span-12 md:col-span-6 lg:col-span-4 xl:col-span-3 flex flex-col gap-2"><app-dropdown data-testid="admission-bloodGroup" Label="گروه خونی و Rh" [Required]="false" [ControlledOptions]="true" [Options]="bloodOptions" DataIdName="value" OptionName="label" [Data]="form.controls.bloodGroup.value" (DataValueChange)="setChoice('bloodGroup',$event)"/></div>
         <div class="col-span-12 md:col-span-6 lg:col-span-4 xl:col-span-3 flex flex-col gap-2"><app-dropdown data-testid="admission-transfusionHistory" Label="سابقه ترانسفیوژن" [Required]="false" [ControlledOptions]="true" [Options]="historyOptions" DataIdName="value" OptionName="label" [Data]="form.controls.transfusionHistory.value" (DataValueChange)="setChoice('transfusionHistory',$event)"/></div>
       </div>
       <div class="grid grid-cols-12 gap-4 mt-4">
-        <div class="col-span-12 md:col-span-6"><app-checkbox [Label]="'سابقه آلرژی / واکنش شدید گزارش‌شده'" [Data]="form.controls.allergy.value" (DataValueChange)="setFlag('allergy',$event)"/></div>
-        <div class="col-span-12 md:col-span-6"><app-checkbox [Label]="'نیاز ثبت‌شده به فرآورده کم‌لوکوسیت'" [Data]="form.controls.leukoreduced.value" (DataValueChange)="setFlag('leukoreduced',$event)"/></div>
-        <div class="col-span-12 md:col-span-6"><app-checkbox [Label]="'نیاز ثبت‌شده به فرآورده اشعه‌دیده'" [Data]="form.controls.irradiated.value" (DataValueChange)="setFlag('irradiated',$event)"/></div>
-        <div class="col-span-12 md:col-span-6"><app-checkbox [Label]="'سابقه آنتی‌بادی نامنظم'" [Data]="form.controls.alloantibody.value" (DataValueChange)="setFlag('alloantibody',$event)"/></div>
+        <div class="col-span-12 md:col-span-6"><app-checkbox [Label]="'سابقه آلرژی / واکنش شدید گزارش‌شده'" [Data]="form.controls.allergy.value" (DataValueChange)="setFlag('allergy',$event)"/>@if(alertNote('Allergy');as note){<small class="block text-muted-color" data-testid="alert-note-allergy">توضیح مرکز: {{note}}</small>}</div>
+        <div class="col-span-12 md:col-span-6"><app-checkbox [Label]="'نیاز ثبت‌شده به فرآورده کم‌لوکوسیت'" [Data]="form.controls.leukoreduced.value" (DataValueChange)="setFlag('leukoreduced',$event)"/>@if(alertNote('Leukoreduced');as note){<small class="block text-muted-color" data-testid="alert-note-leukoreduced">توضیح مرکز: {{note}}</small>}</div>
+        <div class="col-span-12 md:col-span-6"><app-checkbox [Label]="'نیاز ثبت‌شده به فرآورده اشعه‌دیده'" [Data]="form.controls.irradiated.value" (DataValueChange)="setFlag('irradiated',$event)"/>@if(alertNote('Irradiated');as note){<small class="block text-muted-color" data-testid="alert-note-irradiated">توضیح مرکز: {{note}}</small>}</div>
+        <div class="col-span-12 md:col-span-6"><app-checkbox [Label]="'سابقه آنتی‌بادی نامنظم'" [Data]="form.controls.alloantibody.value" (DataValueChange)="setFlag('alloantibody',$event)"/>@if(alertNote('Alloantibody');as note){<small class="block text-muted-color" data-testid="alert-note-alloantibody">توضیح مرکز: {{note}}</small>}</div>
         <div class="col-span-12 flex flex-col gap-2"><label for="admission-notes">توضیحات و هشدارهای پذیرش به بخش</label><textarea pTextarea id="admission-notes" [formControl]="form.controls.notes" maxlength="2000" rows="3"></textarea></div>
       </div>
     </p-panel>
