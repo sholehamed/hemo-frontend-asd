@@ -54,6 +54,16 @@ describe('R02 company request forms',()=>{
    expect(c.allowed()).toBeFalse();await c.selectPatient('patient-a');await c.save(false);
    http.expectNone(admissions+'/patient-a');http.expectNone(requests+'/Nurse');f.destroy();
  });
+ it('requires explicit patient selection before a nurse form and keeps the selected item on the next step',async()=>{
+   const {f,c}=await start({detail:true,nurseCreate:true});
+   c.chooseForm('Irradiated');expect(c.draft.formType).toBe('General');expect(c.draft.items).toEqual([]);
+   await select(c);
+   c.chooseForm('Irradiated');c.next();f.detectChanges();
+   expect(c.step()).toBe(2);expect(c.draft.items.length).toBe(1);
+   expect(c.draft.items[0].productCode).toBe('IrradiatedRBC');
+   expect(f.nativeElement.querySelector('.line-item')).not.toBeNull();
+   f.destroy();
+ });
  it('creates a nurse draft via the company transport and opens its detail',async()=>{
    const {f,c}=await start({detail:true,nurseCreate:true});await select(c);
    const nav=spyOn(TestBed.inject(Router),'navigate').and.resolveTo(true);
