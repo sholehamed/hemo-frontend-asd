@@ -753,6 +753,15 @@ try{
   assert.equal(await viewer.locator('app-base').count(),0);
   console.log('PASS R06 shared settings pages and scoped organization view');
   
+  scenario='r07-history-alert-layout';
+  await admission.goto(base+'/admission/history?guid='+fixture.id);
+  const historyAlerts=admission.getByTestId('history-alert-grid');
+  await historyAlerts.waitFor({state:'visible'});
+  assert.equal(await historyAlerts.locator(':scope > div').count(),4);
+  await admission.getByTestId('history-alert-notes').waitFor();
+  await fits(admission);await shot(admission,'admission-history-alerts-mobile');
+  console.log('PASS admission history separates four alert states and notes');
+
   scenario='nurse-request-active-admission';
   const nurse=await open('hemo.nurse',1440);
   await nurse.goto(base+'/hemo/requests/new');
@@ -770,6 +779,9 @@ try{
   const selectedRow=patientPicker.locator('tbody tr').filter({hasText:fixture.his});
   await selectedRow.getByRole('button',{name:'انتخاب پرونده',exact:true}).click();
   await selectedRow.getByRole('button',{name:'انتخاب شده',exact:true}).waitFor();
+  const nurseAlerts=nurse.getByTestId('request-admission-alerts');
+  await nurseAlerts.waitFor();
+  assert.equal(await nurseAlerts.locator(':scope > div').count(),4);
   scenario='nurse-request-items';
   await formType.click();
   await nurse.getByRole('button',{name:'مرحله بعد',exact:true}).click();
@@ -784,6 +796,37 @@ try{
   assert.ok((await samplePicker.locator('input').inputValue()).length>0);
   await shot(nurse,'nurse-request-items-date');
   console.log('PASS nurse active admission selection, requested item and shared calendar');
+  scenario='r07-nurse-draft-review';
+  await nurse.locator('.line-item input[type="number"]').fill('2');
+  await nurse.getByRole('button',{name:'مرحله بعد',exact:true}).click();
+  await nurse.getByRole('heading',{name:'بازبینی و خلاصه اطلاعات ثبت‌شده'}).waitFor();
+  await nurse.getByRole('button',{name:'مرحله قبل',exact:true}).click();
+  assert.equal(await nurse.locator('.line-item input[type="number"]').inputValue(),'2');
+  await nurse.getByRole('button',{name:'مرحله بعد',exact:true}).click();
+  scenario='r07-nurse-draft-save';
+  const [draftResponse,draftDetailResponse]=await Promise.all([
+    nurse.waitForResponse(r=>new URL(r.url()).pathname==='/Identity/BloodRequest/Nurse'&&r.request().method()==='POST'),
+    nurse.waitForResponse(r=>/^\/Identity\/BloodRequest\/[0-9a-f-]{36}$/i.test(new URL(r.url()).pathname)&&r.request().method()==='GET'),
+    nurse.getByRole('button',{name:'ذخیره پیش‌نویس',exact:true}).click()
+  ]);
+  assert.equal(draftResponse.status(),201);
+  const draftRequest=draftResponse.request().postDataJSON();
+  assert.equal(draftRequest.patientAdmissionGuid,fixture.id);
+  assert.equal(draftRequest.items.length,1);
+  assert.equal(draftRequest.items[0].productCode,'IrradiatedRBC');
+  assert.equal(draftRequest.items[0].quantity,2);
+  assert.ok(draftRequest.clinical.formDetails.sampleAt);
+  const draftId=await draftResponse.json();
+  await nurse.waitForURL('**/hemo/requests/detail/'+draftId);
+  assert.equal(draftDetailResponse.status(),200);
+  const persistedDraft=await draftDetailResponse.json();
+  assert.equal(persistedDraft.request.guid,draftId);
+  assert.equal(persistedDraft.request.status,'Draft');
+  assert.equal(persistedDraft.items[0].productCode,'IrradiatedRBC');
+  assert.equal(persistedDraft.items[0].quantity,2);
+  await nurse.getByText('گلبول قرمز اشعه‌دیده',{exact:true}).first().waitFor();
+  await shot(nurse,'nurse-persisted-draft');
+  console.log('PASS nursing draft persisted and reloaded with selected product quantity and sample date');
 
   scenario='company-route-scope';
   await admission.goto(base+'/');
