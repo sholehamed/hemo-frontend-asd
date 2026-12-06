@@ -30,6 +30,7 @@ describe('Shared number and string inputs',()=>{
    expect(host.querySelector('p-inputnumber')).not.toBeNull();
    const form=f.debugElement.query(By.directive(NgForm)).injector.get(NgForm);
    expect(form.controls['temperature']).toBeDefined();expect(form.controls['time']).toBeUndefined();
+   expect(form.controls['percent'].hasError('max')).toBeTrue();
    f.destroy();
  });
 });
