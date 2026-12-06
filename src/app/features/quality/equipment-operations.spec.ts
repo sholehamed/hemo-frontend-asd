@@ -61,10 +61,19 @@ describe('R02 scoped equipment operations',()=>{
    c.select('Service');f.detectChanges();await f.whenStable();f.detectChanges();
    expect(f.nativeElement.querySelectorAll('app-dropdown').length).toBe(2);
    expect(f.nativeElement.querySelectorAll('app-date-input').length).toBe(2);
-   expect(f.nativeElement.querySelectorAll('app-input-string').length).toBe(2);
+   expect(f.nativeElement.querySelectorAll('app-input-string').length).toBe(4);
+   expect(f.nativeElement.querySelector('app-input-string input[name="actualTime"]')).not.toBeNull();
+   expect(f.nativeElement.querySelector('app-input-string input[name="dueTime"]')).not.toBeNull();
    expect(c.actions()).not.toContain('Release');
    c.select('Temperature');f.detectChanges();await f.whenStable();f.detectChanges();
    expect(f.nativeElement.querySelectorAll('app-checkbox').length).toBe(4);
+   const temperatureInputs=f.nativeElement.querySelectorAll('app-input-number input[type="number"]');
+   expect(temperatureInputs.length).toBe(3);
+   for(const name of ['temperature','minimum','maximum']){
+     const input=f.nativeElement.querySelector('app-input-number input[name="'+name+'"]');
+     expect(input).not.toBeNull();
+     expect(input?.step).toBe('0.01');
+   }
    expect(c.form.alarmChecked||c.form.doorChecked||c.form.powerChecked).toBeFalse();
    await c.save();http.expectNone(base+'/EquipmentTemperature');f.destroy();
  });

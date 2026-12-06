@@ -21,7 +21,10 @@ describe('Shared number and string inputs',()=>{
    const temp=host.querySelector<HTMLInputElement>('input[name="temperature"]')!;
    const percent=host.querySelector<HTMLInputElement>('input[name="percent"]')!;
    const time=host.querySelector<HTMLInputElement>('input[name="time"]')!;
-   expect(temp.value).toBe('-2.37');expect(temp.step).toBe('0.01');
+   expect(temp).withContext('native temperature input retains its field name').not.toBeNull();
+   expect(percent).withContext('native percent input retains its field name').not.toBeNull();
+   expect(time).withContext('standalone time input retains its field name').not.toBeNull();
+   expect(temp.value).toBe('-2.37');expect(temp.step).toBe('0.01');expect(temp.hasAttribute('min')).toBeFalse();expect(temp.hasAttribute('max')).toBeFalse();
    expect(percent.min).toBe('0');expect(percent.max).toBe('100');expect(percent.required).toBeTrue();
    percent.value='101';percent.dispatchEvent(new Event('input',{bubbles:true}));f.detectChanges();
    expect(f.componentInstance.percent).toBe(101);expect(percent.validity.rangeOverflow).toBeTrue();
