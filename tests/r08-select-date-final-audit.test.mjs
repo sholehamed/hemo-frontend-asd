@@ -31,6 +31,7 @@ test('R08 page and layout selection and calendar controls use shared components'
  assert.deepEqual(violations,[]);
  assert.ok(counts.hemo.dropdown>=77,'HEMO shared dropdown coverage: '+counts.hemo.dropdown);
  assert.ok(counts.hemo.date>=38,'HEMO shared date coverage: '+counts.hemo.date);
- assert.ok(counts.company.dropdown>=4,'Company shared dropdown coverage: '+counts.company.dropdown);
+ // The fourth occurrence in CreateRole is inside an HTML comment, not an active control.
+ assert.ok(counts.company.dropdown>=3,'Company shared dropdown coverage: '+counts.company.dropdown);
  assert.ok(counts.company.date>=6,'Company shared date coverage: '+counts.company.date);
 });
