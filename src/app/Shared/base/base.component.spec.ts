@@ -105,3 +105,43 @@ describe('BaseComponent local matrix', () => {
     http.expectNone(()=>true); http.verify();
   });
 });
+
+@Component({
+  standalone: true, imports:[BaseComponent],
+  template: '<app-base [ExternalPaging]="true" [ExternalPage]="page" [ExternalLoading]="busy" [ExternalPageSize]="20" (ExternalPageChange)="requested.push($event)"><ng-template #Header><tr><th>Name</th></tr></ng-template><ng-template #Body let-row><tr><td>{{row.name}}</td></tr></ng-template></app-base>'
+})
+class ExternalGridHost {
+  page={data:Array.from({length:20},(_,i)=>({guid:'page2-'+i,name:'Page 2 row '+i})),pageNumber:2,totalPages:3,totalCount:45};
+  busy=false;
+  requested:number[]=[];
+}
+describe('BaseComponent controlled external paging',()=>{
+  it('keeps server rows, emits only a new page and never fetches on its own',async()=>{
+    await TestBed.configureTestingModule({imports:[ExternalGridHost],providers:companyTestProviders()}).compileComponents();
+    const fixture=TestBed.createComponent(ExternalGridHost);
+    fixture.detectChanges();await fixture.whenStable();fixture.detectChanges();
+    const host=fixture.componentInstance;
+    const el:HTMLElement=fixture.nativeElement;
+    const base=fixture.debugElement.query(By.directive(BaseComponent)).componentInstance as BaseComponent;
+    expect(el.querySelectorAll('tbody tr').length).toBe(20);
+    expect(el.querySelector('tbody tr:first-child td')?.textContent).toBe('Page 2 row 0');
+    expect(el.querySelector('p-paginator')).not.toBeNull();
+    host.requested.length=0;
+    base.onPage({first:20,rows:20});
+    expect(host.requested).toEqual([]);
+    base.onPage({first:40,rows:20});
+    expect(host.requested).toEqual([3]);
+    host.busy=true;fixture.detectChanges();
+    base.onPage({first:0,rows:20});
+    expect(host.requested).toEqual([3]);
+    host.page={data:Array.from({length:5},(_,i)=>({guid:'page3-'+i,name:'Page 3 row '+i})),pageNumber:3,totalPages:3,totalCount:45};
+    host.busy=false;fixture.detectChanges();await fixture.whenStable();fixture.detectChanges();
+    expect(el.querySelectorAll('tbody tr').length).toBe(5);
+    expect(el.querySelector('tbody tr:last-child td')?.textContent).toBe('Page 3 row 4');
+    expect(host.requested).toEqual([3]);
+    base.onPage({first:40,rows:20});
+    expect(host.requested).toEqual([3]);
+    const http=TestBed.inject(HttpTestingController);
+    http.expectNone(()=>true);http.verify();
+  });
+});

@@ -233,6 +233,25 @@ try{
   const searchResponse=await search;
   assert.equal(searchResponse.status(),200);
   assert.ok((await searchResponse.json()).data.some(row=>row.guid===fixture.id));
+  scenario='r08-filtered-admission-csv';
+  await admission.locator('app-base a[href="/admission/detail/'+fixture.id+'"]').waitFor({state:'visible'});
+  const [r08Csv,r08CsvResponse]=await Promise.all([
+    admission.waitForEvent('download'),
+    admission.waitForResponse(r=>new URL(r.url()).pathname==='/Identity/PatientAdmission/BindPaging'&&r.request().method()==='POST'&&r.request().postDataJSON()?.pageSize===100&&r.request().postDataJSON()?.search===fixture.his),
+    admission.getByRole('button',{name:'خروجی CSV سازگار با اکسل',exact:true}).click()
+  ]);
+  assert.equal(r08CsvResponse.status(),200);
+  try{
+    assert.equal(r08Csv.suggestedFilename(),'hemo-admission.csv');
+    const r08CsvStream=await r08Csv.createReadStream();
+    const r08CsvChunks=[];
+    for await(const chunk of r08CsvStream)r08CsvChunks.push(chunk);
+    const r08CsvText=Buffer.concat(r08CsvChunks).toString('utf8');
+    assert.ok(r08CsvText.startsWith('\uFEFF'));
+    assert.equal(r08CsvText.split('\r\n')[0],'\uFEFF"نام","نام خانوادگی","شناسه","شماره پرونده","بخش","تخت","گروه خونی","وضعیت هویت","تاریخ پذیرش"');
+    assert.ok(r08CsvText.includes('"'+fixture.his+'"'));
+  }finally{await r08Csv.delete();}
+  console.log('PASS filtered admission CSV download and UTF-8 header');
   scenario='print-wristband-fixture-link';
   const detail=admission.locator('app-base a[href="/admission/detail/'+fixture.id+'"]');
   await detail.waitFor({state:'visible'});
@@ -810,6 +829,7 @@ try{
   assert.equal(await reviewGrid.evaluate(e=>getComputedStyle(e).borderTopStyle),'solid');
   assert.equal(await reviewGrid.locator('thead th').first().evaluate(e=>getComputedStyle(e).fontWeight),'700');
   await fits(admission);
+  const r08PrintRowCount=await reviewGrid.locator('tbody tr').count();
   scenario='r08-history-local-grid-print-width';
   await admission.emulateMedia({media:'print'});
   try {
@@ -817,6 +837,10 @@ try{
     scenario='r08-history-local-grid-print-overflow';
     assert.equal(await reviewGrid.evaluate(e=>getComputedStyle(e).overflowX),'visible');
     assert.equal(await reviewGrid.locator('.p-datatable-table-container').evaluate(e=>getComputedStyle(e).overflowX),'visible');
+    scenario='r08-history-print-row-preservation';
+    assert.equal(await reviewGrid.locator('tbody tr').count(),r08PrintRowCount);
+    assert.equal(await reviewGrid.locator('thead').evaluate(e=>getComputedStyle(e).display),'table-header-group');
+    assert.equal(await reviewGrid.locator('tbody tr').first().evaluate(e=>getComputedStyle(e).breakInside),'avoid');
   } finally { await admission.emulateMedia({media:'screen'}); }
   console.log('PASS R08 local history grid and print width');
   console.log('PASS admission history separates four alert states and notes');
