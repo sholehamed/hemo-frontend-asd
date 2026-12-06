@@ -43,7 +43,7 @@ export class DropdownComponent implements OnInit {
     constructor(private http: HttpClient) {
     }
     ngModelChange(value: any) {
-        if (this.ControlledOptions && value == null) { this.DataValueChange.emit(null); this.DataChange.emit(null); return; }
+        if (value == null) { this.DataValueChange.emit(null); this.DataChange.emit(null); return; }
         this.DataValueChange.emit(value[this.DataIdName]);
         this.DataChange.emit(value);
     }

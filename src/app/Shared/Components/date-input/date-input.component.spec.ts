@@ -31,4 +31,25 @@ describe('DateInputComponent', () => {
   it('should create', () => {
     expect(component).toBeTruthy();
   });
+  it('emits the selected date and clears to null without changing date representation', () => {
+    const selected=new Date(2026,0,15);
+    spyOn(component.DataValueChange,'emit');
+    component.Data=selected;
+    component.OnDataValueChange(selected);
+    expect(component.DataValueChange.emit).toHaveBeenCalledWith(selected);
+    component.clearDate();
+    expect(component.Data).toBeNull();
+    expect(component.DataValueChange.emit).toHaveBeenCalledWith(null);
+  });
+  it('disables the calendar toggle for read-only and disabled fields', () => {
+    const button=fixture.nativeElement.querySelector('.date-input-toggle') as HTMLButtonElement;
+    expect(button.disabled).toBeFalse();
+    component.ReadOnly=true;
+    fixture.detectChanges();
+    expect(button.disabled).toBeTrue();
+    component.ReadOnly=false;
+    component.Disabled=true;
+    fixture.detectChanges();
+    expect(button.disabled).toBeTrue();
+  });
 });
