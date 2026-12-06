@@ -15,7 +15,7 @@
         [loading]="!isLocal && (ExternalPaging ? ExternalLoading : loading)" [showLoader]="false" (onPage)="onPage($event)">
 
         @if(!isLocal || Actions){<ng-template #caption>
-            <div class="flex">
+            <div class="flex base-grid-actions">
                 <ng-container *ngTemplateOutlet="Actions"></ng-container>
             </div>
         </ng-template>}
@@ -161,7 +161,7 @@
         <ng-template #emptymessage>
             @if(!isLocal || LocalShowEmpty){
                 <tr>
-                    <td [colSpan]="isLocal ? LocalColumnCount : TableConfig.length+1" [class.text-center]="isLocal" [class.text-muted-color]="isLocal">{{isLocal ? LocalEmptyMessage : 'اطلاعات یافت نشد'}}</td>
+                    <td class="base-grid-empty" [colSpan]="isLocal ? LocalColumnCount : TableConfig.length+1" [class.text-center]="isLocal" [class.text-muted-color]="isLocal">{{isLocal ? LocalEmptyMessage : 'اطلاعات یافت نشد'}}</td>
                 </tr>
             }
         </ng-template>

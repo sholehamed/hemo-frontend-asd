@@ -65,6 +65,7 @@ describe('BaseComponent local rows', () => {
     fixture.detectChanges();
     expect(el.querySelector('tbody td')?.textContent).toContain('No rows');
     expect(el.querySelector('tbody td')?.getAttribute('colspan')).toBe('2');
+    expect(el.querySelector('tbody td')?.classList.contains('base-grid-empty')).toBeTrue();
     fixture.componentInstance.showEmpty = false;
     fixture.detectChanges();
     await fixture.whenStable();
