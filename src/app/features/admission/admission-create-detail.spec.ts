@@ -190,6 +190,28 @@ describe('R02 admission creation and detail in company Angular19',()=>{
     req.flush(blob({guid:b,firstName:'Late',lastName:'Patient',fatherName:null,birthDate:null,gender:'Male',mobile:null}));await lookup;
     expect(c.form.controls.firstName.value).toBe('');expect(c.notice()).toBeNull();expect(c.lookupBusy()).toBeFalse();f.destroy();
   });
+  it('requires catalog references by default when all lookups are granted and supports explicit legacy mode',async()=>{
+    const f=TestBed.createComponent(AdmissionCreateComponent);const c=f.componentInstance;
+    const access=spyOn(f.debugElement.injector.get(AdmissionPageAccess),'load').and.callThrough();
+    spyOn(TestBed.inject(Router),'navigate').and.resolveTo(true);
+    f.detectChanges();http.expectOne(base+'/Capabilities').flush(blob({...caps,careBedLookup:true,physicianLookup:true,admissionTypeLookup:true,insuranceLookup:true}));await access.calls.mostRecent().returnValue;
+    f.detectChanges();await f.whenStable();f.detectChanges();
+    expect(c.catalogMode()).toBeTrue();
+    c.form.patchValue({identificationType:'Unknown'});
+    c.setText('ward','Manual');expect(c.form.controls.ward.value).toBe('');
+    await c.submit();http.expectNone(base);
+    c.toggleManualMode();expect(c.catalogMode()).toBeFalse();
+    c.setText('ward','Manual');expect(c.form.controls.ward.value).toBe('Manual');
+    c.toggleManualMode();expect(c.catalogMode()).toBeTrue();expect(c.form.controls.ward.value).toBe('');
+    c.pickBed({guid:b,label:'Fixture bed',bed:{bedGuid:b,wardGuid:a,roomGuid:a,ward:'Ward',roomName:'Room',bedNumber:'01',wardCode:'ICU'}});
+    c.pickPhysician({userGuid:b,name:'Fixture physician'});
+    c.pickAdmissionType({guid:a,name:'Fixture type',label:'Fixture type'});
+    c.pickInsurance({guid:b,name:'Fixture insurer',label:'Fixture insurer'});c.clearInsurance();
+    const pending=c.submit();const r=http.expectOne(base);
+    expect(r.request.body).toEqual(jasmine.objectContaining({useCatalog:true,hisNumber:'',bedGuid:b,physicianUserGuid:b,admissionTypeGuid:a,insurance:null}));
+    expect(r.request.body.insuranceGuid).toBeUndefined();
+    r.flush(blob(a),{status:201,statusText:'Created'});await pending;f.destroy();
+  });
   it('rejects denied creation and does not navigate on a stale response',async()=>{
     const f=TestBed.createComponent(AdmissionCreateComponent);
     const access=spyOn(f.debugElement.injector.get(AdmissionPageAccess),'load').and.callThrough();
