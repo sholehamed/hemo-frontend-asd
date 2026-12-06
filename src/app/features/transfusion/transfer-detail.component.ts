@@ -9,6 +9,7 @@ import { PanelModule } from 'primeng/panel';
 import { InputTextModule } from 'primeng/inputtext';
 import { TextareaModule } from 'primeng/textarea';
 import { InputStringComponent } from '../../Shared/Components/input-string/input-string.component';
+import {InputNumberComponent} from '../../Shared/Components/input-number/input-number.component';
 import { DropdownComponent } from '../../Shared/Components/dropdown/dropdown.component';
 import { CheckboxComponent } from '../../Shared/Components/checkbox/checkbox.component';
 import { HemoPageScope } from '../../core/hemo/hemo-page-scope';
@@ -24,7 +25,7 @@ import { TransferDetail,TransferAction,VitalPhase,STATUSES,ACTIONS,PHASES,CHECKS
 import {measuredFields,measuredUtc} from './transfer-time';
 const emptyAction=()=>({unitCode:'',wristbandCode:'',notes:'',temperature:null as number|null,condition:'',receiverName:'',needleReference:'',suspectedReaction:false,volumeMl:null as number|null});
 const emptyVital=()=>({phase:'' as VitalPhase|'',systolic:null as number|null,diastolic:null as number|null,pulse:null as number|null,temperature:null as number|null,spo2:null as number|null,respiration:null as number|null,urineMl:null as number|null,rateMlPerHour:null as number|null,notes:''});
-@Component({standalone:true,providers:[HemoPageScope,HemoCompanyHttp,TransfusionService,TransferPageAccess],imports:[DateInputComponent,HemoPickerDatePipe,HemoRelatedLinksComponent,FormsModule,RouterLink,ButtonModule,PanelModule,InputTextModule,TextareaModule,InputStringComponent,DropdownComponent,CheckboxComponent,RequestStateComponent],templateUrl:'./transfer-detail.component.html',styleUrl:'./transfer-detail.component.css'})
+@Component({standalone:true,providers:[HemoPageScope,HemoCompanyHttp,TransfusionService,TransferPageAccess],imports:[DateInputComponent,HemoPickerDatePipe,HemoRelatedLinksComponent,FormsModule,RouterLink,ButtonModule,PanelModule,InputTextModule,TextareaModule,InputStringComponent,DropdownComponent,CheckboxComponent,RequestStateComponent,InputNumberComponent],templateUrl:'./transfer-detail.component.html',styleUrl:'./transfer-detail.component.css'})
 export class TransferDetailComponent implements OnInit,OnDestroy{
  readonly pickerToJalali=pickerToJalali;
  readonly scope=inject(HemoPageScope);readonly auth=inject(TransferPageAccess);private api=inject(TransfusionService);private route=inject(ActivatedRoute);

@@ -10,6 +10,7 @@ import { InputTextModule } from 'primeng/inputtext';
 import { TextareaModule } from 'primeng/textarea';
 import { BaseComponent,TableConfig } from '../../Shared/base/base.component';
 import { InputStringComponent } from '../../Shared/Components/input-string/input-string.component';
+import {InputNumberComponent} from '../../Shared/Components/input-number/input-number.component';
 import { DropdownComponent } from '../../Shared/Components/dropdown/dropdown.component';
 import { HemoPageScope } from '../../core/hemo/hemo-page-scope';
 import { HemoCompanyHttp } from '../../core/api/hemo-company-http';
@@ -24,7 +25,7 @@ import { productLabel,RequestDetail,RequestPage } from '../blood-requests/blood-
 import { UnitDetail,BankAction,BANK_ACTION,UNIT_STATUS,LAB_RESULTS,ASSESSMENTS,CONCLUSIONS,SECOND_SAMPLE,availableActions,statusLabel,LabInput } from './bank-model';
 import { bankDateTime,toUtc } from './bank-time';
 const emptyLab=()=>({sampleReference:'',secondSample:'',labelGroup:'',method:'',immediateSpin:'',phase37:'',ahg:'',dat:'',antibodyScreen:'',reportReference:'',conclusion:'',notes:''});
-@Component({standalone:true,providers:[HemoPageScope,HemoCompanyHttp,BloodBankService,BloodRequestsService,BankPageAccess,RequestPageAccess],imports:[DateInputComponent,HemoPickerDatePipe,HemoRelatedLinksComponent,FormsModule,RouterLink,ButtonModule,PanelModule,InputTextModule,TextareaModule,BaseComponent,InputStringComponent,DropdownComponent,RequestStateComponent],templateUrl:'./bank-unit.component.html',styleUrl:'./bank-unit.component.css'})
+@Component({standalone:true,providers:[HemoPageScope,HemoCompanyHttp,BloodBankService,BloodRequestsService,BankPageAccess,RequestPageAccess],imports:[DateInputComponent,HemoPickerDatePipe,HemoRelatedLinksComponent,FormsModule,RouterLink,ButtonModule,PanelModule,InputTextModule,TextareaModule,BaseComponent,InputStringComponent,DropdownComponent,RequestStateComponent,InputNumberComponent],templateUrl:'./bank-unit.component.html',styleUrl:'./bank-unit.component.css'})
 export class BankUnitComponent implements OnInit,OnDestroy{
  readonly pickerToJalali=pickerToJalali;
  readonly scope=inject(HemoPageScope);readonly auth=inject(BankPageAccess);readonly requestAccess=inject(RequestPageAccess);private api=inject(BloodBankService);private requests=inject(BloodRequestsService);private route=inject(ActivatedRoute);
