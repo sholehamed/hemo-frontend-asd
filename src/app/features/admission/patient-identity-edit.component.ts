@@ -5,14 +5,14 @@ import { HemoPageScope } from '../../core/hemo/hemo-page-scope';
 import { AdmissionPageAccess } from './admission-page-access';
 import { FormBuilder,FormsModule,Validators } from '@angular/forms';
 import { ButtonModule } from 'primeng/button';
-import { TextareaModule } from 'primeng/textarea';
+import {InputTextareaComponent} from '../../Shared/Components/input-textarea/input-textarea.component';
 import { InputStringComponent } from '../../Shared/Components/input-string/input-string.component';
 import { DropdownComponent } from '../../Shared/Components/dropdown/dropdown.component';
 import { AdmissionView,AdmissionsService } from '../../core/api/admissions.service';
 import { RequestStateComponent } from '../../shared/components/request-state.component';
 import { isoToJalali,jalaliToIso,normalizeDigits } from '../../shared/jalali-date';
 import { isNationalId,message } from '../../shared/admission-utils';
-@Component({selector:'app-patient-identity-edit',standalone:true,imports:[DateInputComponent,HemoPickerDatePipe,FormsModule,ButtonModule,TextareaModule,InputStringComponent,DropdownComponent,RequestStateComponent],template:`
+@Component({selector:'app-patient-identity-edit',standalone:true,imports:[DateInputComponent,HemoPickerDatePipe,FormsModule,ButtonModule,InputTextareaComponent,InputStringComponent,DropdownComponent,RequestStateComponent],template:`
 <section class="panel"><div class="patient-title"><h2>اصلاح مشخصات هویتی بیمار</h2><button pButton severity="secondary" [outlined]="true" type="button" (click)="open.set(!open())">{{open()?'بستن':patient().identificationType==='Unknown'?'تعیین هویت بیمار':'ویرایش مشخصات'}}</button></div>
 @if(open()){
 <div class="notice warn">پس از اصلاح مشخصات، تطبیق هویت و بررسی سوابق قبلی باید مجدداً انجام شوند. تغییر شناسه قطعی و ادغام پرونده تکراری خودکار نیست.</div>
@@ -21,7 +21,7 @@ import { isNationalId,message } from '../../shared/admission-utils';
 <div><app-input-string Label="شناسه" Direction="ltr" [Required]="false" [maxlength]="64" [ReadOnly]="busy()||form.controls.identificationNumber.disabled" [Data]="form.controls.identificationNumber.value" (DataValueChange)="setField('identificationNumber',$event)"/></div>
 <div><app-input-string Label="نام" Direction="rtl" [Required]="true" [maxlength]="100" [ReadOnly]="busy()||form.controls.firstName.disabled" [Data]="form.controls.firstName.value" (DataValueChange)="setField('firstName',$event)"/></div><div><app-input-string Label="نام خانوادگی" Direction="rtl" [Required]="true" [maxlength]="100" [ReadOnly]="busy()||form.controls.lastName.disabled" [Data]="form.controls.lastName.value" (DataValueChange)="setField('lastName',$event)"/></div><div><app-input-string Label="نام پدر" Direction="rtl" [Required]="false" [maxlength]="100" [ReadOnly]="busy()||form.controls.fatherName.disabled" [Data]="form.controls.fatherName.value" (DataValueChange)="setField('fatherName',$event)"/></div><div><app-date-input Label="تاریخ تولد" [Standalone]="true" [ReadOnly]="busy()" [Data]="form.controls.birthDate.value | hemoPickerDate" (DataValueChange)="setField('birthDate',pickerToJalali($event))"/></div>
 <div><app-dropdown Label="جنسیت" [ControlledOptions]="true" DataIdName="value" OptionName="label" [Options]="genderOptions" [ReadOnly]="busy()" [Data]="form.controls.gender.value" (DataValueChange)="setField('gender',$event)"/></div><div><app-input-string Label="تلفن همراه" Direction="ltr" [maxlength]="32" [ReadOnly]="busy()" [Data]="form.controls.mobile.value" (DataValueChange)="setField('mobile',$event)"/></div>
-<label class="wide">دلیل مستند اصلاح *<textarea pTextarea name="reason" [ngModel]="form.controls.reason.value" (ngModelChange)="setField('reason',$event)" [disabled]="busy()" rows="3" maxlength="2000"></textarea></label></div>
+<app-input-textarea Label="دلیل مستند اصلاح *" class="wide" [Required]="false" [Rows]="3" [maxlength]="2000" FieldName="reason" [Disabled]="busy()" [Data]="form.controls.reason.value" (DataValueChange)="setField('reason',$event)"/></div>
 <app-request-state [loading]="busy()" [error]="error()"/><div class="actions"><button pButton severity="success" [disabled]="busy()||form.invalid">ثبت اصلاح هویت</button><button pButton severity="secondary" [outlined]="true" type="button" (click)="open.set(false)">انصراف</button></div></form>
 }
 </section>`})

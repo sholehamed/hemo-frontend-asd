@@ -17,7 +17,7 @@ import { ButtonModule } from 'primeng/button';
 import { PanelModule } from 'primeng/panel';
 import { TagModule } from 'primeng/tag';
 import { MessageModule } from 'primeng/message';
-import { TextareaModule } from 'primeng/textarea';
+import {InputTextareaComponent} from '../../Shared/Components/input-textarea/input-textarea.component';
 import { InputStringComponent } from '../../Shared/Components/input-string/input-string.component';
 import { AdmissionView,AdmissionsService } from '../../core/api/admissions.service';
 import { RequestStateComponent } from '../../shared/components/request-state.component';
@@ -25,7 +25,7 @@ import { PatientIdentityEditComponent } from './patient-identity-edit.component'
 import { WristbandComponent } from './wristband.component';
 import { label,message } from '../../shared/admission-utils';
 import { isoToJalali } from '../../shared/jalali-date';
-@Component({standalone:true,providers:[HemoPageScope,HemoCompanyHttp,AdmissionsService,AdmissionPageAccess],imports:[HemoRelatedLinksComponent,RouterLink,FormsModule,ReactiveFormsModule,ButtonModule,PanelModule,TagModule,MessageModule,TextareaModule,InputStringComponent,RequestStateComponent,WristbandComponent,PatientIdentityEditComponent,PhysicianPickerComponent,CareLocationPickerComponent,ReferencePickerComponent,AdmissionLocationHistoryComponent],template:`
+@Component({standalone:true,providers:[HemoPageScope,HemoCompanyHttp,AdmissionsService,AdmissionPageAccess],imports:[HemoRelatedLinksComponent,RouterLink,FormsModule,ReactiveFormsModule,ButtonModule,PanelModule,TagModule,MessageModule,InputTextareaComponent,InputStringComponent,RequestStateComponent,WristbandComponent,PatientIdentityEditComponent,PhysicianPickerComponent,CareLocationPickerComponent,ReferencePickerComponent,AdmissionLocationHistoryComponent],template:`
 @if(scope.isCurrent()){
 <div class="company-admission-pilot admission-detail-pilot flex flex-col gap-4">
   <div class="flex flex-wrap items-center justify-between gap-3">
@@ -71,8 +71,8 @@ import { isoToJalali } from '../../shared/jalali-date';
             @if(auth.can('careBedLookup')){<div class="col-span-12"><app-care-location-picker mode="lookup" [disabled]="busy()" (picked)="pickBed($event)"/>@if(bedGuid()){<small class="muted">اتاق: {{roomName()}} — تخت از فهرست مرکز انتخاب شده است.</small>}@else{<small class="muted">ورود دستی محل بستری برای سازگاری با پرونده‌های قبلی مجاز است.</small>}</div>}
             <div class="col-span-12 md:col-span-6 lg:col-span-4 xl:col-span-3"><app-input-string data-testid="detail-physician" Label="پزشک" [Required]="true" [maxlength]="null" [Data]="form.controls.physician.value" [Submitted]="form.controls.physician.touched" (DataValueChange)="setText('physician',$event)"/>@if(auth.can('physicianLookup')){<app-physician-picker [disabled]="busy()" (picked)="pickPhysician($event)"/>@if(physicianUserGuid()){<small class="muted">پزشک مرتبط با کاربر مرکز</small>}@else{<small class="muted">نام تاریخی یا ورود دستی</small>}}</div>
             <div class="col-span-12 md:col-span-6 lg:col-span-4 xl:col-span-3"><app-input-string data-testid="detail-insurance" Label="بیمه" [Required]="false" [maxlength]="null" [Data]="form.controls.insurance.value" [Submitted]="form.controls.insurance.touched" (DataValueChange)="setText('insurance',$event)"/>@if(auth.can('insuranceLookup')){<app-reference-picker mode="Insurance" [disabled]="busy()" (picked)="pickInsurance($event)"/>@if(insuranceGuid()){<small class="muted">بیمه مرتبط با اطلاعات پایه مرکز</small>}}</div>
-            <div class="col-span-12 md:col-span-6 flex flex-col gap-2"><label for="edit-diagnosis">تشخیص</label><textarea pTextarea id="edit-diagnosis" [formControl]="form.controls.diagnosis" rows="2"></textarea></div>
-            <div class="col-span-12 md:col-span-6 flex flex-col gap-2"><label for="edit-notes">توضیحات</label><textarea pTextarea id="edit-notes" [formControl]="form.controls.notes" rows="2"></textarea></div>
+            <div class="col-span-12 md:col-span-6 flex flex-col gap-2"><app-input-textarea Label="تشخیص" [Required]="false" [Rows]="2" FieldId="edit-diagnosis" [Control]="form.controls.diagnosis"/></div>
+            <div class="col-span-12 md:col-span-6 flex flex-col gap-2"><app-input-textarea Label="توضیحات" [Required]="false" [Rows]="2" FieldId="edit-notes" [Control]="form.controls.notes"/></div>
           </div>
           <p class="text-muted-color mt-3">ویرایش اطلاعات بستری، بررسی آمادگی ترخیص را نیازمند بازبینی می‌کند.</p>
           <div class="flex flex-wrap gap-2 justify-end"><button pButton severity="secondary" [outlined]="true" type="button" (click)="load()">دریافت مجدد</button><button pButton severity="success" type="submit" [disabled]="busy()||form.invalid"><i class="pi pi-save"></i><span>ذخیره تغییرات</span></button></div>

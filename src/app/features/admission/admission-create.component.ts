@@ -15,7 +15,7 @@ import { Router,RouterLink } from '@angular/router';
 import { ButtonModule } from 'primeng/button';
 import { PanelModule } from 'primeng/panel';
 import { DropdownComponent } from '../../Shared/Components/dropdown/dropdown.component';
-import { TextareaModule } from 'primeng/textarea';
+import {InputTextareaComponent} from '../../Shared/Components/input-textarea/input-textarea.component';
 import { MessageModule } from 'primeng/message';
 import { InputStringComponent } from '../../Shared/Components/input-string/input-string.component';
 import { CheckboxComponent } from '../../Shared/Components/checkbox/checkbox.component';
@@ -23,7 +23,7 @@ import { AdmissionsService,CreateAdmission } from '../../core/api/admissions.ser
 import { RequestStateComponent } from '../../shared/components/request-state.component';
 import { isoToJalali,jalaliToIso,normalizeDigits } from '../../shared/jalali-date';
 import { BLOOD_GROUPS,isNationalId,message } from '../../shared/admission-utils';
-@Component({selector:'app-admission-create',standalone:true,providers:[HemoPageScope,HemoCompanyHttp,AdmissionsService,AdmissionPageAccess,MasterDataService],imports:[DateInputComponent,HemoPickerDatePipe,FormsModule,ReactiveFormsModule,RouterLink,ButtonModule,PanelModule,DropdownComponent,TextareaModule,MessageModule,InputStringComponent,CheckboxComponent,RequestStateComponent,PhysicianPickerComponent,CareLocationPickerComponent,ReferencePickerComponent],templateUrl:'./admission-create.component.html'})
+@Component({selector:'app-admission-create',standalone:true,providers:[HemoPageScope,HemoCompanyHttp,AdmissionsService,AdmissionPageAccess,MasterDataService],imports:[DateInputComponent,HemoPickerDatePipe,FormsModule,ReactiveFormsModule,RouterLink,ButtonModule,PanelModule,DropdownComponent,InputTextareaComponent,MessageModule,InputStringComponent,CheckboxComponent,RequestStateComponent,PhysicianPickerComponent,CareLocationPickerComponent,ReferencePickerComponent],templateUrl:'./admission-create.component.html'})
 export class AdmissionCreateComponent implements OnInit,OnDestroy{
  readonly pickerToJalali=pickerToJalali;
  readonly scope=inject(HemoPageScope);readonly auth=inject(AdmissionPageAccess);

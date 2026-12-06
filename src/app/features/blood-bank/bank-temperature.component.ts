@@ -8,7 +8,7 @@ import {ButtonModule} from 'primeng/button';
 import {InputStringComponent} from '../../Shared/Components/input-string/input-string.component';
 import {InputNumberComponent} from '../../Shared/Components/input-number/input-number.component';
 import {DropdownComponent} from '../../Shared/Components/dropdown/dropdown.component';
-import {TextareaModule} from 'primeng/textarea';
+import {InputTextareaComponent} from '../../Shared/Components/input-textarea/input-textarea.component';
 import {InputTextModule} from 'primeng/inputtext';
 import {BaseComponent,TableConfig} from '../../Shared/base/base.component';
 import { HemoPageScope } from '../../core/hemo/hemo-page-scope';
@@ -19,7 +19,7 @@ import { RequestStateComponent } from '../../shared/components/request-state.com
 import { BankPage,TemperatureView,TemperatureFilters,ASSESSMENTS } from './bank-model';
 import { bankDateTime,localFields,toUtc } from './bank-time';
 import { message,fa,downloadCsv } from '../../shared/admission-utils';
-@Component({standalone:true,providers:[HemoPageScope,HemoCompanyHttp,BloodBankService,BankPageAccess],imports:[DateInputComponent,HemoPickerDatePipe,FormsModule,ButtonModule,InputStringComponent,DropdownComponent,TextareaModule,InputTextModule,BaseComponent,ReferencePickerComponent,RequestStateComponent,InputNumberComponent],templateUrl:'./bank-temperature.component.html'})
+@Component({standalone:true,providers:[HemoPageScope,HemoCompanyHttp,BloodBankService,BankPageAccess],imports:[DateInputComponent,HemoPickerDatePipe,FormsModule,ButtonModule,InputStringComponent,DropdownComponent,InputTextareaComponent,InputTextModule,BaseComponent,ReferencePickerComponent,RequestStateComponent,InputNumberComponent],templateUrl:'./bank-temperature.component.html'})
 export class BankTemperatureComponent implements OnInit,OnDestroy{
  readonly pickerToJalali=pickerToJalali;
  readonly scope=inject(HemoPageScope);readonly auth=inject(BankPageAccess);private api=inject(BloodBankService);readonly page=signal<BankPage<TemperatureView>|null>(null);readonly busy=signal(false);readonly error=signal<string|null>(null);readonly success=signal<string|null>(null);
