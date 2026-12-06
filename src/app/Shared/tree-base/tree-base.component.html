@@ -20,8 +20,9 @@
             </tr>
             <tr>
                 <th *ngFor="let col of TableConfig" class="tree-filter">
-                    <input *ngIf="col.Name!=''" [(ngModel)]="FilterData[col.FilterTypeBy]" pInputText type="text"
-                        (input)="onGlobalSearch(FilterData[col.FilterTypeBy],col.FilterTypeBy)" />
+                    <app-input-string *ngIf="col.Name!=''" [HideLabel]="true" [AriaLabel]="'فیلتر '+col.PersianName"
+                        [Standalone]="true" [maxlength]="null" [Data]="FilterData[col.FilterTypeBy]"
+                        (DataValueChange)="onGlobalSearch($event,col.FilterTypeBy)"></app-input-string>
                 </th>
             </tr>
         </ng-template>

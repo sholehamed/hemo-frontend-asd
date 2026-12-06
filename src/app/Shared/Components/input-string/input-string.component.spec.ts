@@ -28,6 +28,44 @@ describe('InputStringComponent', () => {
     fixture.detectChanges();
   });
   afterEach(() => TestBed.inject(HttpTestingController).verify());
+  it('keeps native readonly focusable, named and separate from legacy disabled', async () => {
+    component.NativeReadOnly = true;
+    component.InputId = 'organization-name';
+    component.FieldName = 'organization';
+    component.Data = 'Hospital';
+    fixture.detectChanges();
+    await fixture.whenStable();
+    fixture.detectChanges();
+    const input: HTMLInputElement = fixture.nativeElement.querySelector('input');
+    expect(input.readOnly).toBeTrue();
+    expect(input.disabled).toBeFalse();
+    expect(input.id).toBe('organization-name');
+    expect(input.name).toBe('organization');
+    expect(input.value).toBe('Hospital');
+    component.ReadOnly = true;
+    fixture.detectChanges();
+    await fixture.whenStable();
+    fixture.detectChanges();
+    expect(input.disabled).toBeTrue();
+  });
+  it('supports compact accessible standalone search without a length cap', async () => {
+    component.HideLabel = true;
+    component.AriaLabel = 'Search menu';
+    component.Standalone = true;
+    component.maxlength = null;
+    const values: string[] = [];
+    component.DataValueChange.subscribe(value => values.push(value));
+    fixture.detectChanges();
+    await fixture.whenStable();
+    fixture.detectChanges();
+    const input: HTMLInputElement = fixture.nativeElement.querySelector('input');
+    expect(fixture.nativeElement.querySelector('label')).toBeNull();
+    expect(input.getAttribute('aria-label')).toBe('Search menu');
+    input.value = 'آزمایش';
+    input.dispatchEvent(new Event('input'));
+    fixture.detectChanges();
+    expect(values).toEqual(['آزمایش']);
+  });
   it('should create', () => {
     expect(component).toBeTruthy();
   });

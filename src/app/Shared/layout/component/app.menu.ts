@@ -8,7 +8,7 @@ import { MenuItem } from 'primeng/api';
 import { AppMenuitem } from './app.menuitem';
 import { FormsModule } from '@angular/forms';
 import { MenuBindUserMenuDTO, MenuClient } from './../../../Services/api-client';
-import { InputTextModule } from 'primeng/inputtext';
+import { InputStringComponent } from '../../Components/input-string/input-string.component';
 import { DropdownComponent } from "../../Components/dropdown/dropdown.component";
 import { environment } from '../../../../environments/environment';
 
@@ -16,7 +16,7 @@ import { environment } from '../../../../environments/environment';
     selector: 'app-menu',
     standalone: true,
     providers: [MenuClient],
-    imports: [CommonModule, AppMenuitem, RouterModule, FormsModule, InputTextModule, DropdownComponent, FormsModule],
+    imports: [CommonModule, AppMenuitem, RouterModule, FormsModule, InputStringComponent, DropdownComponent],
     template: `
        <form #Form="ngForm">
        <app-dropdown [Label]="'دسترسی'" [ReadOnly]="false" [Required]="false" [Options]="[]"
@@ -29,7 +29,9 @@ import { environment } from '../../../../environments/environment';
        <br>
         
         <div class="search-container">
-            <input pInputText type="text" [(ngModel)]="searchQuery" placeholder="جستجو..." (ngModelChange)="onSearchChange()" />
+            <app-input-string [HideLabel]="true" AriaLabel="جستجوی منو" Placeholder="جستجو..."
+                [Standalone]="true" [maxlength]="null" [Data]="searchQuery"
+                (DataValueChange)="searchQuery=$event; onSearchChange()"></app-input-string>
         </div>
         <br>
         <ul class="layout-menu">
