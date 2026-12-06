@@ -1,23 +1,17 @@
-import { Injectable,inject,signal } from '@angular/core';
+import { Injectable, inject } from '@angular/core';
 import { HemoPageScope } from '../../core/hemo/hemo-page-scope';
 import { HemovigilanceService } from '../../core/api/hemovigilance.service';
 import type { HvCapability,HvCapabilities } from './hv-model';
+
+import { HemoScopedCapabilities } from '../../core/hemo/hemo-scoped-capabilities';
 
 @Injectable()
 export class HvPageAccess{
  private readonly scope=inject(HemoPageScope);
  private readonly api=inject(HemovigilanceService);
- private readonly caps=signal<HvCapabilities|null>(null);
- readonly loading=signal(false);
- private generation=0;
- hvCapabilities(){return this.scope.isCurrent()?this.caps():null;}
+ private readonly access=new HemoScopedCapabilities<HvCapabilities>(this.scope,()=>this.api.capabilities());
+ readonly loading=this.access.loading;
+ hvCapabilities(){return this.access.read();}
  hvCan(key:HvCapability){return this.hvCapabilities()?.[key]===true;}
- async load(){
-   if(!this.scope.isCurrent())return;
-   const generation=++this.generation;this.caps.set(null);this.loading.set(true);
-   const current=()=>this.scope.isCurrent()&&generation===this.generation;
-   try{const caps=await this.api.capabilities();if(current())this.caps.set(caps??null);}
-   catch{/* fail closed */}
-   finally{if(current())this.loading.set(false);}
- }
+ load():Promise<void>{return this.access.load();}
 }
