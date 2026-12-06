@@ -1,4 +1,4 @@
-import { Component, EventEmitter, Input, OnInit, Output } from '@angular/core';
+import { Component, EventEmitter, Input, OnInit, Output, inject } from '@angular/core';
 import { ControlContainer, FormsModule, NgForm } from '@angular/forms';
 import { MessageService } from 'primeng/api';
 import { StaticFunctions } from '../../Services/StaticFunctions';
@@ -8,7 +8,7 @@ import { NgIf } from '@angular/common';
 @Component({
     selector: 'app-input-string',
     templateUrl: './input-string.component.html',
-    viewProviders: [{ provide: ControlContainer, useExisting: NgForm }],
+    viewProviders: [{ provide: ControlContainer, useFactory: () => inject(NgForm, {optional:true,skipSelf:true}) }],
     styleUrls: ['./input-string.component.css'],
     imports: [
         FormsModule,
@@ -19,6 +19,8 @@ import { NgIf } from '@angular/common';
 })
 export class InputStringComponent implements OnInit {
 
+  @Input() Standalone = false;
+  @Input() FieldName: string | null = null;
   @Input() Placeholder: string = ""
   @Input() Type: any = "text"
   @Input() Direction: any = "rtl"
