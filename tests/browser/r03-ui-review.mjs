@@ -826,11 +826,11 @@ try{
   assert.equal(await sharedNotes.inputValue(),fixtureNote);
   await nurse.getByRole('button',{name:'مرحله بعد',exact:true}).click();
   scenario='r08-nurse-summary-grid';
-  const reviewGrid=nurse.getByRole('region',{name:'خلاصه اقلام درخواست',exact:true});
-  await reviewGrid.locator('tbody tr').filter({hasText:'گلبول قرمز اشعه‌دیده'}).waitFor();
-  assert.equal(await reviewGrid.locator('thead th').count(),4);
-  assert.equal(await reviewGrid.locator('tbody tr').count(),1);
-  assert.equal((await reviewGrid.locator('tbody tr td').nth(1).textContent()).trim(),'2');
+  const nurseSummaryGrid=nurse.getByRole('region',{name:'خلاصه اقلام درخواست',exact:true});
+  await nurseSummaryGrid.locator('tbody tr').filter({hasText:'گلبول قرمز اشعه‌دیده'}).waitFor();
+  assert.equal(await nurseSummaryGrid.locator('thead th').count(),4);
+  assert.equal(await nurseSummaryGrid.locator('tbody tr').count(),1);
+  assert.equal((await nurseSummaryGrid.locator('tbody tr td').nth(1).textContent()).trim(),'2');
   scenario='r07-nurse-draft-save';
   const [draftResponse,draftDetailResponse]=await Promise.all([
     nurse.waitForResponse(r=>new URL(r.url()).pathname==='/Identity/BloodRequest/Nurse'&&r.request().method()==='POST'),
