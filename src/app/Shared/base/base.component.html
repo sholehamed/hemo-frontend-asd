@@ -1,17 +1,24 @@
-<p-panel [header]="Name">
+@if(isLocal){
+    <div class="base-local-scroll" tabindex="0" role="region" [attr.aria-label]="LocalLabel || 'جدول اطلاعات'">
+        <ng-container *ngTemplateOutlet="grid"></ng-container>
+    </div>
+}@else{
+    <p-panel [header]="Name"><ng-container *ngTemplateOutlet="grid"></ng-container></p-panel>
+}
+<ng-template #grid>
 
-    <p-table showGridlines currentPageReportTemplate="نمایش {first} تا {last} از {totalRecords} رکورد" [showCurrentPageReport]="true"
-        [value]="displayedPage.data" dataKey="guid" [rows]="ExternalPaging ? ExternalPageSize : 10" [first]="ExternalPaging ? (displayedPage.pageNumber > 0 ? (displayedPage.pageNumber-1)*ExternalPageSize : 0) : 0" [rowHover]="true"
+    <p-table showGridlines currentPageReportTemplate="نمایش {first} تا {last} از {totalRecords} رکورد" [showCurrentPageReport]="!isLocal"
+        [value]="tableRows" dataKey="guid" [rows]="ExternalPaging ? ExternalPageSize : 10" [first]="ExternalPaging ? (displayedPage.pageNumber > 0 ? (displayedPage.pageNumber-1)*ExternalPageSize : 0) : 0" [rowHover]="true"
         [rowsPerPageOptions]="ExternalPaging ? [] : [10, 25, 50,(PaginatedList.totalCount>100)?PaginatedList.totalCount:100]"
-        [paginator]="true" [lazy]="true" (onLazyLoad)="onLazyLoad($event)" (onFilter)="onFilter($event)"
-        [totalRecords]="displayedPage.totalCount" (onSort)="onSort($event)" [tableStyle]="{'min-width': '50rem'}"
-        [loading]="ExternalPaging ? ExternalLoading : loading" [showLoader]="false" (onPage)="onPage($event)">
+        [paginator]="!isLocal" [lazy]="!isLocal" (onLazyLoad)="onLazyLoad($event)" (onFilter)="onFilter($event)"
+        [totalRecords]="displayedPage.totalCount" (onSort)="onSort($event)" [tableStyle]="{'min-width': isLocal ? LocalMinWidth : '50rem'}"
+        [loading]="!isLocal && (ExternalPaging ? ExternalLoading : loading)" [showLoader]="false" (onPage)="onPage($event)">
 
-        <ng-template #caption>
+        @if(!isLocal || Actions){<ng-template #caption>
             <div class="flex">
                 <ng-container *ngTemplateOutlet="Actions"></ng-container>
             </div>
-        </ng-template>
+        </ng-template>}
 
         <ng-template #header>
 
@@ -63,7 +70,7 @@
         <ng-template #body let-Item let-rowIndex="rowIndex">
 
             <ng-container *ngIf="Body;else defaultBody">
-                <ng-container *ngTemplateOutlet="Body; context:ExternalPaging ? {$implicit:Item,rowIndex:rowIndex} : Item"></ng-container>
+                <ng-container *ngTemplateOutlet="Body; context:(isLocal || ExternalPaging) ? {$implicit:Item,rowIndex:rowIndex} : Item"></ng-container>
             </ng-container>
             <ng-template #defaultBody>
                 <tr>
@@ -153,8 +160,8 @@
         </ng-template>
         <ng-template #emptymessage>
             <tr>
-                <td [colSpan]="TableConfig.length+1">اطلاعات یافت نشد</td>
+                <td [colSpan]="isLocal ? LocalColumnCount : TableConfig.length+1" [class.text-center]="isLocal" [class.text-muted-color]="isLocal">{{isLocal ? LocalEmptyMessage : 'اطلاعات یافت نشد'}}</td>
             </tr>
         </ng-template>
     </p-table>
-</p-panel>
+</ng-template>
