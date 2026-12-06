@@ -6,7 +6,8 @@ export interface PhysicianChoice{userGuid:string;name:string;medicalCouncilNumbe
 export interface PhysicianProfile extends PhysicianChoice{guid:string;medicalCouncilNumber:string;specialty:string|null;active:boolean;selectable:boolean;version:string}
 export interface PhysicianCapabilities{physicianList:boolean;physicianCandidates:boolean;physicianLookup:boolean;physicianCreate:boolean;physicianEdit:boolean;careLocationList?:boolean;careLocationCreate?:boolean;careLocationEdit?:boolean;careBedLookup?:boolean;referenceCatalogList?:boolean;referenceCatalogCreate?:boolean;referenceCatalogEdit?:boolean;insuranceLookup?:boolean;supplySourceLookup?:boolean;bankEquipmentLookup?:boolean}
 export type CareKind='Ward'|'Room'|'Bed';
-export interface CareLocationRow {guid:string;name:string;parentGuid:string|null;parentName:string|null;active:boolean;selectable:boolean;version:string}
+export type CareListKind=CareKind|'Facility';
+export interface CareLocationRow {guid:string;name:string;parentGuid:string|null;parentName:string|null;active:boolean;selectable:boolean;version:string;code?:string|null}
 export interface CareBedChoice {bedGuid:string;bedNumber:string;roomGuid:string;roomName:string;wardGuid:string;ward:string}
 export interface CareParentChoice {guid:string;name:string}
 export interface CareBedLookupPage extends PhysicianPage<CareBedChoice>{facilityName?:string|null;wards?:CareParentChoice[]|null;rooms?:CareParentChoice[]|null}
@@ -25,10 +26,10 @@ export class MasterDataService{
  list(filter:{search?:string;active?:boolean;pageNumber:number;pageSize:number}){return firstValueFrom(this.http.post<PhysicianPage<PhysicianProfile>>(this.url+'/PhysicianList',filter));}
  choices(mode:'candidate'|'lookup',filter:{search:string;pageNumber:number;pageSize:number}){return firstValueFrom(this.http.post<PhysicianPage<PhysicianChoice>>(this.url+(mode==='candidate'?'/PhysicianCandidates':'/PhysicianLookup'),filter));}
  create(input:{userGuid:string;medicalCouncilNumber:string;specialty:string|null}){return firstValueFrom(this.http.post<string>(this.url+'/PhysicianCreate',input));}
- careList(input:{kind:CareKind;search?:string;parentGuid?:string;active?:boolean;pageNumber:number;pageSize:number}){return firstValueFrom(this.http.post<PhysicianPage<CareLocationRow>>(this.url+'/CareLocationList',input));}
+ careList(input:{kind:CareListKind;search?:string;parentGuid?:string;active?:boolean;pageNumber:number;pageSize:number}){return firstValueFrom(this.http.post<PhysicianPage<CareLocationRow>>(this.url+'/CareLocationList',input));}
  careLookup(input:{search?:string;wardGuid?:string;roomGuid?:string;pageNumber:number;pageSize:number;includeHierarchy?:boolean}){return firstValueFrom(this.http.post<CareBedLookupPage>(this.url+'/CareBedLookup',input));}
- careCreate(input:{kind:CareKind;name:string;parentGuid?:string}){return firstValueFrom(this.http.post<string>(this.url+'/CareLocationCreate',input));}
- careEdit(input:{kind:CareKind;guid:string;name:string;active:boolean;version:string}){return firstValueFrom(this.http.post<void>(this.url+'/CareLocationEdit',input));}
+ careCreate(input:{kind:CareKind;name:string;parentGuid?:string;code?:string}){return firstValueFrom(this.http.post<string>(this.url+'/CareLocationCreate',input));}
+ careEdit(input:{kind:CareKind;guid:string;name:string;active:boolean;version:string;code?:string}){return firstValueFrom(this.http.post<void>(this.url+'/CareLocationEdit',input));}
  referenceList(input:{kind:ReferenceKind;search?:string;active?:boolean;pageNumber:number;pageSize:number}){return firstValueFrom(this.http.post<PhysicianPage<ReferenceRow>>(this.url+'/ReferenceCatalogList',input));}
  referenceCreate(input:{kind:ReferenceKind;name:string;category?:string}){return firstValueFrom(this.http.post<string>(this.url+'/ReferenceCatalogCreate',input));}
  referenceEdit(input:{kind:ReferenceKind;guid:string;name:string;active:boolean;version:string}){return firstValueFrom(this.http.post<void>(this.url+'/ReferenceCatalogEdit',input));}
