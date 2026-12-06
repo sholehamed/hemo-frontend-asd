@@ -333,9 +333,10 @@ try{
     const stage=scenario;
     const combo=master.getByTestId('care-location-kind').getByRole('combobox');
     scenario=stage+'-dropdown-ready';
-    // Wait for the previous list to finish and for PrimeNG's closing overlay.
-    await master.getByRole('button',{name:'جستجو',exact:true}).click({trial:true});
-    await master.getByRole('listbox').waitFor({state:'hidden'});
+    // Wait for the page state, not for unrelated listboxes or a trial click.
+    const results=master.getByTestId('care-location-results');
+    await results.locator('xpath=self::*[@aria-busy="false"]').waitFor({state:'visible'});
+    if(await combo.getAttribute('aria-expanded')==='true')await combo.press('Escape');
     await combo.click();
     scenario=stage+'-option-ready';
     const option=master.getByRole('option',{name:label,exact:true});
@@ -347,11 +348,15 @@ try{
       option.click()
     ]);
     assert.equal(response.status(),200);
-    scenario=stage+'-render';
+    scenario=stage+'-render-results';
     const result=await response.json();
-    await master.getByRole('listbox').waitFor({state:'hidden'});
-    await master.getByRole('heading',{name:'فهرست '+label,exact:true}).waitFor({state:'visible'});
-    await master.getByRole('button',{name:'جستجو',exact:true}).click({trial:true});
+    const rendered=master.locator('[data-testid="care-location-results"][data-care-kind="'+value+'"][aria-busy="false"]');
+    await rendered.waitFor({state:'visible'});
+    scenario=stage+'-render-heading';
+    await rendered.getByRole('heading',{name:'فهرست '+label,exact:true}).waitFor({state:'visible'});
+    // If the actual dropdown is still open, dismiss it with the keyboard as a user would.
+    scenario=stage+'-close-overlay';
+    if(await combo.getAttribute('aria-expanded')==='true')await combo.press('Escape');
     scenario=stage;
     return result;
   }

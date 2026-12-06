@@ -155,10 +155,12 @@ describe('R02 admission creation and detail in company Angular19',()=>{
     f.detectChanges();http.expectOne(base+'/Capabilities').flush(blob({...caps,careBedLookup:true}));await access.calls.mostRecent().returnValue;
     c.form.patchValue({identificationType:'Unknown',hisNumber:'LEGACY',physician:'Doctor'});
     const bed={guid:b,label:'Fixture bed',bed:{bedGuid:b,bedNumber:'1',roomGuid:a,roomName:'Room',wardGuid:a,ward:'Ward',wardCode:'ICU'}};
-    c.pickBed(bed);f.detectChanges();expect(c.automaticCaseNumber()).toBeTrue();
+    c.pickBed(bed);f.detectChanges();await f.whenStable();f.detectChanges();expect(c.automaticCaseNumber()).toBeTrue();
     expect(c.form.controls.hisNumber.value).toBe('');expect(c.form.controls.hisNumber.valid).toBeTrue();
     expect(f.nativeElement.querySelector('[data-testid="admission-hisNumber"] input').disabled).toBeTrue();
-    c.setText('ward','Manual ward');expect(c.automaticCaseNumber()).toBeFalse();expect(c.form.controls.hisNumber.invalid).toBeTrue();
+    c.setText('ward','Manual ward');f.detectChanges();await f.whenStable();f.detectChanges();
+    expect(c.automaticCaseNumber()).toBeFalse();expect(c.form.controls.hisNumber.invalid).toBeTrue();
+    expect(f.nativeElement.querySelector('[data-testid="admission-hisNumber"] input').disabled).toBeFalse();
     c.pickBed(bed);c.setText('hisNumber','INJECTED');expect(c.form.controls.hisNumber.value).toBe('');
     const pending=c.submit();const r=http.expectOne(base);
     expect(r.request.body).toEqual(jasmine.objectContaining({hisNumber:'',bedGuid:b}));
