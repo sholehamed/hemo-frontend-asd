@@ -166,6 +166,30 @@ describe('R02 admission creation and detail in company Angular19',()=>{
     expect(r.request.body).toEqual(jasmine.objectContaining({hisNumber:'',bedGuid:b}));
     r.flush(blob(a),{status:201,statusText:'Created'});await pending;f.destroy();
   });
+  it('clears previous patient data on entering unknown identity and ignores a late lookup',async()=>{
+    const f=TestBed.createComponent(AdmissionCreateComponent);const c=f.componentInstance;
+    const access=spyOn(f.debugElement.injector.get(AdmissionPageAccess),'load').and.callThrough();
+    f.detectChanges();http.expectOne(base+'/Capabilities').flush(blob(caps));await access.calls.mostRecent().returnValue;
+    c.setChoice('identificationType','Passport');c.setText('identificationNumber','FIX-PASSPORT');
+    c.form.patchValue({firstName:'Previous',lastName:'Patient',fatherName:'Previous father',birthDate:'1400/01/01',mobile:'123',bloodGroup:'A+',allergy:true,insurance:'Previous insurance',notes:'Previous notes',hisNumber:'FIX-CASE',ward:'Ward',bedNumber:'1',physician:'Doctor'});
+    const lookup=c.lookup();
+    const req=http.expectOne(r=>r.url===base+'/FindPatient');
+    c.unknown();
+    expect(c.form.getRawValue()).toEqual(jasmine.objectContaining({identificationType:'Unknown',identificationNumber:'',firstName:'',lastName:'',fatherName:'',birthDate:'',mobile:'',bloodGroup:'',allergy:false,insurance:'',notes:'',hisNumber:'FIX-CASE',ward:'Ward'}));
+    req.flush(blob({guid:b,firstName:'Late',lastName:'Patient',fatherName:null,birthDate:null,gender:'Male',mobile:null}));await lookup;
+    expect(c.form.controls.firstName.value).toBe('');expect(c.notice()).toBeNull();
+    c.setText('firstName','New temporary name');c.unknown();expect(c.form.controls.firstName.value).toBe('New temporary name');f.destroy();
+  });
+  it('discards a lookup after identifier changes away and back to the original value',async()=>{
+    const f=TestBed.createComponent(AdmissionCreateComponent);const c=f.componentInstance;
+    const access=spyOn(f.debugElement.injector.get(AdmissionPageAccess),'load').and.callThrough();
+    f.detectChanges();http.expectOne(base+'/Capabilities').flush(blob(caps));await access.calls.mostRecent().returnValue;
+    c.setChoice('identificationType','Passport');c.setText('identificationNumber','FIX-A');
+    const lookup=c.lookup();const req=http.expectOne(r=>r.url===base+'/FindPatient');
+    c.setText('identificationNumber','FIX-B');c.setText('identificationNumber','FIX-A');
+    req.flush(blob({guid:b,firstName:'Late',lastName:'Patient',fatherName:null,birthDate:null,gender:'Male',mobile:null}));await lookup;
+    expect(c.form.controls.firstName.value).toBe('');expect(c.notice()).toBeNull();expect(c.lookupBusy()).toBeFalse();f.destroy();
+  });
   it('rejects denied creation and does not navigate on a stale response',async()=>{
     const f=TestBed.createComponent(AdmissionCreateComponent);
     const access=spyOn(f.debugElement.injector.get(AdmissionPageAccess),'load').and.callThrough();
