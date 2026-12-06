@@ -51,6 +51,7 @@ export class AdmissionCreateComponent implements OnInit,OnDestroy{
  automaticCaseNumber(){return !!this.bedGuid()&&!!this.wardCode();}
  private setWardCode(code:string|null){this.wardCode.set(code);const control=this.form.controls.hisNumber;if(code){control.setValue('');control.clearValidators();}else{control.setValidators([Validators.required,Validators.maxLength(64)]);}control.updateValueAndValidity();}
  pickBed(choice:CareChoice){const bed=choice.bed;if(!bed||!this.canCreate()||!this.auth.can('careBedLookup')||this.busy()||this.lookupBusy())return;this.form.patchValue({ward:bed.ward,bedNumber:bed.bedNumber});this.form.controls.ward.markAsDirty();this.form.controls.bedNumber.markAsDirty();this.bedGuid.set(bed.bedGuid);this.roomName.set(bed.roomName);this.setWardCode(bed.wardCode??null);}
+ private identityRevision=0;
  readonly preview=signal(false);readonly physicianUserGuid=signal<string|null>(null);
  pickPhysician(row:PhysicianChoice){if(!this.canCreate()||!this.auth.can('physicianLookup')||this.busy()||this.lookupBusy())return;this.form.controls.physician.setValue(row.name);this.form.controls.physician.markAsDirty();this.physicianUserGuid.set(row.userGuid);}
  readonly form=this.fb.nonNullable.group({
@@ -65,29 +66,33 @@ export class AdmissionCreateComponent implements OnInit,OnDestroy{
  // Shared company controls emit values rather than implementing ControlValueAccessor.
  // Keep the original nonNullable reactive model as the sole submission/validation source.
  setText(key:'identificationNumber'|'firstName'|'lastName'|'fatherName'|'birthDate'|'mobile'|'hisNumber'|'ward'|'bedNumber'|'physician'|'insurance',value:unknown){
-   const control=this.form.controls[key];const next=typeof value==='string'?value:'';if(key==='physician'&&next!==control.value)this.physicianUserGuid.set(null);if(key==='insurance'&&next!==control.value)this.insuranceGuid.set(null);if((key==='ward'||key==='bedNumber')&&next!==control.value){this.bedGuid.set(null);this.roomName.set(null);this.setWardCode(null);}if(key==='hisNumber'&&this.automaticCaseNumber())return;control.setValue(next);control.markAsDirty();
+   const control=this.form.controls[key];const next=typeof value==='string'?value:'';if(this.busy())return;if(key==='identificationNumber'&&normalizeDigits(next).trim()!==normalizeDigits(control.value).trim()){++this.identityRevision;this.notice.set(null);this.error.set(null);if(control.value.trim())this.clearPatientFields();}if(key==='physician'&&next!==control.value)this.physicianUserGuid.set(null);if(key==='insurance'&&next!==control.value)this.insuranceGuid.set(null);if((key==='ward'||key==='bedNumber')&&next!==control.value){this.bedGuid.set(null);this.roomName.set(null);this.setWardCode(null);}if(key==='hisNumber'&&this.automaticCaseNumber())return;control.setValue(next);control.markAsDirty();
  }
  setFlag(key:'allergy'|'leukoreduced'|'irradiated'|'alloantibody',value:unknown){
    const control=this.form.controls[key];control.setValue(value===true);control.markAsDirty();
  }
  setChoice(key:'identificationType'|'gender'|'admissionType'|'bloodGroup'|'transfusionHistory',value:unknown){
-   if(typeof value!=='string')return;
+   if(this.busy()||typeof value!=='string')return;
    const control=this.form.controls[key];if(control.value===value)return;
    control.setValue(value);control.markAsDirty();
    if(key==='identificationType')this.identityChanged();
  }
- identityChanged(){this.notice.set(null);this.form.controls.identificationNumber.setValue('');}
- unknown(){this.form.controls.identificationType.setValue('Unknown');this.identityChanged();}
+ private clearPatientFields(){
+   this.form.patchValue({firstName:'',lastName:'',fatherName:'',birthDate:'',gender:'Unknown',mobile:'',diagnosis:'',insurance:'',bloodGroup:'',transfusionHistory:'Unknown',allergy:false,leukoreduced:false,irradiated:false,alloantibody:false,notes:''});
+   this.insuranceGuid.set(null);this.preview.set(false);
+ }
+ identityChanged(){++this.identityRevision;this.notice.set(null);this.error.set(null);this.form.controls.identificationNumber.setValue('');this.clearPatientFields();}
+ unknown(){if(this.busy()||this.form.controls.identificationType.value==='Unknown')return;this.form.controls.identificationType.setValue('Unknown');this.identityChanged();}
  async lookup(){
    if(!this.canCreate()||this.lookupBusy()||this.busy())return;
    const type=this.form.controls.identificationType.value;const id=normalizeDigits(this.form.controls.identificationNumber.value).trim();
    if(type==='Unknown')return;
    if(!id||(type==='NationalId'&&!isNationalId(id))){this.error.set('شناسه هویتی معتبر وارد کنید.');return;}
-   this.error.set(null);this.notice.set(null);this.lookupBusy.set(true);
-   try{const p=await this.api.find(type,id);if(!this.scope.isCurrent()||this.form.controls.identificationType.value!==type||normalizeDigits(this.form.controls.identificationNumber.value).trim()!==id)return;
+   this.error.set(null);this.notice.set(null);this.lookupBusy.set(true);const revision=this.identityRevision;
+   try{const p=await this.api.find(type,id);if(!this.scope.isCurrent()||revision!==this.identityRevision||this.form.controls.identificationType.value!==type||normalizeDigits(this.form.controls.identificationNumber.value).trim()!==id)return;
      if(p){this.form.patchValue({firstName:p.firstName,lastName:p.lastName,fatherName:p.fatherName??'',birthDate:isoToJalali(p.birthDate),gender:p.gender,mobile:p.mobile??''});this.notice.set('پرونده هویتی در مرکز جاری یافت شد؛ پذیرش جدید برای همین بیمار ثبت می‌شود.');}
      else this.notice.set('پرونده‌ای با این شناسه در مرکز جاری یافت نشد. در صورت اطمینان از هویت، بیمار جدید ثبت کنید.');
-   }catch(e){if(this.scope.isCurrent())this.error.set(message(e));}finally{if(this.scope.isCurrent())this.lookupBusy.set(false);}
+   }catch(e){if(this.scope.isCurrent()&&revision===this.identityRevision)this.error.set(message(e));}finally{if(this.scope.isCurrent())this.lookupBusy.set(false);}
  }
  async submit(){
   if(!this.canCreate()||this.busy()||this.lookupBusy())return;

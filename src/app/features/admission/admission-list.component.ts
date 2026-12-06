@@ -19,7 +19,7 @@ import { isoToJalali,normalizeDigits } from '../../shared/jalali-date';
 @if(scope.isCurrent()){
 <div class="company-admission-pilot flex flex-col gap-4">
   <div class="flex flex-wrap items-center justify-between gap-3">
-    <div><h1 class="m-0">فهرست بیماران بستری و رهگیری ایمنی خون</h1><p class="text-muted-color m-0">پذیرش / پرونده‌ها — مرکز جاری</p></div>
+    <div><h1 class="m-0">فهرست بیماران بستری و رهگیری ایمنی خون</h1><p class="text-muted-color m-0">پذیرش / پرونده‌ها — مرکز جاری</p><p class="text-muted-color text-sm m-0">همه پذیرش‌های منطبق با فیلترها، از جدیدترین به قدیمی‌ترین؛ ۲۰ پرونده در هر صفحه. وضعیت هویت نتیجه آخرین تطبیق ثبت‌شده است.</p></div>
     <div class="flex flex-wrap gap-2">
       @if(can('stats')){<a pButton severity="secondary" [outlined]="true" routerLink="/admission/stats"><i class="pi pi-chart-bar"></i><span>گزارش آماری</span></a>}
       @if(can('create')&&can('find')&&can('detail')){<a pButton severity="success" routerLink="/admission/new"><i class="pi pi-plus"></i><span>پذیرش بیمار</span></a>}
@@ -47,7 +47,7 @@ import { isoToJalali,normalizeDigits } from '../../shared/jalali-date';
         @if(!busy()&&scope.isCurrent()){
         <tr data-testid="admission-result-row"><td>{{fa(rowIndex+1)}}</td>
           <td><strong>{{a.firstName}} {{a.lastName}}</strong><br><span dir="ltr" class="text-muted-color">{{a.hisNumber}}</span></td>
-          <td><span dir="ltr">{{a.identificationNumber}}</span></td><td>{{a.ward}} / {{a.bedNumber}}</td><td><strong dir="ltr">{{a.bloodGroup||'—'}}</strong></td>
+          <td><span dir="ltr">{{a.identificationNumber}}</span>@if(a.identificationType==='Unknown'){<br><small>شناسه موقت</small>}</td><td>{{a.ward}} / {{a.bedNumber}}</td><td><strong dir="ltr">{{a.bloodGroup||'—'}}</strong></td>
           <td><p-tag [value]="label(a.identityStatus)" [severity]="a.identityStatus==='Verified'?'success':a.identityStatus==='Mismatch'?'danger':'warn'"/>@if(a.allergy||a.alloantibody||a.transfusionHistory==='Reaction'){<br><p-tag value="هشدار سابقه" severity="danger"/>}</td>
           <td>{{date(a.admittedAt)}}<br><small>{{label(a.status)}}</small></td>
           @if(can('detail')){<td><div class="flex flex-wrap gap-1"><a pButton severity="info" [text]="true" [routerLink]="['/admission/detail',a.guid]"><i class="pi pi-eye"></i><span>جزئیات / مچ‌بند</span></a>@if(can('list')&&can('reviews')){<a pButton severity="secondary" [text]="true" routerLink="/admission/identity" [queryParams]="{guid:a.guid}">تطبیق</a>}</div></td>}
