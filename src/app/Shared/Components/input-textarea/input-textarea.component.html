@@ -1,10 +1,16 @@
 <div class="flex flex-col gap-2">
-    <label [class]="(Submitted&&Input.invalid)?'error':''">{{Label}} <span *ngIf="Required==true" class="RequiredStar">*</span></label>
-    <textarea [readOnly]="ReadOnly" [dir]="Direction" [id]="Name" [name]="Name" [rows]="Rows"   #Input="ngModel" ngModel pTextarea [required]="Required" [class]="(Submitted==true&&Input.invalid)?'ng-invalid ng-dirty':''"   (ngModelChange)="OnDataValueChange($event)"
-              [(ngModel)]="Data" ></textarea>
-
-    <span class="error" *ngIf="Submitted==true&&Input.invalid &&Input.errors!['required']">{{Label}} اجباری می باشد.</span>
-
+  @if(Control; as control){
+    <label [attr.for]="FieldId||Name" [class]="(Submitted&&control.invalid)?'error':''">{{Label}} <span *ngIf="Required" class="RequiredStar">*</span></label>
+    <textarea pTextarea [readOnly]="ReadOnly" [dir]="Direction" [id]="FieldId||Name" [rows]="Rows"
+      [maxlength]="maxlength" [placeholder]="Placeholder" [required]="Required" [formControl]="control"
+      [class]="(Submitted&&control.invalid)?'ng-invalid ng-dirty':''"></textarea>
+    <span class="error" *ngIf="Submitted&&control.errors?.['required']">{{Label}} اجباری می باشد.</span>
+  }@else{
+    <label [attr.for]="FieldId||Name" [class]="(Submitted&&Input.invalid)?'error':''">{{Label}} <span *ngIf="Required" class="RequiredStar">*</span></label>
+    <textarea pTextarea [readOnly]="ReadOnly" [disabled]="Disabled" [dir]="Direction" [id]="FieldId||Name"
+      [name]="FieldName||Name" [attr.name]="FieldName||Name" [rows]="Rows" [maxlength]="maxlength" [placeholder]="Placeholder"
+      #Input="ngModel" [ngModelOptions]="{standalone:Standalone}" [ngModel]="Data" (ngModelChange)="OnDataValueChange($event)"
+      [required]="Required" [class]="(Submitted&&Input.invalid)?'ng-invalid ng-dirty':''"></textarea>
+    <span class="error" *ngIf="Submitted&&Input.errors?.['required']">{{Label}} اجباری می باشد.</span>
+  }
 </div>
-
-
