@@ -798,10 +798,15 @@ try{
   console.log('PASS nurse active admission selection, requested item and shared calendar');
   scenario='r07-nurse-draft-review';
   await nurse.locator('.line-item input[type="number"]').fill('2');
+  const sharedNotes=nurse.locator('app-input-textarea').filter({has:nurse.locator('label',{hasText:'توضیحات تکمیلی'})}).locator('textarea');
+  const fixtureNote='Synthetic multiline note\nSecond line';
+  await sharedNotes.fill(fixtureNote);
+  assert.equal(await sharedNotes.getAttribute('maxlength'),'2000');
   await nurse.getByRole('button',{name:'مرحله بعد',exact:true}).click();
   await nurse.getByRole('heading',{name:'بازبینی و خلاصه اطلاعات ثبت‌شده'}).waitFor();
   await nurse.getByRole('button',{name:'مرحله قبل',exact:true}).click();
   assert.equal(await nurse.locator('.line-item input[type="number"]').inputValue(),'2');
+  assert.equal(await sharedNotes.inputValue(),fixtureNote);
   await nurse.getByRole('button',{name:'مرحله بعد',exact:true}).click();
   scenario='r07-nurse-draft-save';
   const [draftResponse,draftDetailResponse]=await Promise.all([
@@ -816,6 +821,7 @@ try{
   assert.equal(draftRequest.items[0].productCode,'IrradiatedRBC');
   assert.equal(draftRequest.items[0].quantity,2);
   assert.ok(draftRequest.clinical.formDetails.sampleAt);
+  assert.equal(draftRequest.clinical.notes,fixtureNote);
   const draftId=await draftResponse.json();
   await nurse.waitForURL('**/hemo/requests/detail/'+draftId);
   assert.equal(draftDetailResponse.status(),200);
@@ -824,6 +830,8 @@ try{
   assert.equal(persistedDraft.request.status,'Draft');
   assert.equal(persistedDraft.items[0].productCode,'IrradiatedRBC');
   assert.equal(persistedDraft.items[0].quantity,2);
+  assert.equal(persistedDraft.clinical.notes,fixtureNote);
+  console.log('PASS shared textarea preserves multiline nursing notes across review and persistence');
   await nurse.getByText('گلبول قرمز اشعه‌دیده',{exact:true}).first().waitFor();
   await shot(nurse,'nurse-persisted-draft');
   console.log('PASS nursing draft persisted and reloaded with selected product quantity and sample date');
