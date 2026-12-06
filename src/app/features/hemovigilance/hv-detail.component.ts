@@ -23,7 +23,7 @@ import {fa,message,downloadCsv} from '../../shared/admission-utils';
 import {bankDateTime,toUtc} from '../blood-bank/bank-time';
 import {productLabel} from '../blood-requests/blood-request-model';
 import {measuredFields,measuredUtc} from '../transfusion/transfer-time';
-import {PHASES,STATUSES as TX_STATUS} from '../transfusion/transfer-model';
+import {VitalPhase,PHASES,STATUSES as TX_STATUS} from '../transfusion/transfer-model';
 import {HvDetail,CapaView,ReviewAction,CapaAction,ReviewInput,Owner,STATUS,REVIEW,SYMPTOMS,DIAGNOSES,SEVERITIES,IMPUTABILITIES,OUTCOMES,EXTERNAL,METHODS,CAPA_STATUS,CAPA_KINDS,reviewActions,capaActions,closeReady,statusColor} from './hv-model';
 const emptyReview=()=>({notes:'',diagnosisCode:'',severity:'',imputability:'',outcome:'',actions:'',labRequest:'',recommendations:'',doctorReference:'',sampleReference:'',reportReference:'',disposition:'',rcaRequired:null as boolean|null,externalStatus:'',externalReference:'',rcaLead:'',rcaMethod:'',participants:'',directCause:'',rootCause:''});
 const emptyAssign=()=>({title:'',kind:'',ownerUserGuid:'',dueDate:'',indicator:''});
@@ -35,6 +35,7 @@ export class HvDetailComponent implements OnInit,OnDestroy{
  private guid='';readonly detail=signal<HvDetail|null>(null);readonly busy=signal(false);readonly saving=signal(false);readonly error=signal<string|null>(null);readonly success=signal<string|null>(null);
  readonly action=signal<ReviewAction|null>(null);readonly actions=computed(()=>{const d=this.detail();return d?reviewActions(d,this.auth.hvCapabilities()):[];});
  readonly assigning=signal(false);readonly owners=signal<Owner[]>([]);readonly selectedCapa=signal<{guid:string;action:CapaAction}|null>(null);
+ readonly vitalPhaseLabel=(phase:VitalPhase):string=>PHASES[phase];
  readonly statuses=STATUS;readonly reviewLabels=REVIEW;readonly symptoms=SYMPTOMS;readonly diagnoses=DIAGNOSES;readonly severities=SEVERITIES;readonly imputabilities=IMPUTABILITIES;readonly outcomes=OUTCOMES;readonly external=EXTERNAL;readonly methods=METHODS;readonly capaStatus=CAPA_STATUS;readonly kinds=CAPA_KINDS;readonly capaLabels=CAPA_LABELS;readonly phases=PHASES;
  readonly options={diagnosis:Object.entries(DIAGNOSES),severity:Object.entries(SEVERITIES),imputability:Object.entries(IMPUTABILITIES),outcome:Object.entries(OUTCOMES),external:Object.entries(EXTERNAL).filter(([k])=>k!=='NotRecorded'),methods:Object.entries(METHODS),kinds:Object.entries(CAPA_KINDS)};
  readonly choices={diagnosis:this.options.diagnosis.map(([value,label])=>({value,label})),severity:this.options.severity.map(([value,label])=>({value,label})),imputability:this.options.imputability.map(([value,label])=>({value,label})),outcome:this.options.outcome.map(([value,label])=>({value,label})),external:this.options.external.map(([value,label])=>({value,label})),methods:this.options.methods.map(([value,label])=>({value,label})),kinds:this.options.kinds.map(([value,label])=>({value,label}))};

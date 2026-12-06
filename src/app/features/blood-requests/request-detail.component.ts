@@ -15,13 +15,14 @@ import { BloodRequestsService } from '../../core/api/blood-requests.service';
 import { RequestStateComponent } from '../../shared/components/request-state.component';
 import { message,label,fa } from '../../shared/admission-utils';
 import { isoToJalali } from '../../shared/jalali-date';
-import { RequestDetail,DecisionInput,PhysicianCompletion,REQUEST_STATUS_LABEL,PRIORITIES,SPECIAL_LABELS,productLabel,formLabel,canEditRequest } from './blood-request-model';
+import { RequestDetail,RequestStatus,DecisionInput,PhysicianCompletion,REQUEST_STATUS_LABEL,PRIORITIES,SPECIAL_LABELS,productLabel,formLabel,canEditRequest } from './blood-request-model';
 @Component({standalone:true,providers:[HemoPageScope,HemoCompanyHttp,BloodRequestsService,RequestPageAccess],imports:[BaseComponent,HemoRelatedLinksComponent,FormsModule,RouterLink,ButtonModule,InputStringComponent,CheckboxComponent,InputTextareaComponent,RequestStateComponent],templateUrl:'./request-detail.component.html'})
 export class RequestDetailComponent implements OnInit,OnDestroy{
  readonly scope=inject(HemoPageScope);readonly auth=inject(RequestPageAccess);private api=inject(BloodRequestsService);private route=inject(ActivatedRoute);
  readonly bank=this.route.snapshot.data['bank']===true;readonly allowed=computed(()=>this.bank?this.auth.requestCan('bankDetail'):this.auth.requestCan('detail'));
  readonly detail=signal<RequestDetail|null>(null);readonly busy=signal(false);readonly error=signal<string|null>(null);readonly success=signal<string|null>(null);
  readonly editable=computed(()=>!this.bank&&this.auth.requestCan('edit')&&!!this.detail()?.request.owned&&canEditRequest(this.detail()!.request.status));
+ readonly historyStatusLabel=(status:RequestStatus):string=>REQUEST_STATUS_LABEL[status];
  readonly status=REQUEST_STATUS_LABEL;readonly priorities=PRIORITIES;readonly productLabel=productLabel;readonly formLabel=formLabel;readonly date=isoToJalali;readonly label=label;readonly fa=fa;
  readonly actionLabels:Record<string,string>={Submit:'ارسال',Approve:'تأیید پزشک',Return:'برگشت برای اصلاح',BankReturn:'برگشت از بانک خون',Reject:'رد درخواست',Cancel:'لغو'};
  readonly tri=(v:boolean|null)=>v===null?'نامشخص':v?'بله':'خیر';

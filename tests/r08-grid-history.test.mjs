@@ -73,3 +73,38 @@ for(const {p,expr,label,count} of expected)test('R08 history grid '+label,()=>{
  assert.match(block,/<ng-template #Body let-/);
  assert.match(block,/LocalEmptyMessage="/);
 });
+
+// Projected Body templates have no inferred row type; keep typed map access in the owning component.
+const typedLookups=[
+  {
+    "p": "blood-bank/bank-unit.component",
+    "old": "{{statuses[e.newStatus]}}",
+    "binding": "{{eventStatusLabel(e.newStatus)}}",
+    "helper": "readonly eventStatusLabel=(status:UnitStatus):string=>UNIT_STATUS[status];"
+  },
+  {
+    "p": "blood-requests/request-detail.component",
+    "old": "{{status[h.newStatus]}}",
+    "binding": "{{historyStatusLabel(h.newStatus)}}",
+    "helper": "readonly historyStatusLabel=(status:RequestStatus):string=>REQUEST_STATUS_LABEL[status];"
+  },
+  {
+    "p": "hemovigilance/hv-detail.component",
+    "old": "{{phases[v.phase]}}",
+    "binding": "{{vitalPhaseLabel(v.phase)}}",
+    "helper": "readonly vitalPhaseLabel=(phase:VitalPhase):string=>PHASES[phase];"
+  },
+  {
+    "p": "transfusion/transfer-detail.component",
+    "old": "{{phaseLabels[v.phase]}}",
+    "binding": "{{vitalPhaseLabel(v.phase)}}",
+    "helper": "readonly vitalPhaseLabel=(phase:VitalPhase):string=>PHASES[phase];"
+  }
+];
+for(const {p,old,binding,helper} of typedLookups)test('R08 typed history label '+p,()=>{
+ const html=readFileSync(new URL('../src/app/features/'+p+'.html',import.meta.url),'utf8');
+ const ts=readFileSync(new URL('../src/app/features/'+p+'.ts',import.meta.url),'utf8');
+ assert.ok(html.includes(binding));
+ assert.ok(!html.includes(old));
+ assert.ok(ts.includes(helper));
+});

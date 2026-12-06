@@ -33,6 +33,7 @@ export class TransferDetailComponent implements OnInit,OnDestroy{
  private guid='';readonly detail=signal<TransferDetail|null>(null);readonly busy=signal(false);readonly saving=signal(false);readonly error=signal<string|null>(null);readonly success=signal<string|null>(null);
  readonly action=signal<TransferAction|null>(null);readonly actions=computed(()=>{const d=this.detail();return d?allowedActions(d,this.auth.transferCapabilities()):[];});
  readonly phases=computed(()=>{const d=this.detail();if(!d||!this.auth.transferCan('vital'))return [];return allowedPhases(d.transfer.status).filter(p=>!['Post1h','Post2h'].includes(p)||!!d.transfer.endedAt);});
+ readonly vitalPhaseLabel=(phase:VitalPhase):string=>PHASES[phase];
  readonly labels=STATUSES;readonly actionLabels=ACTIONS;readonly phaseLabels=PHASES;readonly checks=CHECKS;readonly color=statusClass;readonly fa=fa;readonly product=productLabel;readonly date=bankDateTime;
  readonly conditionChoices=[{value:'Acceptable',label:'منطبق طبق بررسی مستند'}];
  readonly phaseChoices=computed(()=>this.phases().map(value=>({value,label:PHASES[value]})));
