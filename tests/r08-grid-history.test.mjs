@@ -108,3 +108,16 @@ for(const {p,old,binding,helper} of typedLookups)test('R08 typed history label '
  assert.ok(!html.includes(old));
  assert.ok(ts.includes(helper));
 });
+
+
+test('R08 history print and wrapping rules are in the stylesheet compiled by Angular',()=>{
+ const angular=JSON.parse(readFileSync(new URL('../angular.json',import.meta.url),'utf8'));
+ const options=angular.projects['sakai-ng'].architect.build.options;
+ assert.ok(options.styles.includes('src/styles.scss'));
+ const entry=readFileSync(new URL('../src/styles.scss',import.meta.url),'utf8');
+ assert.ok(entry.includes("@use './assets/hemo/hemo-pages'"));
+ const active=readFileSync(new URL('../src/assets/hemo/_hemo-pages.scss',import.meta.url),'utf8');
+ assert.match(active,/\.hemo-page \.base-local-scroll \.base-history-text\s*\{/);
+ assert.match(active,/\.hemo-page \.print-target \.base-local-scroll table\s*\{\s*min-width: 0 !important/);
+ assert.match(active,/\.hemo-page \.print-target \.base-local-scroll \.p-datatable-table-container\s*\{\s*overflow: visible !important/);
+});

@@ -148,3 +148,20 @@
 @media screen and (max-width:580px) {
   .hemo-page .form-grid .p-button, .hemo-page .actions .p-button { min-height:44px; height:auto; white-space:normal; max-width:100%; }
 }
+
+// R08-03B: local clinical grids use the active HEMO stylesheet, never the legacy styles.css.
+.hemo-page .base-local-scroll .base-history-text {
+  white-space: pre-wrap; overflow-wrap: anywhere; min-width: 10rem; max-width: 32rem; vertical-align: top;
+  text-align: start !important;
+}
+.hemo-page .base-local-scroll .base-history-text pre { margin-block: .4rem; overflow-wrap: anywhere; white-space: pre-wrap; }
+@media print {
+  .hemo-page .print-target .base-local-scroll,
+  .hemo-page .print-target .base-local-scroll .p-datatable-table-container { overflow: visible !important; }
+  .hemo-page .print-target .base-local-scroll table { min-width: 0 !important; width: 100% !important; }
+  .hemo-page .print-target .base-local-scroll th,
+  .hemo-page .print-target .base-local-scroll td { white-space: normal !important; overflow-wrap: anywhere; padding: 5px 4px; font-size: 10px; }
+  .hemo-page .print-target .base-local-scroll .base-history-text { white-space: pre-wrap !important; min-width: 0; max-width: none; }
+  .hemo-page .print-target .base-local-scroll thead { display: table-header-group; }
+  .hemo-page .print-target .base-local-scroll tr { break-inside: avoid; }
+}
