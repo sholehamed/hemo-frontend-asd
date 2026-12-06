@@ -11,7 +11,8 @@ import { BankStats,UnitRow,TemperatureView,statusLabel } from './bank-model';
 import { fa,message,downloadCsv,BLOOD_GROUPS } from '../../shared/admission-utils';
 import { productLabel,REQUEST_PRODUCTS } from '../blood-requests/blood-request-model';
 import { bankDateTime } from './bank-time';
-@Component({standalone:true,providers:[HemoPageScope,HemoCompanyHttp,BloodBankService,BankPageAccess],imports:[RouterLink,ButtonModule,RequestStateComponent],templateUrl:'./bank-dashboard.component.html'})
+import { BaseComponent } from '../../Shared/base/base.component';
+@Component({standalone:true,providers:[HemoPageScope,HemoCompanyHttp,BloodBankService,BankPageAccess],imports:[BaseComponent,RouterLink,ButtonModule,RequestStateComponent],templateUrl:'./bank-dashboard.component.html'})
 export class BankDashboardComponent implements OnInit,OnDestroy{
  readonly scope=inject(HemoPageScope);readonly auth=inject(BankPageAccess);private api=inject(BloodBankService);private route=inject(ActivatedRoute);readonly report=this.route.snapshot.data['report']===true;
  readonly stats=signal<BankStats|null>(null);readonly expiry=signal<UnitRow[]>([]);readonly temps=signal<TemperatureView[]>([]);readonly busy=signal(false);readonly error=signal<string|null>(null);readonly expiryError=signal<string|null>(null);readonly temperatureError=signal<string|null>(null);

@@ -24,11 +24,12 @@ describe('BaseComponent', () => {
 
 @Component({
   standalone: true, imports: [BaseComponent],
-  template: '<app-base [LocalRows]="rows" [LocalColumnCount]="2" LocalLabel="Test results" LocalEmptyMessage="No rows"><ng-template #Header><tr><th>Name</th><th>Action</th></tr></ng-template><ng-template #Body let-row><tr><td>{{row.name}}</td><td><button (click)="chosen=row.guid">Choose</button></td></tr></ng-template></app-base>'
+  template: '<app-base [LocalRows]="rows" [LocalShowEmpty]="showEmpty" [LocalColumnCount]="2" LocalLabel="Test results" LocalEmptyMessage="No rows"><ng-template #Header><tr><th>Name</th><th>Action</th></tr></ng-template><ng-template #Body let-row><tr><td>{{row.name}}</td><td><button (click)="chosen=row.guid">Choose</button></td></tr></ng-template></app-base>'
 })
 class LocalGridHost {
   rows = [{guid:'a',name:'First'},{guid:'b',name:'Second'}];
   chosen = '';
+  showEmpty = true;
 }
 describe('BaseComponent local rows', () => {
   it('renders caller rows and actions without HTTP or pagination; clears and shows empty state', async () => {
@@ -64,6 +65,42 @@ describe('BaseComponent local rows', () => {
     fixture.detectChanges();
     expect(el.querySelector('tbody td')?.textContent).toContain('No rows');
     expect(el.querySelector('tbody td')?.getAttribute('colspan')).toBe('2');
+    fixture.componentInstance.showEmpty = false;
+    fixture.detectChanges();
+    await fixture.whenStable();
+    fixture.detectChanges();
+    expect(el.querySelector('tbody td')).toBeNull();
+    fixture.componentInstance.showEmpty = true;
+    fixture.detectChanges();
+    await fixture.whenStable();
+    fixture.detectChanges();
+    expect(el.querySelector('tbody td')?.textContent).toContain('No rows');
     http.verify();
+  });
+});
+
+@Component({
+  standalone: true, imports: [BaseComponent],
+  template: '<app-base [LocalRows]="rows" [LocalColumnCount]="groups.length+1"><ng-template #Header><tr><th>Code</th>@for(g of groups;track g){<th>{{g}}</th>}</tr></ng-template><ng-template #Body let-code><tr><td>{{code}}</td>@for(g of groups;track g){<td>{{code}}-{{g}}</td>}</tr></ng-template></app-base>'
+})
+class LocalMatrixHost {
+  groups = ['A','B'];
+  rows = ['X','Y'];
+}
+describe('BaseComponent local matrix', () => {
+  it('renders primitive rows and dynamic columns without HTTP', async () => {
+    await TestBed.configureTestingModule({imports:[LocalMatrixHost],providers:companyTestProviders()}).compileComponents();
+    const fixture=TestBed.createComponent(LocalMatrixHost);
+    fixture.detectChanges(); await fixture.whenStable(); fixture.detectChanges();
+    const el:HTMLElement=fixture.nativeElement;
+    expect(el.querySelectorAll('thead th').length).toBe(3);
+    expect(el.querySelectorAll('tbody tr').length).toBe(2);
+    expect(el.querySelector('tbody tr:last-child td:last-child')?.textContent).toBe('Y-B');
+    fixture.componentInstance.groups=['A','B','C'];
+    fixture.detectChanges(); await fixture.whenStable(); fixture.detectChanges();
+    expect(el.querySelectorAll('thead th').length).toBe(4);
+    expect(el.querySelector('tbody tr:last-child td:last-child')?.textContent).toBe('Y-C');
+    const http=TestBed.inject(HttpTestingController);
+    http.expectNone(()=>true); http.verify();
   });
 });

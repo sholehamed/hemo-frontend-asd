@@ -825,6 +825,12 @@ try{
   assert.equal(await nurse.locator('.line-item input[type="number"]').inputValue(),'2');
   assert.equal(await sharedNotes.inputValue(),fixtureNote);
   await nurse.getByRole('button',{name:'مرحله بعد',exact:true}).click();
+  scenario='r08-nurse-summary-grid';
+  const nurseSummaryGrid=nurse.getByRole('region',{name:'خلاصه اقلام درخواست',exact:true});
+  await nurseSummaryGrid.locator('tbody tr').filter({hasText:'گلبول قرمز اشعه‌دیده'}).waitFor();
+  assert.equal(await nurseSummaryGrid.locator('thead th').count(),4);
+  assert.equal(await nurseSummaryGrid.locator('tbody tr').count(),1);
+  assert.equal((await nurseSummaryGrid.locator('tbody tr td').nth(1).textContent()).trim(),'2');
   scenario='r07-nurse-draft-save';
   const [draftResponse,draftDetailResponse]=await Promise.all([
     nurse.waitForResponse(r=>new URL(r.url()).pathname==='/Identity/BloodRequest/Nurse'&&r.request().method()==='POST'),
@@ -850,6 +856,12 @@ try{
   assert.equal(persistedDraft.clinical.notes,fixtureNote);
   console.log('PASS shared textarea preserves multiline nursing notes across review and persistence');
   await nurse.getByText('گلبول قرمز اشعه‌دیده',{exact:true}).first().waitFor();
+  scenario='r08-persisted-request-grid';
+  const savedGrid=nurse.getByRole('region',{name:'اقلام درخواست ثبت‌شده',exact:true});
+  await savedGrid.locator('tbody tr').filter({hasText:'گلبول قرمز اشعه‌دیده'}).waitFor();
+  assert.equal(await savedGrid.locator('thead th').count(),4);
+  assert.equal(await savedGrid.locator('tbody tr').count(),1);
+  assert.equal(await savedGrid.locator('p-paginator').count(),0);
   await shot(nurse,'nurse-persisted-draft');
   console.log('PASS nursing draft persisted and reloaded with selected product quantity and sample date');
 

@@ -68,6 +68,7 @@ export class BaseComponent {
     @Input() LocalMinWidth = '32rem';
     @Input() LocalEmptyMessage = 'اطلاعات یافت نشد';
     @Input() LocalLabel = '';
+    @Input() LocalShowEmpty = true;
     get isLocal(): boolean { return this.LocalRows !== null; }
     get tableRows(): any[] { return this.isLocal ? this.LocalRows as any[] : this.displayedPage.data; }
     get displayedPage(): PaginatedList { return this.ExternalPaging ? (this.ExternalPage ?? this.emptyPage) : this.PaginatedList; }
