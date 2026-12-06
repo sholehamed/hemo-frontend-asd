@@ -8,7 +8,7 @@ import { Router,RouterLink } from '@angular/router';
 import { ButtonModule } from 'primeng/button';
 import { PanelModule } from 'primeng/panel';
 import { InputTextModule } from 'primeng/inputtext';
-import { TextareaModule } from 'primeng/textarea';
+import {InputTextareaComponent} from '../../Shared/Components/input-textarea/input-textarea.component';
 import { DropdownComponent } from '../../Shared/Components/dropdown/dropdown.component';
 import { InputStringComponent } from '../../Shared/Components/input-string/input-string.component';
 import { HemoPageScope } from '../../core/hemo/hemo-page-scope';
@@ -19,7 +19,7 @@ import { RequestStateComponent } from '../../shared/components/request-state.com
 import { BLOOD_GROUPS,message } from '../../shared/admission-utils';
 import { REQUEST_PRODUCTS } from '../blood-requests/blood-request-model';
 import { localFields,toUtc } from './bank-time';
-@Component({standalone:true,providers:[HemoPageScope,HemoCompanyHttp,BloodBankService,BankPageAccess],imports:[DateInputComponent,HemoPickerDatePipe,FormsModule,RouterLink,ButtonModule,PanelModule,InputTextModule,TextareaModule,DropdownComponent,InputStringComponent,ReferencePickerComponent,RequestStateComponent],templateUrl:'./bank-receive.component.html'})
+@Component({standalone:true,providers:[HemoPageScope,HemoCompanyHttp,BloodBankService,BankPageAccess],imports:[DateInputComponent,HemoPickerDatePipe,FormsModule,RouterLink,ButtonModule,PanelModule,InputTextModule,InputTextareaComponent,DropdownComponent,InputStringComponent,ReferencePickerComponent,RequestStateComponent],templateUrl:'./bank-receive.component.html'})
 export class BankReceiveComponent implements OnInit,OnDestroy{
  readonly pickerToJalali=pickerToJalali;
  readonly scope=inject(HemoPageScope);readonly auth=inject(BankPageAccess);private api=inject(BloodBankService);private router=inject(Router);
