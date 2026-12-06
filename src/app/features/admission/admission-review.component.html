@@ -26,7 +26,7 @@
   <p class="mt-3 mb-1">علامت نخورده به معنی رد بالینی یا بررسی قطعی نیست.</p>
   <div class="mt-3" data-testid="history-alert-notes"><strong>توضیحات پذیرش:</strong><p class="m-0 whitespace-pre-wrap break-words">{{p.notes||'توضیحی ثبت نشده است.'}}</p></div>
 </div>
-<div class="table-wrap"><table><thead><tr><th>تاریخ پذیرش</th><th>پرونده</th><th>بخش</th><th>سابقه ثبت‌شده</th><th>وضعیت</th></tr></thead><tbody>@for(h of history();track h.guid){<tr><td>{{date(h.admittedAt)}}</td><td><a [routerLink]="['/admission/detail',h.guid]">{{h.hisNumber}}</a></td><td>{{h.ward}}</td><td>{{label(h.transfusionHistory)}}</td><td>{{label(h.status)}}</td></tr>}@empty{<tr><td colspan="5">سابقه‌ای یافت نشد.</td></tr>}</tbody></table></div>
+<app-base [LocalRows]="history()" [LocalColumnCount]="5" LocalMinWidth="40rem" LocalLabel="سابقه پذیرش" LocalEmptyMessage="سابقه‌ای یافت نشد."><ng-template #Header><tr><th>تاریخ پذیرش</th><th>پرونده</th><th>بخش</th><th>سابقه ثبت‌شده</th><th>وضعیت</th></tr></ng-template><ng-template #Body let-h><tr><td>{{date(h.admittedAt)}}</td><td><a [routerLink]="['/admission/detail',h.guid]">{{h.hisNumber}}</a></td><td>{{h.ward}}</td><td>{{label(h.transfusionHistory)}}</td><td>{{label(h.status)}}</td></tr></ng-template></app-base>
 <div class="notice warn">جدول بالا سوابق پذیرش و اطلاعات اعلام‌شده است، نه فهرست قطعی واحدهای خونی تزریق‌شده. برای جزئیات تزریق‌های ثبت‌شده از ماژول تحویل و پایش و برای واکنش از هموویژیلانس با نقش مجاز استفاده کنید. اتصال IBTO برقرار نشده است؛ نبود رکورد، نبود سابقه بالینی را اثبات نمی‌کند.</div>
 </section>
 }
@@ -41,7 +41,7 @@
 @if(kind==='History'){<button pButton [disabled]="saving()||!notes.trim()" (click)="save('Reviewed')">ثبت تأییدیه بررسی سوابق</button>}
 @if(kind==='Clearance'){<button pButton severity="secondary" [outlined]="true" [disabled]="saving()" (click)="save('Draft')">ذخیره پیش‌نویس</button><button pButton [disabled]="saving()||!complete()||p.identityStatus!=='Verified'||!p.historyReviewedAt" (click)="save('Ready')">ثبت بررسی و آماده‌سازی پرونده ترخیص</button>}
 </div></section>}@else{<div class="notice info">نقش جاری فقط مجوز مشاهده دارد.</div>}
-<section class="panel"><h2>تاریخچه بررسی‌های پرونده</h2><div class="table-wrap"><table><thead><tr><th>زمان</th><th>نوع</th><th>نتیجه</th><th>شرح</th></tr></thead><tbody>@for(r of reviews();track $index){<tr><td>{{date(r.reviewedAt)}}</td><td>{{label(r.kind)}}</td><td>{{label(r.outcome)}}</td><td style="white-space:normal;min-width:180px">{{r.notes||'—'}}</td></tr>}@empty{<tr><td colspan="4">هنوز بررسی ثبت نشده است.</td></tr>}</tbody></table></div></section>
+<section class="panel"><h2>تاریخچه بررسی‌های پرونده</h2><app-base [LocalRows]="reviews()" [LocalColumnCount]="4" LocalMinWidth="38rem" LocalLabel="تاریخچه بررسی‌های پرونده" LocalEmptyMessage="هنوز بررسی ثبت نشده است."><ng-template #Header><tr><th>زمان</th><th>نوع</th><th>نتیجه</th><th>شرح</th></tr></ng-template><ng-template #Body let-r><tr><td>{{date(r.reviewedAt)}}</td><td>{{label(r.kind)}}</td><td>{{label(r.outcome)}}</td><td class="base-history-text">{{r.notes||'—'}}</td></tr></ng-template></app-base></section>
 </div>
 }
 

@@ -1,3 +1,4 @@
+import { BaseComponent } from '../../Shared/base/base.component';
 import { DateInputComponent } from '../../Shared/Components/date-input/date-input.component';
 import { HemoPickerDatePipe,pickerToJalali } from '../../shared/hemo-picker-date';
 import {Component,OnInit,OnDestroy,inject,signal,computed} from '@angular/core';
@@ -24,7 +25,7 @@ import {measuredFields,measuredUtc} from '../transfusion/transfer-time';
 import {ASSESSMENTS} from '../blood-bank/bank-model';
 import {EquipmentDetail,Incident,CATEGORIES,EQUIPMENT_STATUS,SERVICE_KINDS,RESULTS,SHIFTS,URGENCIES,QUALITY_STATUS,equipmentActions,equipmentDue,statusColor} from './quality-model';
 const LABELS:Record<string,string>={Register:'ثبت شناسنامه',Edit:'اصلاح شناسنامه',Service:'ثبت سرویس / کالیبراسیون',Hold:'توقف فنی',Release:'تأیید مستقل بازگشت تجهیز',Archive:'آرشیو تجهیز',Temperature:'ثبت پایش دما',TemperatureHold:'توقف فنی ناشی از انحراف دما',IncidentReport:'گزارش خرابی / حادثه',IncidentResolve:'ثبت رفع نقص'};
-@Component({standalone:true,providers:[HemoPageScope,HemoCompanyHttp,QualityService,QualityPageAccess],imports:[DateInputComponent,HemoPickerDatePipe,HemoRelatedLinksComponent,FormsModule,RouterLink,ButtonModule,PanelModule,InputStringComponent,DropdownComponent,CheckboxComponent,InputTextModule,InputTextareaComponent,RequestStateComponent,InputNumberComponent],templateUrl:'./equipment-detail.component.html',styleUrl:'./quality-detail.css'})
+@Component({standalone:true,providers:[HemoPageScope,HemoCompanyHttp,QualityService,QualityPageAccess],imports:[BaseComponent,DateInputComponent,HemoPickerDatePipe,HemoRelatedLinksComponent,FormsModule,RouterLink,ButtonModule,PanelModule,InputStringComponent,DropdownComponent,CheckboxComponent,InputTextModule,InputTextareaComponent,RequestStateComponent,InputNumberComponent],templateUrl:'./equipment-detail.component.html',styleUrl:'./quality-detail.css'})
 export class EquipmentDetailComponent implements OnInit,OnDestroy{
  readonly pickerToJalali=pickerToJalali;
  readonly scope=inject(HemoPageScope);readonly auth=inject(QualityPageAccess);private api=inject(QualityService);private route=inject(ActivatedRoute);

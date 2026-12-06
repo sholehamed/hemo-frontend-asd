@@ -22,7 +22,7 @@ import { BloodRequestsService } from '../../core/api/blood-requests.service';
 import { RequestStateComponent } from '../../shared/components/request-state.component';
 import { BLOOD_GROUPS,fa,message,downloadCsv } from '../../shared/admission-utils';
 import { productLabel,RequestDetail,RequestPage } from '../blood-requests/blood-request-model';
-import { UnitDetail,BankAction,BANK_ACTION,UNIT_STATUS,LAB_RESULTS,ASSESSMENTS,CONCLUSIONS,SECOND_SAMPLE,availableActions,statusLabel,LabInput } from './bank-model';
+import { UnitDetail,UnitStatus,BankAction,BANK_ACTION,UNIT_STATUS,LAB_RESULTS,ASSESSMENTS,CONCLUSIONS,SECOND_SAMPLE,availableActions,statusLabel,LabInput } from './bank-model';
 import { bankDateTime,toUtc } from './bank-time';
 const emptyLab=()=>({sampleReference:'',secondSample:'',labelGroup:'',method:'',immediateSpin:'',phase37:'',ahg:'',dat:'',antibodyScreen:'',reportReference:'',conclusion:'',notes:''});
 @Component({standalone:true,providers:[HemoPageScope,HemoCompanyHttp,BloodBankService,BloodRequestsService,BankPageAccess,RequestPageAccess],imports:[DateInputComponent,HemoPickerDatePipe,HemoRelatedLinksComponent,FormsModule,RouterLink,ButtonModule,PanelModule,InputTextModule,InputTextareaComponent,BaseComponent,InputStringComponent,DropdownComponent,RequestStateComponent,InputNumberComponent],templateUrl:'./bank-unit.component.html',styleUrl:'./bank-unit.component.css'})
@@ -34,6 +34,7 @@ export class BankUnitComponent implements OnInit,OnDestroy{
  readonly busy=signal(false);readonly error=signal<string|null>(null);readonly success=signal<string|null>(null);readonly requestError=signal<string|null>(null);readonly queueBusy=signal(false);
  readonly action=signal<BankAction|null>(null);readonly actions=computed(()=>{const u=this.detail()?.unit;return u?availableActions(u,this.auth.bankCapabilities()):[];});
  readonly canLab=computed(()=>{const u=this.detail()?.unit,r=this.request();return !!u&&!!r&&r.request.status==='AwaitingBank'&&this.auth.bankCan('test')&&this.requestAccess.requestCan('bankDetail')&&!u.expired&&!u.equipmentBlocked&&!r.admissionChanged&&['Available','Reserved','Ready'].includes(u.status)&&(!u.requestGuid||u.requestGuid===r.request.guid)&&r.items.some(x=>x.productCode===u.productCode);});
+ readonly eventStatusLabel=(status:UnitStatus):string=>UNIT_STATUS[status];
  readonly actionLabels=BANK_ACTION;readonly statuses=UNIT_STATUS;readonly resultLabels=LAB_RESULTS;readonly conclusions=CONCLUSIONS;readonly sampleLabels=SECOND_SAMPLE;readonly assessmentLabels=ASSESSMENTS;readonly results=Object.entries(LAB_RESULTS);readonly conclusionOptions=Object.entries(CONCLUSIONS);readonly sampleOptions=Object.entries(SECOND_SAMPLE);
  readonly product=productLabel;readonly label=statusLabel;readonly date=bankDateTime;readonly fa=fa;readonly groups=BLOOD_GROUPS;
  readonly resultChoices=this.results.map(([value,label])=>({value,label}));

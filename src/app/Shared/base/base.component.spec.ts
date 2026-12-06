@@ -49,6 +49,15 @@ describe('BaseComponent local rows', () => {
     spyOn(base.ExternalPageChange,'emit');
     base.onPage({first:20,rows:20});
     expect(base.ExternalPageChange.emit).not.toHaveBeenCalled();
+    // Histories can contain rows without a GUID; all records and their order must remain visible.
+    fixture.componentInstance.rows = Array.from({length: 24}, (_, index) => ({guid: '', name: 'History '+index}));
+    fixture.detectChanges();
+    await fixture.whenStable();
+    fixture.detectChanges();
+    expect(el.querySelectorAll('tbody tr').length).toBe(24);
+    expect(el.querySelector('tbody tr:first-child td')?.textContent).toBe('History 0');
+    expect(el.querySelector('tbody tr:last-child td')?.textContent).toBe('History 23');
+    expect(el.querySelector('p-paginator')).toBeNull();
     fixture.componentInstance.rows = [];
     fixture.detectChanges();
     await fixture.whenStable();

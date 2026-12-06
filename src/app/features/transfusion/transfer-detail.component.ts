@@ -1,3 +1,4 @@
+import { BaseComponent } from '../../Shared/base/base.component';
 import { DateInputComponent } from '../../Shared/Components/date-input/date-input.component';
 import { HemoPickerDatePipe,pickerToJalali } from '../../shared/hemo-picker-date';
 import { HemoRelatedLinksComponent,RelatedLink } from '../../shared/components/hemo-related-links.component';
@@ -25,13 +26,14 @@ import { TransferDetail,TransferAction,VitalPhase,STATUSES,ACTIONS,PHASES,CHECKS
 import {measuredFields,measuredUtc} from './transfer-time';
 const emptyAction=()=>({unitCode:'',wristbandCode:'',notes:'',temperature:null as number|null,condition:'',receiverName:'',needleReference:'',suspectedReaction:false,volumeMl:null as number|null});
 const emptyVital=()=>({phase:'' as VitalPhase|'',systolic:null as number|null,diastolic:null as number|null,pulse:null as number|null,temperature:null as number|null,spo2:null as number|null,respiration:null as number|null,urineMl:null as number|null,rateMlPerHour:null as number|null,notes:''});
-@Component({standalone:true,providers:[HemoPageScope,HemoCompanyHttp,TransfusionService,TransferPageAccess],imports:[DateInputComponent,HemoPickerDatePipe,HemoRelatedLinksComponent,FormsModule,RouterLink,ButtonModule,PanelModule,InputTextModule,InputTextareaComponent,InputStringComponent,DropdownComponent,CheckboxComponent,RequestStateComponent,InputNumberComponent],templateUrl:'./transfer-detail.component.html',styleUrl:'./transfer-detail.component.css'})
+@Component({standalone:true,providers:[HemoPageScope,HemoCompanyHttp,TransfusionService,TransferPageAccess],imports:[BaseComponent,DateInputComponent,HemoPickerDatePipe,HemoRelatedLinksComponent,FormsModule,RouterLink,ButtonModule,PanelModule,InputTextModule,InputTextareaComponent,InputStringComponent,DropdownComponent,CheckboxComponent,RequestStateComponent,InputNumberComponent],templateUrl:'./transfer-detail.component.html',styleUrl:'./transfer-detail.component.css'})
 export class TransferDetailComponent implements OnInit,OnDestroy{
  readonly pickerToJalali=pickerToJalali;
  readonly scope=inject(HemoPageScope);readonly auth=inject(TransferPageAccess);private api=inject(TransfusionService);private route=inject(ActivatedRoute);
  private guid='';readonly detail=signal<TransferDetail|null>(null);readonly busy=signal(false);readonly saving=signal(false);readonly error=signal<string|null>(null);readonly success=signal<string|null>(null);
  readonly action=signal<TransferAction|null>(null);readonly actions=computed(()=>{const d=this.detail();return d?allowedActions(d,this.auth.transferCapabilities()):[];});
  readonly phases=computed(()=>{const d=this.detail();if(!d||!this.auth.transferCan('vital'))return [];return allowedPhases(d.transfer.status).filter(p=>!['Post1h','Post2h'].includes(p)||!!d.transfer.endedAt);});
+ readonly vitalPhaseLabel=(phase:VitalPhase):string=>PHASES[phase];
  readonly labels=STATUSES;readonly actionLabels=ACTIONS;readonly phaseLabels=PHASES;readonly checks=CHECKS;readonly color=statusClass;readonly fa=fa;readonly product=productLabel;readonly date=bankDateTime;
  readonly conditionChoices=[{value:'Acceptable',label:'منطبق طبق بررسی مستند'}];
  readonly phaseChoices=computed(()=>this.phases().map(value=>({value,label:PHASES[value]})));

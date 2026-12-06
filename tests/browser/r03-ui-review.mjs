@@ -760,6 +760,23 @@ try{
   assert.equal(await historyAlerts.locator(':scope > div').count(),4);
   await admission.getByTestId('history-alert-notes').waitFor();
   await fits(admission);await shot(admission,'admission-history-alerts-mobile');
+  scenario='r08-history-local-grid';
+  const reviewGrid=admission.getByRole('region',{name:'تاریخچه بررسی‌های پرونده',exact:true});
+  await reviewGrid.waitFor({state:'visible'});
+  scenario='r08-history-local-grid-columns';
+  assert.equal(await reviewGrid.locator('thead th').count(),4);
+  scenario='r08-history-local-grid-rows';
+  assert.equal(await reviewGrid.locator('p-paginator').count(),0);
+  assert.ok(await reviewGrid.locator('tbody tr').count()>0);
+  scenario='r08-history-local-grid-print-width';
+  await admission.emulateMedia({media:'print'});
+  try {
+    assert.equal(await reviewGrid.locator('table').evaluate(e=>getComputedStyle(e).minWidth),'0px');
+    scenario='r08-history-local-grid-print-overflow';
+    assert.equal(await reviewGrid.evaluate(e=>getComputedStyle(e).overflowX),'visible');
+    assert.equal(await reviewGrid.locator('.p-datatable-table-container').evaluate(e=>getComputedStyle(e).overflowX),'visible');
+  } finally { await admission.emulateMedia({media:'screen'}); }
+  console.log('PASS R08 local history grid and print width');
   console.log('PASS admission history separates four alert states and notes');
 
   scenario='nurse-request-active-admission';
