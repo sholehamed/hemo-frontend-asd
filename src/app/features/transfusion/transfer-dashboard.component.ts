@@ -10,10 +10,11 @@ import { RequestStateComponent } from '../../shared/components/request-state.com
 import { fa,message,downloadCsv } from '../../shared/admission-utils';
 import { bankDateTime } from '../blood-bank/bank-time';
 import { TransferRow,TransferStats,STATUSES,statusClass } from './transfer-model';
-@Component({standalone:true,providers:[HemoPageScope,HemoCompanyHttp,TransfusionService,TransferPageAccess],imports:[RouterLink,ButtonModule,RequestStateComponent],templateUrl:'./transfer-dashboard.component.html'})
+import { BaseComponent } from '../../Shared/base/base.component';
+@Component({standalone:true,providers:[HemoPageScope,HemoCompanyHttp,TransfusionService,TransferPageAccess],imports:[BaseComponent,RouterLink,ButtonModule,RequestStateComponent],templateUrl:'./transfer-dashboard.component.html'})
 export class TransferDashboardComponent implements OnInit,OnDestroy{
  readonly scope=inject(HemoPageScope);readonly auth=inject(TransferPageAccess);private api=inject(TransfusionService);readonly stats=signal<TransferStats|null>(null);readonly recent=signal<TransferRow[]>([]);readonly busy=signal(false);readonly error=signal<string|null>(null);readonly recentError=signal<string|null>(null);
- readonly fa=fa;readonly statuses=STATUSES;readonly color=statusClass;readonly date=bankDateTime;
+ readonly fa=fa;readonly statuses=STATUSES;readonly rowStatusLabel=(status:TransferRow['status']):string=>STATUSES[status];readonly color=statusClass;readonly date=bankDateTime;
  private seq=0;
  private current(seq:number){return this.scope.isCurrent()&&seq===this.seq;}
  async ngOnInit(){await this.auth.load();if(this.scope.isCurrent())await this.load();}
