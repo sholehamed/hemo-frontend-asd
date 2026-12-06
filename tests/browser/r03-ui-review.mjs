@@ -193,14 +193,37 @@ try{
   await fits(admission);await shot(admission,'admission-list-mobile');
   await admission.setViewportSize({width:1440,height:960});
   await fits(admission);await shot(admission,'admission-list-desktop');
-  scenario='r08-grid-dark-style';
+  scenario='r08-grid-dark-toggle';
   await admission.locator('.layout-config-menu > button').first().click();
   await admission.locator('html.app-dark').waitFor({state:'attached'});
+  // LayoutService changes the root class inside startViewTransition; PrimeNG also
+  // transitions cell colors. Wait for the actual computed result, not just the class.
+  scenario='r08-grid-dark-colors';
+  const r08GridColorSelector='.company-admission-pilot app-base .p-datatable-table thead th';
+  async function r08WaitGridColors(background,color){
+    try{
+      await admission.waitForFunction(({selector,background,color})=>{
+        const element=document.querySelector(selector);
+        if(!element)return false;
+        const style=getComputedStyle(element);
+        return style.backgroundColor===background&&style.color===color;
+      },{selector:r08GridColorSelector,background,color},{timeout:5000});
+    }catch{
+      // Only fixed visual CSS properties, never patient data or raw DOM.
+      const colors=await r08ListHeader.evaluate(e=>{const s=getComputedStyle(e);return [s.backgroundColor,s.color];});
+      scenario+='-bg'+colors[0].replace(/[^0-9]/g,'-')+'-fg'+colors[1].replace(/[^0-9]/g,'-');
+      throw new Error('Grid colors did not settle');
+    }
+  }
+  await r08WaitGridColors('rgb(24, 34, 47)','rgb(231, 238, 247)');
   assert.equal(await r08ListHeader.evaluate(e=>getComputedStyle(e).backgroundColor),'rgb(24, 34, 47)');
   assert.equal(await r08ListHeader.evaluate(e=>getComputedStyle(e).color),'rgb(231, 238, 247)');
+  scenario='r08-grid-dark-layout';
   await fits(admission);await shot(admission,'admission-list-desktop-dark');
+  scenario='r08-grid-light-restore';
   await admission.locator('.layout-config-menu > button').first().click();
   await admission.locator('html.app-dark').waitFor({state:'detached'});
+  await r08WaitGridColors('rgb(245, 247, 250)','rgb(38, 51, 71)');
   console.log('PASS HEMO grid light and dark styling and mobile scroll');
   console.log('PASS table scroll contained within mobile layout');
   scenario='print-wristband-fixture-search';
