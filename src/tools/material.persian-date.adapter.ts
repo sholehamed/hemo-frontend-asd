@@ -121,7 +121,17 @@ export class MaterialPersianDateAdapter extends DateAdapter<jalaliMoment.Moment>
     if (typeof value === 'string') {
       const normalized = value.replace(/[۰-۹]/g, ch => String(ch.charCodeAt(0) - 1776))
         .replace(/[٠-٩]/g, ch => String(ch.charCodeAt(0) - 1632));
-      date = jalaliMoment(normalized, parseFormat, 'en', true).startOf('day');
+      // moment-jalaali can normalize an overflowing Persian day even in strict mode.
+      // Compare the original input with the resulting calendar date in the same format.
+      // Try each accepted format independently so an invalid normalization cannot win.
+      const formats = Array.isArray(parseFormat) ? parseFormat : [parseFormat];
+      for (const format of formats) {
+        const candidate = jalaliMoment(normalized, format, 'en', true).startOf('day');
+        if (candidate.isValid() && candidate.format(format) === normalized) {
+          return candidate.locale('fa');
+        }
+      }
+      return null;
     } else if (jalaliMoment.isMoment(value)) {
       date = value.clone().startOf('day');
     } else if (value instanceof Date) {

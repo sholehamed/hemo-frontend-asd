@@ -27,4 +27,17 @@ describe('Shared Persian date adapter calendar days',()=>{
     const next=adapter.addCalendarDays(adapter.createDate(1404,11,29),1);
     expect([adapter.getYear(next),adapter.getMonth(next),adapter.getDate(next)]).toEqual([1405,0,1]);
   });
+  it('round-trips valid dates in each accepted format without accepting overflow',()=>{
+    for(const value of ['1403/12/30','1404/12/29','1405/06/31','1405/07/30','١٤٠٥/٠٧/٣٠']){
+      const parsed=adapter.parse(value,'jYYYY/jMM/jDD');
+      expect(parsed).withContext(value).not.toBeNull();
+      if(parsed)expect(jalaliToIso(pickerToJalali(parsed))).toBe(jalaliToIso(value));
+    }
+    const formats=['jYYYY/jMM/jDD','jYYYY/jM/jD'];
+    const parsed=adapter.parse('1405/7/3',formats);
+    expect(parsed).not.toBeNull();
+    if(parsed)expect([adapter.getYear(parsed),adapter.getMonth(parsed),adapter.getDate(parsed)]).toEqual([1405,6,3]);
+    for(const value of ['1404/12/30','1405/7/31','1405/13/01','1405/00/01','1405/01/00'])
+      expect(adapter.parse(value,formats)).withContext(value).toBeNull();
+  });
 });
