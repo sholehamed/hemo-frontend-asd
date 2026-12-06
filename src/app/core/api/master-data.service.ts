@@ -8,7 +8,7 @@ export interface PhysicianCapabilities{physicianList:boolean;physicianCandidates
 export type CareKind='Ward'|'Room'|'Bed';
 export type CareListKind=CareKind|'Facility';
 export interface CareLocationRow {guid:string;name:string;parentGuid:string|null;parentName:string|null;active:boolean;selectable:boolean;version:string;code?:string|null}
-export interface CareBedChoice {bedGuid:string;bedNumber:string;roomGuid:string;roomName:string;wardGuid:string;ward:string}
+export interface CareBedChoice {bedGuid:string;bedNumber:string;roomGuid:string;roomName:string;wardGuid:string;ward:string;wardCode?:string|null}
 export interface CareParentChoice {guid:string;name:string}
 export interface CareBedLookupPage extends PhysicianPage<CareBedChoice>{facilityName?:string|null;wards?:CareParentChoice[]|null;rooms?:CareParentChoice[]|null}
 export interface CareChoice {guid:string;label:string;bed?:CareBedChoice}

@@ -29,7 +29,7 @@
     </p-panel>
     <p-panel header="۲. اطلاعات پرونده و بستری">
       <div class="grid grid-cols-12 gap-4">
-        <div class="col-span-12 md:col-span-6 lg:col-span-4 xl:col-span-3"><app-input-string data-testid="admission-hisNumber" [Label]="'شماره پرونده بالینی (HIS No)'" [Required]="true" [Direction]="'ltr'" [maxlength]="64" [Placeholder]="'شماره پرونده بالینی (HIS No)'" [Submitted]="form.controls.hisNumber.touched" [Data]="form.controls.hisNumber.value" (DataValueChange)="setText('hisNumber',$event)"/></div>
+        <div class="col-span-12 md:col-span-6 lg:col-span-4 xl:col-span-3"><app-input-string data-testid="admission-hisNumber" [Label]="'شماره پرونده بالینی'" [Required]="!automaticCaseNumber()" [ReadOnly]="automaticCaseNumber()" [Direction]="'ltr'" [maxlength]="64" [Placeholder]="automaticCaseNumber()?'پس از ثبت تولید می‌شود':'شماره پرونده بالینی'" [Submitted]="form.controls.hisNumber.touched" [Data]="form.controls.hisNumber.value" (DataValueChange)="setText('hisNumber',$event)"/>@if(automaticCaseNumber()){<small data-testid="automatic-case-number">شماره پرونده پس از ثبت توسط سرور تولید می‌شود.</small>}@else{<small>برای تولید خودکار، تخت مربوط به بخش دارای کد را انتخاب کنید. در غیر این صورت شماره دستی لازم است.</small>}</div>
         <div class="col-span-12 md:col-span-6 lg:col-span-4 xl:col-span-3"><app-input-string data-testid="admission-ward" [Label]="'بخش بستری'" [Required]="true" [Direction]="'rtl'" [maxlength]="100" [Placeholder]="'بخش بستری'" [Submitted]="form.controls.ward.touched" [Data]="form.controls.ward.value" (DataValueChange)="setText('ward',$event)"/></div>
         <div class="col-span-12 md:col-span-6 lg:col-span-4 xl:col-span-3"><app-input-string data-testid="admission-bedNumber" [Label]="'شماره اتاق و تخت'" [Required]="true" [Direction]="'rtl'" [maxlength]="64" [Placeholder]="'شماره اتاق و تخت'" [Submitted]="form.controls.bedNumber.touched" [Data]="form.controls.bedNumber.value" (DataValueChange)="setText('bedNumber',$event)"/></div>
         @if(auth.can('careBedLookup')){<div class="col-span-12"><app-care-location-picker mode="lookup" [disabled]="busy()||lookupBusy()" (picked)="pickBed($event)"/>@if(bedGuid()){<small class="muted">اتاق: {{roomName()}} — تخت از فهرست مرکز انتخاب شده است.</small>}@else{<small class="muted">ورود دستی محل بستری برای سازگاری با پرونده‌های قبلی مجاز است.</small>}</div>}
@@ -59,7 +59,7 @@
       <p-panel header="پیش‌نمایش مچ‌بند — بدون بارکد معتبر">
         <div class="grid grid-cols-12 gap-4">
           <div class="col-span-12 md:col-span-6 lg:col-span-4 xl:col-span-3"><label>بیمار</label><div>{{form.controls.firstName.value||'—'}} {{form.controls.lastName.value||'—'}}</div></div>
-          <div class="col-span-12 md:col-span-6 lg:col-span-4 xl:col-span-3"><label>شماره پرونده</label><div>{{form.controls.hisNumber.value||'—'}}</div></div>
+          <div class="col-span-12 md:col-span-6 lg:col-span-4 xl:col-span-3"><label>شماره پرونده</label><div>{{automaticCaseNumber()?'پس از ثبت صادر می‌شود':form.controls.hisNumber.value||'—'}}</div></div>
           <div class="col-span-12 md:col-span-6 lg:col-span-4 xl:col-span-3"><label>تاریخ تولد</label><div>{{form.controls.birthDate.value||'—'}}</div></div>
           <div class="col-span-12 md:col-span-6 lg:col-span-4 xl:col-span-3"><label>بخش</label><div>{{form.controls.ward.value||'—'}}</div></div>
         </div><p class="text-muted-color mb-0 mt-3">بارکد واقعی پس از ذخیره پرونده از سرور صادر و قابل چاپ است.</p>

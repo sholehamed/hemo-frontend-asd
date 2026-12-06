@@ -333,9 +333,10 @@ try{
     const stage=scenario;
     const combo=master.getByTestId('care-location-kind').getByRole('combobox');
     scenario=stage+'-dropdown-ready';
-    // Wait for the previous list to finish and for PrimeNG's closing overlay.
-    await master.getByRole('button',{name:'جستجو',exact:true}).click({trial:true});
-    await master.getByRole('listbox').waitFor({state:'hidden'});
+    // Wait for the page state, not for unrelated listboxes or a trial click.
+    const results=master.getByTestId('care-location-results');
+    await results.locator('xpath=self::*[@aria-busy="false"]').waitFor({state:'visible'});
+    if(await combo.getAttribute('aria-expanded')==='true')await combo.press('Escape');
     await combo.click();
     scenario=stage+'-option-ready';
     const option=master.getByRole('option',{name:label,exact:true});
@@ -347,11 +348,15 @@ try{
       option.click()
     ]);
     assert.equal(response.status(),200);
-    scenario=stage+'-render';
+    scenario=stage+'-render-results';
     const result=await response.json();
-    await master.getByRole('listbox').waitFor({state:'hidden'});
-    await master.getByRole('heading',{name:'فهرست '+label,exact:true}).waitFor({state:'visible'});
-    await master.getByRole('button',{name:'جستجو',exact:true}).click({trial:true});
+    const rendered=master.locator('[data-testid="care-location-results"][data-care-kind="'+value+'"][aria-busy="false"]');
+    await rendered.waitFor({state:'visible'});
+    scenario=stage+'-render-heading';
+    await rendered.getByRole('heading',{name:'فهرست '+label,exact:true}).waitFor({state:'visible'});
+    // If the actual dropdown is still open, dismiss it with the keyboard as a user would.
+    scenario=stage+'-close-overlay';
+    if(await combo.getAttribute('aria-expanded')==='true')await combo.press('Escape');
     scenario=stage;
     return result;
   }
@@ -470,6 +475,52 @@ try{
   await locationHistory.locator('app-base tr').filter({hasText:renamedBed}).waitFor();
   await fits(admission);await shot(admission,'admission-location-history-mobile');
   console.log('PASS R05 persisted bed linkage and location history');
+  scenario='r07-auto-case-open';
+  const autoAdmission=await open('hemo.admission',1440);
+  await autoAdmission.goto(base+'/admission/new');await scoped(autoAdmission);
+  await autoAdmission.getByRole('button',{name:'ثبت بیمار مجهول‌الهویه'}).click();
+  await autoAdmission.getByTestId('admission-physician').locator('input').fill('Fixture physician');
+  const autoCare=autoAdmission.locator('app-care-location-picker');
+  const [autoCareResponse]=await Promise.all([
+    careResponse(autoAdmission,'CareBedLookup'),
+    autoCare.getByRole('button',{name:'انتخاب محل بستری',exact:true}).click()
+  ]);
+  assert.equal(autoCareResponse.status(),200);
+  assert.ok((await autoCareResponse.json()).data.some(x=>x.bedGuid===bedGuid&&x.wardCode==='DEMO01'));
+  await autoCare.getByTestId('care-bed').getByRole('combobox').click();
+  await autoAdmission.getByRole('option').filter({hasText:renamedBed}).click();
+  await autoCare.getByRole('button',{name:'تأیید انتخاب',exact:true}).click();
+  scenario='r07-auto-case-readonly';
+  await autoAdmission.getByTestId('automatic-case-number').waitFor();
+  const autoNumberField=autoAdmission.getByTestId('admission-hisNumber').locator('input');
+  assert.equal(await autoNumberField.inputValue(),'');
+  assert.equal(await autoNumberField.isDisabled(),true);
+  const autoType=autoAdmission.getByTestId('admission-type-picker');
+  const [autoTypeResponse]=await Promise.all([
+    careResponse(autoAdmission,'AdmissionTypeLookup'),
+    autoType.getByRole('button',{name:'انتخاب نوع پذیرش',exact:true}).click()
+  ]);
+  assert.equal(autoTypeResponse.status(),200);
+  await autoType.locator('app-dropdown').getByRole('combobox').click();
+  await autoAdmission.getByRole('option',{name:'بستری',exact:true}).click();
+  await autoType.getByRole('button',{name:'تأیید انتخاب',exact:true}).click();
+  scenario='r07-auto-case-submit';
+  const [autoCreated]=await Promise.all([
+    autoAdmission.waitForResponse(r=>new URL(r.url()).pathname==='/Identity/PatientAdmission'&&r.request().method()==='POST'),
+    autoAdmission.getByRole('button',{name:'ثبت نهایی پرونده و پذیرش'}).click()
+  ]);
+  assert.equal(autoCreated.status(),201);
+  assert.equal(autoCreated.request().postDataJSON().hisNumber,'');
+  assert.equal(autoCreated.request().postDataJSON().bedGuid,bedGuid);
+  const autoCaseId=await autoCreated.json();
+  await autoAdmission.waitForURL('**/admission/detail/'+autoCaseId+'?created=1');
+  scenario='r07-auto-case-persisted';
+  const autoIdentifier=autoAdmission.locator('.admission-identifier');
+  await autoIdentifier.waitFor({state:'visible'});
+  assert.match((await autoIdentifier.textContent()).trim(),/^[1-9][0-9]*-DEMO01-1[0-9]{3}-[0-9]{6}$/);
+  assert.ok((await autoIdentifier.textContent()).trim().startsWith(facilityRow.code+'-'));
+  await shot(autoAdmission,'generated-clinical-case-number');
+  console.log('PASS server-generated clinical case number in admission and detail');
   scenario='r05-care-viewer-history';
   await viewer.goto(base+'/admission/detail/'+fixture.id);
   const viewerHistory=viewer.locator('app-admission-location-history');
