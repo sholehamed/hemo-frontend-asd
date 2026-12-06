@@ -6,7 +6,7 @@ import {ActivatedRoute,Router,RouterLink} from '@angular/router';
 import {ButtonModule} from 'primeng/button';
 import {PanelModule} from 'primeng/panel';
 import {InputTextModule} from 'primeng/inputtext';
-import {TextareaModule} from 'primeng/textarea';
+import {InputTextareaComponent} from '../../Shared/Components/input-textarea/input-textarea.component';
 import {InputStringComponent} from '../../Shared/Components/input-string/input-string.component';
 import {InputNumberComponent} from '../../Shared/Components/input-number/input-number.component';
 import {DropdownComponent} from '../../Shared/Components/dropdown/dropdown.component';
@@ -22,7 +22,7 @@ import {BankPage} from '../blood-bank/bank-model';
 import {bankDateTime,localFields,toUtc} from '../blood-bank/bank-time';
 import {QualityKind,QualityRow,KINDS,QUALITY_STATUS,key,statusColor} from './quality-model';
 import {HEADERS,blank,payload,fieldChoices} from './quality-fields';
-@Component({standalone:true,providers:[HemoPageScope,HemoCompanyHttp,QualityService,QualityPageAccess],imports:[DateInputComponent,HemoPickerDatePipe,FormsModule,RouterLink,ButtonModule,PanelModule,InputTextModule,TextareaModule,InputStringComponent,DropdownComponent,CheckboxComponent,BaseComponent,RequestStateComponent,InputNumberComponent],templateUrl:'./quality-list.component.html'})
+@Component({standalone:true,providers:[HemoPageScope,HemoCompanyHttp,QualityService,QualityPageAccess],imports:[DateInputComponent,HemoPickerDatePipe,FormsModule,RouterLink,ButtonModule,PanelModule,InputTextModule,InputTextareaComponent,InputStringComponent,DropdownComponent,CheckboxComponent,BaseComponent,RequestStateComponent,InputNumberComponent],templateUrl:'./quality-list.component.html'})
 export class QualityListComponent implements OnInit,OnDestroy{
  readonly pickerToJalali=pickerToJalali;readonly fieldChoices=fieldChoices;
  readonly statusChoices=[{value:'',label:'همه'},{value:'Draft',label:'پیش‌نویس'},{value:'Submitted',label:'در انتظار بازبینی'},{value:'Approved',label:'تأیید ثبت‌شده'},{value:'Closed',label:'بسته‌شده'}];

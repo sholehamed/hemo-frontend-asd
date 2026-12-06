@@ -10,7 +10,7 @@ import {InputNumberComponent} from '../../Shared/Components/input-number/input-n
 import {DropdownComponent} from '../../Shared/Components/dropdown/dropdown.component';
 import {CheckboxComponent} from '../../Shared/Components/checkbox/checkbox.component';
 import {InputTextModule} from 'primeng/inputtext';
-import {TextareaModule} from 'primeng/textarea';
+import {InputTextareaComponent} from '../../Shared/Components/input-textarea/input-textarea.component';
 import {HemoPageScope} from '../../core/hemo/hemo-page-scope';
 import {HemoCompanyHttp} from '../../core/api/hemo-company-http';
 import {QualityPageAccess} from './quality-page-access';
@@ -24,7 +24,7 @@ import {measuredFields,measuredUtc} from '../transfusion/transfer-time';
 import {ASSESSMENTS} from '../blood-bank/bank-model';
 import {EquipmentDetail,Incident,CATEGORIES,EQUIPMENT_STATUS,SERVICE_KINDS,RESULTS,SHIFTS,URGENCIES,QUALITY_STATUS,equipmentActions,equipmentDue,statusColor} from './quality-model';
 const LABELS:Record<string,string>={Register:'ثبت شناسنامه',Edit:'اصلاح شناسنامه',Service:'ثبت سرویس / کالیبراسیون',Hold:'توقف فنی',Release:'تأیید مستقل بازگشت تجهیز',Archive:'آرشیو تجهیز',Temperature:'ثبت پایش دما',TemperatureHold:'توقف فنی ناشی از انحراف دما',IncidentReport:'گزارش خرابی / حادثه',IncidentResolve:'ثبت رفع نقص'};
-@Component({standalone:true,providers:[HemoPageScope,HemoCompanyHttp,QualityService,QualityPageAccess],imports:[DateInputComponent,HemoPickerDatePipe,HemoRelatedLinksComponent,FormsModule,RouterLink,ButtonModule,PanelModule,InputStringComponent,DropdownComponent,CheckboxComponent,InputTextModule,TextareaModule,RequestStateComponent,InputNumberComponent],templateUrl:'./equipment-detail.component.html',styleUrl:'./quality-detail.css'})
+@Component({standalone:true,providers:[HemoPageScope,HemoCompanyHttp,QualityService,QualityPageAccess],imports:[DateInputComponent,HemoPickerDatePipe,HemoRelatedLinksComponent,FormsModule,RouterLink,ButtonModule,PanelModule,InputStringComponent,DropdownComponent,CheckboxComponent,InputTextModule,InputTextareaComponent,RequestStateComponent,InputNumberComponent],templateUrl:'./equipment-detail.component.html',styleUrl:'./quality-detail.css'})
 export class EquipmentDetailComponent implements OnInit,OnDestroy{
  readonly pickerToJalali=pickerToJalali;
  readonly scope=inject(HemoPageScope);readonly auth=inject(QualityPageAccess);private api=inject(QualityService);private route=inject(ActivatedRoute);
