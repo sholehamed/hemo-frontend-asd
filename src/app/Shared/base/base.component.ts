@@ -62,6 +62,14 @@ export class BaseComponent {
     @Input() ExternalLoading = false;
     @Input() ExternalPageSize = 20;
     @Output() ExternalPageChange = new EventEmitter<number>();
+    // Local rows are already authorized and loaded by the caller. Never issue HTTP or page them.
+    @Input() LocalRows: readonly any[] | null = null;
+    @Input() LocalColumnCount = 1;
+    @Input() LocalMinWidth = '32rem';
+    @Input() LocalEmptyMessage = 'اطلاعات یافت نشد';
+    @Input() LocalLabel = '';
+    get isLocal(): boolean { return this.LocalRows !== null; }
+    get tableRows(): any[] { return this.isLocal ? this.LocalRows as any[] : this.displayedPage.data; }
     get displayedPage(): PaginatedList { return this.ExternalPaging ? (this.ExternalPage ?? this.emptyPage) : this.PaginatedList; }
     private readonly emptyPage = new PaginatedList();
 
@@ -79,7 +87,7 @@ export class BaseComponent {
     }
 
     LoadData() {
-        if (this.ExternalPaging) return;
+        if (this.isLocal || this.ExternalPaging) return;
 
         let objectKeys = Object.keys(this.Params);
         objectKeys.forEach((val) => {
@@ -100,7 +108,7 @@ export class BaseComponent {
     }
 
     onFilter(a: any) {
-        if (this.ExternalPaging) return;
+        if (this.isLocal || this.ExternalPaging) return;
 
         this.PageFilter.filters = []
         let objectKeys = Object.keys(a.filters);
@@ -121,11 +129,11 @@ export class BaseComponent {
         this.LoadData();
     }
     onLazyLoad(a: any) {
-        if (this.ExternalPaging) return;
+        if (this.isLocal || this.ExternalPaging) return;
         a.forceUpdate();
     }
     onSort(a: any) {
-        if (this.ExternalPaging) return;
+        if (this.isLocal || this.ExternalPaging) return;
 
         this.PageFilter.sortBy = a.field;
         this.PageFilter.isDescending = (a.order == 1) ? false : true;
@@ -133,6 +141,7 @@ export class BaseComponent {
         this.LoadData();
     }
     onPage(a: any) {
+        if (this.isLocal) return;
         if (this.ExternalPaging) {
             const page = Math.floor(a.first / this.ExternalPageSize) + 1;
             if (!this.ExternalLoading && page !== this.displayedPage.pageNumber) this.ExternalPageChange.emit(page);

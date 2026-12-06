@@ -1,0 +1,4 @@
+
+.base-local-scroll { max-width: 100%; min-width: 0; overflow-x: auto; }
+.base-local-scroll:focus-visible { outline: 2px solid var(--p-primary-color, currentColor); outline-offset: -2px; }
+@media print { .base-local-scroll { overflow: visible; } }
