@@ -470,6 +470,52 @@ try{
   await locationHistory.locator('app-base tr').filter({hasText:renamedBed}).waitFor();
   await fits(admission);await shot(admission,'admission-location-history-mobile');
   console.log('PASS R05 persisted bed linkage and location history');
+  scenario='r07-auto-case-open';
+  const autoAdmission=await open('hemo.admission',1440);
+  await autoAdmission.goto(base+'/admission/new');await scoped(autoAdmission);
+  await autoAdmission.getByRole('button',{name:'ثبت بیمار مجهول‌الهویه'}).click();
+  await autoAdmission.getByTestId('admission-physician').locator('input').fill('Fixture physician');
+  const autoCare=autoAdmission.locator('app-care-location-picker');
+  const [autoCareResponse]=await Promise.all([
+    careResponse(autoAdmission,'CareBedLookup'),
+    autoCare.getByRole('button',{name:'انتخاب محل بستری',exact:true}).click()
+  ]);
+  assert.equal(autoCareResponse.status(),200);
+  assert.ok((await autoCareResponse.json()).data.some(x=>x.bedGuid===bedGuid&&x.wardCode==='DEMO01'));
+  await autoCare.getByTestId('care-bed').getByRole('combobox').click();
+  await autoAdmission.getByRole('option').filter({hasText:renamedBed}).click();
+  await autoCare.getByRole('button',{name:'تأیید انتخاب',exact:true}).click();
+  scenario='r07-auto-case-readonly';
+  await autoAdmission.getByTestId('automatic-case-number').waitFor();
+  const autoNumberField=autoAdmission.getByTestId('admission-hisNumber').locator('input');
+  assert.equal(await autoNumberField.inputValue(),'');
+  assert.equal(await autoNumberField.isDisabled(),true);
+  const autoType=autoAdmission.getByTestId('admission-type-picker');
+  const [autoTypeResponse]=await Promise.all([
+    careResponse(autoAdmission,'AdmissionTypeLookup'),
+    autoType.getByRole('button',{name:'انتخاب نوع پذیرش',exact:true}).click()
+  ]);
+  assert.equal(autoTypeResponse.status(),200);
+  await autoType.locator('app-dropdown').getByRole('combobox').click();
+  await autoAdmission.getByRole('option',{name:'بستری',exact:true}).click();
+  await autoType.getByRole('button',{name:'تأیید انتخاب',exact:true}).click();
+  scenario='r07-auto-case-submit';
+  const [autoCreated]=await Promise.all([
+    autoAdmission.waitForResponse(r=>new URL(r.url()).pathname==='/Identity/PatientAdmission'&&r.request().method()==='POST'),
+    autoAdmission.getByRole('button',{name:'ثبت نهایی پرونده و پذیرش'}).click()
+  ]);
+  assert.equal(autoCreated.status(),201);
+  assert.equal(autoCreated.request().postDataJSON().hisNumber,'');
+  assert.equal(autoCreated.request().postDataJSON().bedGuid,bedGuid);
+  const autoCaseId=await autoCreated.json();
+  await autoAdmission.waitForURL('**/admission/detail/'+autoCaseId+'?created=1');
+  scenario='r07-auto-case-persisted';
+  const autoIdentifier=autoAdmission.locator('.admission-identifier');
+  await autoIdentifier.waitFor({state:'visible'});
+  assert.match((await autoIdentifier.textContent()).trim(),/^[1-9][0-9]*-DEMO01-1[0-9]{3}-[0-9]{6}$/);
+  assert.ok((await autoIdentifier.textContent()).trim().startsWith(facilityRow.code+'-'));
+  await shot(autoAdmission,'generated-clinical-case-number');
+  console.log('PASS server-generated clinical case number in admission and detail');
   scenario='r05-care-viewer-history';
   await viewer.goto(base+'/admission/detail/'+fixture.id);
   const viewerHistory=viewer.locator('app-admission-location-history');
