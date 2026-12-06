@@ -330,11 +330,30 @@ try{
   await master.setViewportSize({width:390,height:900});await fits(master);await shot(master,'care-location-management-mobile');
   await master.setViewportSize({width:1440,height:960});
   async function kind(label,value){
-    const changed=careResponse(master,'CareLocationList','POST',b=>b?.kind===value);
-    await master.getByTestId('care-location-kind').getByRole('combobox').click();
-    await master.getByRole('option',{name:label,exact:true}).click();
-    const response=await changed;assert.equal(response.status(),200);
-    return response.json();
+    const stage=scenario;
+    const combo=master.getByTestId('care-location-kind').getByRole('combobox');
+    scenario=stage+'-dropdown-ready';
+    // Wait for the previous list to finish and for PrimeNG's closing overlay.
+    await master.getByRole('button',{name:'جستجو',exact:true}).click({trial:true});
+    await master.getByRole('listbox').waitFor({state:'hidden'});
+    await combo.click();
+    scenario=stage+'-option-ready';
+    const option=master.getByRole('option',{name:label,exact:true});
+    await option.waitFor({state:'visible'});
+    scenario=stage+'-lookup';
+    // Attach both rejection handlers immediately so closing a page cannot mask a click failure.
+    const [response]=await Promise.all([
+      careResponse(master,'CareLocationList','POST',b=>b?.kind===value),
+      option.click()
+    ]);
+    assert.equal(response.status(),200);
+    scenario=stage+'-render';
+    const result=await response.json();
+    await master.getByRole('listbox').waitFor({state:'hidden'});
+    await master.getByRole('heading',{name:'فهرست '+label,exact:true}).waitFor({state:'visible'});
+    await master.getByRole('button',{name:'جستجو',exact:true}).click({trial:true});
+    scenario=stage;
+    return result;
   }
   async function createLocation(kindLabel,kindValue,parentKind,parentLabel,parentGuid,name){
     await master.getByRole('button',{name:'ثبت '+kindLabel,exact:true}).click();
@@ -367,9 +386,13 @@ try{
   await master.locator('app-base tr').filter({hasText:facilityRow.name}).waitFor();
   assert.equal(await master.getByRole('button',{name:'ویرایش',exact:true}).count(),0);
   scenario='r07-ward-code';
-  await kind('بخش','Ward');
+  const wardCodePage=await kind('بخش','Ward');
+  scenario='r07-ward-code-http';
+  assert.equal(wardCodePage.data.find(x=>x.guid===ward.guid)?.code,'DEMO01');
+  scenario='r07-ward-code-editor';
   await master.locator('app-base tr').filter({hasText:ward.name}).getByRole('button',{name:'ویرایش',exact:true}).click();
   const wardCodeField=master.getByTestId('care-ward-code').locator('input');
+  await wardCodeField.waitFor({state:'visible'});
   assert.equal(await wardCodeField.inputValue(),'DEMO01');
   assert.equal(await wardCodeField.evaluate(e=>e.readOnly||e.disabled),true);
   await master.getByRole('button',{name:'انصراف',exact:true}).click();
