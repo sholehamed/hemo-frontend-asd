@@ -1,10 +1,20 @@
+@if(Native){
+<div class="flex flex-col gap-2">
+    <label [attr.for]="Name" [class]="(Submitted&&NativeInput.invalid)?'error':''">{{Label}} <span *ngIf="Required&&!ReadOnly" class="RequiredStar">*</span></label>
+    <input pInputText type="number" [id]="Name" [name]="FieldName||Name" [attr.name]="FieldName||Name" [attr.aria-label]="AriaLabel||Label" [dir]="Direction"
+        [placeholder]="Placeholder" [disabled]="ReadOnly" [required]="Required" [min]="Min" [max]="Max" [attr.step]="Step"
+        #NativeInput="ngModel" [ngModelOptions]="{standalone:Standalone}" [ngModel]="Data" (ngModelChange)="OnDataValueChange($event)"
+        [class]="(Submitted&&NativeInput.invalid)?'ng-invalid ng-dirty':''">
+    <span class="error" *ngIf="Submitted&&NativeInput.errors?.['required']">{{Label}} اجباری می باشد.</span>
+</div>
+}@else{
 
 <div class="flex flex-col gap-2">
     <label *ngIf="Label!=null&&Label!=''" [class]="(Submitted&&Input.invalid)?'error':''">{{Label}} <span *ngIf="Required==true&&ReadOnly==false" class="RequiredStar">*</span> </label>
 
     <p-inputNumber
         [dir]="Direction" (ngModelChange)="OnDataValueChange($event)"
-        #Input="ngModel" ngModel [minlength]="minlength" [maxlength]="maxlength" [name]="Name"
+        #Input="ngModel" ngModel [minlength]="minlength" [maxlength]="maxlength" [name]="FieldName||Name" [ngModelOptions]="{standalone:Standalone}"
         [class]="(Submitted==true&&Input.invalid)?'ng-invalid ng-dirty':''"
 
         [placeholder]="Placeholder" [disabled]="ReadOnly" [(ngModel)]="Data" mode="decimal" [required]="Required" [inputId]="Name" [useGrouping]="useGrouping"> </p-inputNumber>
@@ -16,3 +26,5 @@
 
 
 
+
+}
