@@ -64,6 +64,15 @@ describe('R02 company request forms',()=>{
    expect(f.nativeElement.querySelector('.line-item')).not.toBeNull();
    f.destroy();
  });
+ it('lets a nurse add a general-request product and preserves it when returning from review',async()=>{
+   const {f,c}=await start({detail:true,nurseCreate:true});await select(c);
+   c.next();expect(c.step()).toBe(2);expect(c.draft.items).toEqual([]);
+   c.addLine();expect(c.draft.items.length).toBe(1);
+   c.draft.items[0].quantity=2;
+   c.next();expect(c.step()).toBe(3);c.back();expect(c.step()).toBe(2);
+   f.detectChanges();expect(f.nativeElement.querySelector('.line-item')).not.toBeNull();
+   expect(c.draft.items[0].quantity).toBe(2);f.destroy();
+ });
  it('creates a nurse draft via the company transport and opens its detail',async()=>{
    const {f,c}=await start({detail:true,nurseCreate:true});await select(c);
    const nav=spyOn(TestBed.inject(Router),'navigate').and.resolveTo(true);

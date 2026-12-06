@@ -15,7 +15,17 @@
 }
 @if(kind==='History'){
 <section class="panel"><h2>سوابق ثبت‌شده در همین مرکز</h2><div class="detail-grid"><div><small>گروه خونی ثبت‌شده</small>{{p.bloodGroup||'ثبت نشده'}}</div><div><small>سابقه انتقال خون</small>{{label(p.transfusionHistory)}}</div><div><small>آخرین بررسی</small>{{date(p.historyReviewedAt)||'بررسی نشده'}}</div></div>
-<div class="notice" [class.warn]="p.allergy||p.alloantibody||p.transfusionHistory==='Reaction'"><strong>هشدارهای ثبت‌شده</strong><span>آلرژی: {{p.allergy?'گزارش شده':'علامت نخورده'}} | آنتی‌بادی: {{p.alloantibody?'گزارش شده':'علامت نخورده'}}</span><span>کم‌لوکوسیت: {{p.leukoreduced?'ثبت شده':'علامت نخورده'}} | اشعه‌دیدگی: {{p.irradiated?'ثبت شده':'علامت نخورده'}}</span><span>{{p.notes||'توضیحی ثبت نشده است.'}}</span></div>
+<div class="notice" [class.warn]="p.allergy||p.alloantibody||p.leukoreduced||p.irradiated||p.transfusionHistory==='Reaction'">
+  <h3 class="m-0">هشدارها و الزامات ثبت‌شده</h3>
+  <div class="detail-grid mt-3" data-testid="history-alert-grid">
+    <div data-testid="history-alert-allergy"><small>آلرژی</small>{{p.allergy?'گزارش شده':'علامت نخورده'}}</div>
+    <div data-testid="history-alert-alloantibody"><small>آنتی‌بادی</small>{{p.alloantibody?'گزارش شده':'علامت نخورده'}}</div>
+    <div data-testid="history-alert-leukoreduced"><small>کم‌لوکوسیت</small>{{p.leukoreduced?'ثبت شده':'علامت نخورده'}}</div>
+    <div data-testid="history-alert-irradiated"><small>اشعه‌دیدگی</small>{{p.irradiated?'ثبت شده':'علامت نخورده'}}</div>
+  </div>
+  <p class="mt-3 mb-1">علامت نخورده به معنی رد بالینی یا بررسی قطعی نیست.</p>
+  <div class="mt-3" data-testid="history-alert-notes"><strong>توضیحات پذیرش:</strong><p class="m-0 whitespace-pre-wrap break-words">{{p.notes||'توضیحی ثبت نشده است.'}}</p></div>
+</div>
 <div class="table-wrap"><table><thead><tr><th>تاریخ پذیرش</th><th>پرونده</th><th>بخش</th><th>سابقه ثبت‌شده</th><th>وضعیت</th></tr></thead><tbody>@for(h of history();track h.guid){<tr><td>{{date(h.admittedAt)}}</td><td><a [routerLink]="['/admission/detail',h.guid]">{{h.hisNumber}}</a></td><td>{{h.ward}}</td><td>{{label(h.transfusionHistory)}}</td><td>{{label(h.status)}}</td></tr>}@empty{<tr><td colspan="5">سابقه‌ای یافت نشد.</td></tr>}</tbody></table></div>
 <div class="notice warn">جدول بالا سوابق پذیرش و اطلاعات اعلام‌شده است، نه فهرست قطعی واحدهای خونی تزریق‌شده. برای جزئیات تزریق‌های ثبت‌شده از ماژول تحویل و پایش و برای واکنش از هموویژیلانس با نقش مجاز استفاده کنید. اتصال IBTO برقرار نشده است؛ نبود رکورد، نبود سابقه بالینی را اثبات نمی‌کند.</div>
 </section>
