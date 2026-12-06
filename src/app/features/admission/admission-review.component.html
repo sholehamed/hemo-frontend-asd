@@ -35,7 +35,7 @@
 }
 @if(auth.can('review')){<section class="panel"><h2>{{kind==='Identity'?'چک‌لیست صحه‌گذاری مچ‌بند':kind==='Clearance'?'چک‌لیست کنترل پرونده پیش از ترخیص':'ثبت بررسی مستند سوابق'}}</h2>
 @if(kind!=='History'){<div class="checklist">@for(step of steps;track step;let i=$index){<app-checkbox [Label]="step" [Readonly]="saving()" [Data]="checks()[i]" (DataValueChange)="checked(i,$event===true)"/>}</div>}
-<label style="display:grid;gap:6px;margin-top:16px">توضیحات و موارد پیگیری<textarea pTextarea [(ngModel)]="notes" [disabled]="saving()" rows="4" maxlength="2000" placeholder="شرح مستند بررسی، مغایرت یا اقدامات لازم"></textarea></label>
+<app-input-textarea Label="توضیحات و موارد پیگیری" style="display:grid;gap:6px;margin-top:16px" [Required]="false" [Rows]="4" [maxlength]="2000" Placeholder="شرح مستند بررسی، مغایرت یا اقدامات لازم" [Disabled]="saving()" [Standalone]="true" [Data]="notes" (DataValueChange)="notes=$event"/>
 <div class="actions no-print">
 @if(kind==='Identity'){<button pButton [disabled]="saving()||!complete()" (click)="save('Verified')">ثبت تأیید نهایی تطبیق هویت</button><button pButton severity="secondary" [outlined]="true" [disabled]="saving()||!notes.trim()" (click)="save('Mismatch')">گزارش عدم انطباق</button>}
 @if(kind==='History'){<button pButton [disabled]="saving()||!notes.trim()" (click)="save('Reviewed')">ثبت تأییدیه بررسی سوابق</button>}

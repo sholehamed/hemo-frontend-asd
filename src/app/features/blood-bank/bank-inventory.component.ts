@@ -7,7 +7,7 @@ import { BaseComponent,TableConfig } from '../../Shared/base/base.component';
 import { DropdownComponent } from '../../Shared/Components/dropdown/dropdown.component';
 import { InputStringComponent } from '../../Shared/Components/input-string/input-string.component';
 import { CheckboxComponent } from '../../Shared/Components/checkbox/checkbox.component';
-import { TextareaModule } from 'primeng/textarea';
+import {InputTextareaComponent} from '../../Shared/Components/input-textarea/input-textarea.component';
 import { HemoPageScope } from '../../core/hemo/hemo-page-scope';
 import { HemoCompanyHttp } from '../../core/api/hemo-company-http';
 import { BankPageAccess } from './bank-page-access';
@@ -20,7 +20,7 @@ import { BLOOD_GROUPS,fa,message,downloadCsv } from '../../shared/admission-util
 import { REQUEST_PRODUCTS,productLabel,RequestDetail,RequestRow,RequestPage } from '../blood-requests/blood-request-model';
 import { UNIT_STATUS,UnitRow,BankPage,InventoryFilters,statusLabel } from './bank-model';
 import { bankDateTime } from './bank-time';
-@Component({standalone:true,providers:[HemoPageScope,HemoCompanyHttp,BloodBankService,BloodRequestsService,BankPageAccess,RequestPageAccess],imports:[FormsModule,RouterLink,ButtonModule,PanelModule,BaseComponent,DropdownComponent,InputStringComponent,CheckboxComponent,TextareaModule,RequestStateComponent],templateUrl:'./bank-inventory.component.html'})
+@Component({standalone:true,providers:[HemoPageScope,HemoCompanyHttp,BloodBankService,BloodRequestsService,BankPageAccess,RequestPageAccess],imports:[FormsModule,RouterLink,ButtonModule,PanelModule,BaseComponent,DropdownComponent,InputStringComponent,CheckboxComponent,InputTextareaComponent,RequestStateComponent],templateUrl:'./bank-inventory.component.html'})
 export class BankInventoryComponent implements OnInit,OnDestroy{
  readonly scope=inject(HemoPageScope);readonly auth=inject(BankPageAccess);readonly requestAccess=inject(RequestPageAccess);private api=inject(BloodBankService);private requests=inject(BloodRequestsService);private route=inject(ActivatedRoute);
  readonly mode=this.route.snapshot.data['mode']??'inventory';readonly title=this.mode==='lab'?'آزمایش و Crossmatch':this.mode==='thaw'?'ذوب فرآورده‌ها':'مدیریت موجودی بانک خون';

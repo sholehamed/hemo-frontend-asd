@@ -6,7 +6,7 @@ import {ActivatedRoute,Router,RouterLink} from '@angular/router';
 import {ButtonModule} from 'primeng/button';
 import {PanelModule} from 'primeng/panel';
 import {InputTextModule} from 'primeng/inputtext';
-import {TextareaModule} from 'primeng/textarea';
+import {InputTextareaComponent} from '../../Shared/Components/input-textarea/input-textarea.component';
 import {InputStringComponent} from '../../Shared/Components/input-string/input-string.component';
 import {InputNumberComponent} from '../../Shared/Components/input-number/input-number.component';
 import {DropdownComponent} from '../../Shared/Components/dropdown/dropdown.component';
@@ -24,7 +24,7 @@ import {bankDateTime} from '../blood-bank/bank-time';
 import {productLabel} from '../blood-requests/blood-request-model';
 import {measuredFields,measuredUtc} from '../transfusion/transfer-time';
 import {Candidate,SYMPTOMS,SEVERITIES,demo} from './hv-model';
-@Component({standalone:true,providers:[HemoPageScope,HemoCompanyHttp,HemovigilanceService,HvPageAccess],imports:[DateInputComponent,HemoPickerDatePipe,FormsModule,RouterLink,ButtonModule,PanelModule,InputTextModule,TextareaModule,InputStringComponent,DropdownComponent,CheckboxComponent,BaseComponent,RequestStateComponent,InputNumberComponent],templateUrl:'./hv-create.component.html'})
+@Component({standalone:true,providers:[HemoPageScope,HemoCompanyHttp,HemovigilanceService,HvPageAccess],imports:[DateInputComponent,HemoPickerDatePipe,FormsModule,RouterLink,ButtonModule,PanelModule,InputTextModule,InputTextareaComponent,InputStringComponent,DropdownComponent,CheckboxComponent,BaseComponent,RequestStateComponent,InputNumberComponent],templateUrl:'./hv-create.component.html'})
 export class HvCreateComponent implements OnInit,OnDestroy{
  readonly pickerToJalali=pickerToJalali;
  readonly scope=inject(HemoPageScope);readonly auth=inject(HvPageAccess);private api=inject(HemovigilanceService);private router=inject(Router);private route=inject(ActivatedRoute);

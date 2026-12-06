@@ -5,7 +5,7 @@ import { FormsModule } from '@angular/forms';
 import { ActivatedRoute,Router,RouterLink } from '@angular/router';
 import { ButtonModule } from 'primeng/button';
 import { InputTextModule } from 'primeng/inputtext';
-import { TextareaModule } from 'primeng/textarea';
+import {InputTextareaComponent} from '../../Shared/Components/input-textarea/input-textarea.component';
 import { InputStringComponent } from '../../Shared/Components/input-string/input-string.component';
 import {InputNumberComponent} from '../../Shared/Components/input-number/input-number.component';
 import { DropdownComponent } from '../../Shared/Components/dropdown/dropdown.component';
@@ -22,7 +22,7 @@ import { RequestStateComponent } from '../../shared/components/request-state.com
 import { BLOOD_GROUPS,label,message } from '../../shared/admission-utils';
 import { isoToJalali,jalaliToIso,normalizeDigits } from '../../shared/jalali-date';
 import { RequestInput,RequestForm,RequestDetail,REQUEST_PRODUCTS,REQUEST_FORMS,PRIORITIES,blankClinical,submissionIssue,productLabel,formLabel,canEditRequest } from './blood-request-model';
-@Component({standalone:true,providers:[HemoPageScope,HemoCompanyHttp,BloodRequestsService,AdmissionsService,RequestPageAccess,AdmissionPageAccess],imports:[DateInputComponent,HemoPickerDatePipe,FormsModule,RouterLink,ButtonModule,InputTextModule,TextareaModule,InputStringComponent,DropdownComponent,CheckboxComponent,AdmissionPickerComponent,RequestStateComponent,InputNumberComponent],templateUrl:'./request-form.component.html',styleUrl:'./request-form.component.css'})
+@Component({standalone:true,providers:[HemoPageScope,HemoCompanyHttp,BloodRequestsService,AdmissionsService,RequestPageAccess,AdmissionPageAccess],imports:[DateInputComponent,HemoPickerDatePipe,FormsModule,RouterLink,ButtonModule,InputTextModule,InputTextareaComponent,InputStringComponent,DropdownComponent,CheckboxComponent,AdmissionPickerComponent,RequestStateComponent,InputNumberComponent],templateUrl:'./request-form.component.html',styleUrl:'./request-form.component.css'})
 export class RequestFormComponent implements OnInit,OnDestroy{
  readonly pickerToJalali=pickerToJalali;
  readonly scope=inject(HemoPageScope);readonly auth=inject(RequestPageAccess);readonly admissionAccess=inject(AdmissionPageAccess);private api=inject(BloodRequestsService);private admissions=inject(AdmissionsService);private router=inject(Router);private route=inject(ActivatedRoute);

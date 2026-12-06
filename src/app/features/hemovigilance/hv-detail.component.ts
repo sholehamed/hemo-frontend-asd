@@ -6,7 +6,7 @@ import {ActivatedRoute,RouterLink} from '@angular/router';
 import {ButtonModule} from 'primeng/button';
 import {PanelModule} from 'primeng/panel';
 import {InputTextModule} from 'primeng/inputtext';
-import {TextareaModule} from 'primeng/textarea';
+import {InputTextareaComponent} from '../../Shared/Components/input-textarea/input-textarea.component';
 import {InputStringComponent} from '../../Shared/Components/input-string/input-string.component';
 import {InputNumberComponent} from '../../Shared/Components/input-number/input-number.component';
 import {DropdownComponent} from '../../Shared/Components/dropdown/dropdown.component';
@@ -27,7 +27,7 @@ import {HvDetail,CapaView,ReviewAction,CapaAction,ReviewInput,Owner,STATUS,REVIE
 const emptyReview=()=>({notes:'',diagnosisCode:'',severity:'',imputability:'',outcome:'',actions:'',labRequest:'',recommendations:'',doctorReference:'',sampleReference:'',reportReference:'',disposition:'',rcaRequired:null as boolean|null,externalStatus:'',externalReference:'',rcaLead:'',rcaMethod:'',participants:'',directCause:'',rootCause:''});
 const emptyAssign=()=>({title:'',kind:'',ownerUserGuid:'',dueDate:'',indicator:''});
 const CAPA_LABELS:Record<CapaAction,string>={CapaProgress:'ثبت پیشرفت / ارسال برای بازبینی',CapaVerify:'تأیید مستقل اثربخشی',CapaReject:'رد و بازگشت برای اصلاح'};
-@Component({standalone:true,providers:[HemoPageScope,HemoCompanyHttp,HemovigilanceService,HvPageAccess],imports:[DateInputComponent,HemoPickerDatePipe,HemoRelatedLinksComponent,FormsModule,RouterLink,ButtonModule,PanelModule,InputTextModule,TextareaModule,InputStringComponent,DropdownComponent,RequestStateComponent,InputNumberComponent],templateUrl:'./hv-detail.component.html',styleUrl:'./hv-detail.component.css'})
+@Component({standalone:true,providers:[HemoPageScope,HemoCompanyHttp,HemovigilanceService,HvPageAccess],imports:[DateInputComponent,HemoPickerDatePipe,HemoRelatedLinksComponent,FormsModule,RouterLink,ButtonModule,PanelModule,InputTextModule,InputTextareaComponent,InputStringComponent,DropdownComponent,RequestStateComponent,InputNumberComponent],templateUrl:'./hv-detail.component.html',styleUrl:'./hv-detail.component.css'})
 export class HvDetailComponent implements OnInit,OnDestroy{
  readonly pickerToJalali=pickerToJalali;
  readonly scope=inject(HemoPageScope);readonly auth=inject(HvPageAccess);private api=inject(HemovigilanceService);private route=inject(ActivatedRoute);

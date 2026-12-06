@@ -4,7 +4,7 @@ import { ActivatedRoute,Router,RouterLink } from '@angular/router';
 import { ButtonModule } from 'primeng/button';
 import { PanelModule } from 'primeng/panel';
 import { InputText } from 'primeng/inputtext';
-import { Textarea } from 'primeng/textarea';
+import {InputTextareaComponent} from '../../Shared/Components/input-textarea/input-textarea.component';
 import { BaseComponent,TableConfig } from '../../Shared/base/base.component';
 import { InputStringComponent } from '../../Shared/Components/input-string/input-string.component';
 import {InputNumberComponent} from '../../Shared/Components/input-number/input-number.component';
@@ -20,7 +20,7 @@ import { productLabel } from '../blood-requests/blood-request-model';
 import { BankPage } from '../blood-bank/bank-model';
 import { bankDateTime } from '../blood-bank/bank-time';
 import { Candidate,CHECKS,codeMatches } from './transfer-model';
-@Component({standalone:true,providers:[HemoPageScope,HemoCompanyHttp,TransfusionService,TransferPageAccess],imports:[FormsModule,RouterLink,ButtonModule,PanelModule,InputText,Textarea,BaseComponent,InputStringComponent,CheckboxComponent,RequestStateComponent,InputNumberComponent],templateUrl:'./transfer-dispatch.component.html'})
+@Component({standalone:true,providers:[HemoPageScope,HemoCompanyHttp,TransfusionService,TransferPageAccess],imports:[FormsModule,RouterLink,ButtonModule,PanelModule,InputText,InputTextareaComponent,BaseComponent,InputStringComponent,CheckboxComponent,RequestStateComponent,InputNumberComponent],templateUrl:'./transfer-dispatch.component.html'})
 export class TransferDispatchComponent implements OnInit,OnDestroy{
  readonly scope=inject(HemoPageScope);readonly auth=inject(TransferPageAccess);private api=inject(TransfusionService);private router=inject(Router);private route=inject(ActivatedRoute);
  readonly page=signal<BankPage<Candidate>|null>(null);readonly selected=signal<Candidate|null>(null);readonly busy=signal(false);readonly saving=signal(false);readonly savedGuid=signal<string|null>(null);readonly error=signal<string|null>(null);
