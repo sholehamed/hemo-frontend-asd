@@ -84,6 +84,17 @@ describe('R02 scoped admission clinical reviews',()=>{
     await c.save('Reviewed');http.expectNone(base+'/Review');
     expect(c.patient()?.guid).toBe(a);f.destroy();
   });
+  it('renders four independent alert states and separate admission notes',async()=>{
+    const f=await init('History'),c=f.componentInstance;
+    const pending=c.select(a);respond(a,{allergy:true,alloantibody:false,leukoreduced:true,irradiated:false,notes:'Fixture admission note'});await pending;f.detectChanges();
+    const host=f.nativeElement as HTMLElement;
+    expect(host.querySelectorAll('[data-testid="history-alert-grid"] > div').length).toBe(4);
+    for(const [key,value] of [['allergy','گزارش شده'],['alloantibody','علامت نخورده'],['leukoreduced','ثبت شده'],['irradiated','علامت نخورده']])
+      expect(host.querySelector('[data-testid="history-alert-'+key+'"]')?.textContent).toContain(value);
+    expect(host.querySelector('[data-testid="history-alert-notes"]')?.textContent).toContain('Fixture admission note');
+    expect(host.textContent).toContain('علامت نخورده به معنی رد بالینی یا بررسی قطعی نیست');
+    f.destroy();
+  });
   it('does not enable history without its additional explicit permission',async()=>{
     const f=await init('History',{...caps,history:false}),c=f.componentInstance;
     expect(c.canOpen()).toBeFalse();await c.select(a);

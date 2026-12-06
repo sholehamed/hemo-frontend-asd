@@ -82,7 +82,7 @@ export class MaterialPersianDateAdapter extends DateAdapter<jalaliMoment.Moment>
   }
 
   getNumDaysInMonth(date: jalaliMoment.Moment): number {
-    return date.daysInMonth();
+    return date.clone().jDate(1).add(1, 'jMonth').subtract(1, 'day').jDate();
   }
 
   clone(date: jalaliMoment.Moment): jalaliMoment.Moment {
@@ -93,22 +93,19 @@ export class MaterialPersianDateAdapter extends DateAdapter<jalaliMoment.Moment>
       throw new Error(`Invalid month index "${month}". Month index has to be between 0 and 11.`);
     }
 
-    // ایجاد تاریخ با تنظیم زمان به UTC و بدون در نظر گرفتن زمان محلی
-    const result = jalaliMoment.utc()
-      .jYear(year)
-      .jMonth(month)
-      .jDate(date)
-      .hours(0)
-      .minutes(0)
-      .seconds(0)
-      .milliseconds(0)
-      .locale('fa');
-
-    if (!result.isValid()) {
-      throw new Error(`Invalid date "${date}" for month with index "${month}".`);
+    if (!Number.isInteger(year) || !Number.isInteger(month) || !Number.isInteger(date) || date < 1 || date > 31) {
+      throw new Error('Invalid Persian calendar date.');
     }
-
-    return result.local(); // تبدیل به زمان محلی پس از ایجاد تاریخ
+    // A calendar day is local, not an instant at UTC midnight.
+    // Parse the requested components together and reject overflow (e.g. non-leap Esfand 30).
+    const result = jalaliMoment(
+      String(year).padStart(4, '0') + '/' + (month + 1) + '/' + date,
+      'jYYYY/jM/jD', 'en', true
+    ).startOf('day').locale('fa');
+    if (!result.isValid() || result.jYear() !== year || result.jMonth() !== month || result.jDate() !== date) {
+      throw new Error('Invalid Persian calendar date.');
+    }
+    return result;
   }
 
   today(): jalaliMoment.Moment {
@@ -122,13 +119,19 @@ export class MaterialPersianDateAdapter extends DateAdapter<jalaliMoment.Moment>
     let date: jalaliMoment.Moment;
     
     if (typeof value === 'string') {
-      // پارس کردن به صورت UTC و سپس تبدیل به زمان محلی
-      date = jalaliMoment.utc(value, parseFormat, 'fa')
-        .hours(0)
-        .minutes(0)
-        .seconds(0)
-        .milliseconds(0)
-        .local();
+      const normalized = value.replace(/[۰-۹]/g, ch => String(ch.charCodeAt(0) - 1776))
+        .replace(/[٠-٩]/g, ch => String(ch.charCodeAt(0) - 1632));
+      // moment-jalaali can normalize an overflowing Persian day even in strict mode.
+      // Compare the original input with the resulting calendar date in the same format.
+      // Try each accepted format independently so an invalid normalization cannot win.
+      const formats = Array.isArray(parseFormat) ? parseFormat : [parseFormat];
+      for (const format of formats) {
+        const candidate = jalaliMoment(normalized, format, 'en', true).startOf('day');
+        if (candidate.isValid() && candidate.format(format) === normalized) {
+          return candidate.locale('fa');
+        }
+      }
+      return null;
     } else if (jalaliMoment.isMoment(value)) {
       date = value.clone().startOf('day');
     } else if (value instanceof Date) {
