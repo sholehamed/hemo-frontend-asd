@@ -336,10 +336,18 @@ try{
     // Wait for the page state, not for unrelated listboxes or a trial click.
     const results=master.getByTestId('care-location-results');
     await results.locator('xpath=self::*[@aria-busy="false"]').waitFor({state:'visible'});
+    // Use the accessible keyboard opening action rather than a click that toggles
+    // an overlay while its previous hide transition is still completing.
+    scenario=stage+'-dropdown-closed';
     if(await combo.getAttribute('aria-expanded')==='true')await combo.press('Escape');
-    await combo.click();
+    await master.locator('[data-testid="care-location-kind"] [role="combobox"][aria-expanded="false"]').waitFor({state:'visible'});
+    await master.getByRole('listbox').waitFor({state:'hidden'});
+    scenario=stage+'-dropdown-open';
+    await combo.focus();
+    await combo.press('ArrowDown');
+    await master.locator('[data-testid="care-location-kind"] [role="combobox"][aria-expanded="true"]').waitFor({state:'visible'});
     scenario=stage+'-option-ready';
-    const option=master.getByRole('option',{name:label,exact:true});
+    const option=master.getByRole('listbox').getByRole('option',{name:label,exact:true});
     await option.waitFor({state:'visible'});
     scenario=stage+'-lookup';
     // Attach both rejection handlers immediately so closing a page cannot mask a click failure.
@@ -357,6 +365,8 @@ try{
     // If the actual dropdown is still open, dismiss it with the keyboard as a user would.
     scenario=stage+'-close-overlay';
     if(await combo.getAttribute('aria-expanded')==='true')await combo.press('Escape');
+    await master.locator('[data-testid="care-location-kind"] [role="combobox"][aria-expanded="false"]').waitFor({state:'visible'});
+    await master.getByRole('listbox').waitFor({state:'hidden'});
     scenario=stage;
     return result;
   }
