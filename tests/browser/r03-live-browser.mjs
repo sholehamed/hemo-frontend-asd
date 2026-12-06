@@ -85,6 +85,9 @@ try {
   await birth.click();
   await ap.locator('mat-calendar .mat-calendar-body-cell:not([disabled])').first().click();
   assert.ok((await birth.inputValue()).length>0,'Calendar selection must populate input');
+  scenario='admission-legacy-mode';
+  const legacyMode=ap.getByTestId('admission-mode-toggle');
+  if(await legacyMode.count()){await legacyMode.click();await ap.getByTestId('manual-admission-mode').waitFor();}
   scenario='admission-fill-shared-fields';
   const his='FIX-BROWSER-'+Date.now();
   for(const [name,value] of Object.entries({firstName:'Synthetic',lastName:'Browser',hisNumber:his,ward:'BrowserFixture',bedNumber:'B1',physician:'Fixture'}))

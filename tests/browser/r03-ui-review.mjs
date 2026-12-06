@@ -496,7 +496,21 @@ try{
   await autoAdmission.getByTestId('admission-identificationNumber').waitFor({state:'hidden'});
   assert.equal(await previousName.inputValue(),'');
   console.log('PASS unknown identity clears previous patient data');
-  await autoAdmission.getByTestId('admission-physician').locator('input').fill('Fixture physician');
+  scenario='r07-catalog-mode';
+  await autoAdmission.getByTestId('catalog-admission-mode').waitFor();
+  for(const name of ['hisNumber','ward','bedNumber','physician','insurance'])
+    assert.equal(await autoAdmission.getByTestId('admission-'+name).locator('input').isDisabled(),true);
+  const autoPhysician=autoAdmission.locator('app-physician-picker');
+  const [autoPhysicianResponse]=await Promise.all([
+    careResponse(autoAdmission,'PhysicianLookup'),
+    autoPhysician.getByRole('button',{name:'انتخاب از فهرست پزشکان'}).click()
+  ]);
+  assert.equal(autoPhysicianResponse.status(),200);
+  assert.ok((await autoPhysicianResponse.json()).data.some(x=>x.userGuid===chosen.userGuid));
+  await autoPhysician.locator('app-dropdown').getByRole('combobox').click();
+  await autoAdmission.getByRole('option').filter({hasText:'DEMO-R05-DOCTOR'}).click();
+  await autoPhysician.getByRole('button',{name:'انتخاب پزشک',exact:true}).click();
+  assert.equal(await autoAdmission.getByTestId('admission-physician').locator('input').inputValue(),chosen.name);
   const autoCare=autoAdmission.locator('app-care-location-picker');
   const [autoCareResponse]=await Promise.all([
     careResponse(autoAdmission,'CareBedLookup'),
@@ -529,6 +543,9 @@ try{
   assert.equal(autoCreated.status(),201);
   assert.equal(autoCreated.request().postDataJSON().hisNumber,'');
   assert.equal(autoCreated.request().postDataJSON().bedGuid,bedGuid);
+  assert.equal(autoCreated.request().postDataJSON().useCatalog,true);
+  assert.equal(autoCreated.request().postDataJSON().physicianUserGuid,chosen.userGuid);
+  assert.ok(autoCreated.request().postDataJSON().admissionTypeGuid);
   const autoCaseId=await autoCreated.json();
   await autoAdmission.waitForURL('**/admission/detail/'+autoCaseId+'?created=1');
   scenario='r07-auto-case-persisted';
@@ -538,6 +555,7 @@ try{
   assert.ok((await autoIdentifier.textContent()).trim().startsWith(facilityRow.code+'-'));
   await shot(autoAdmission,'generated-clinical-case-number');
   console.log('PASS server-generated clinical case number in admission and detail');
+  console.log('PASS catalog admission with required references and read-only snapshots');
   scenario='r05-care-viewer-history';
   await viewer.goto(base+'/admission/detail/'+fixture.id);
   const viewerHistory=viewer.locator('app-admission-location-history');
