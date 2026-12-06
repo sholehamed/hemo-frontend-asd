@@ -1,3 +1,4 @@
+import { BaseComponent } from '../../Shared/base/base.component';
 import { HemoRelatedLinksComponent,RelatedLink } from '../../shared/components/hemo-related-links.component';
 import { Component,OnInit,OnDestroy,inject,signal,computed } from '@angular/core';
 import { FormsModule } from '@angular/forms';
@@ -15,7 +16,7 @@ import { RequestStateComponent } from '../../shared/components/request-state.com
 import { message,label,fa } from '../../shared/admission-utils';
 import { isoToJalali } from '../../shared/jalali-date';
 import { RequestDetail,DecisionInput,PhysicianCompletion,REQUEST_STATUS_LABEL,PRIORITIES,SPECIAL_LABELS,productLabel,formLabel,canEditRequest } from './blood-request-model';
-@Component({standalone:true,providers:[HemoPageScope,HemoCompanyHttp,BloodRequestsService,RequestPageAccess],imports:[HemoRelatedLinksComponent,FormsModule,RouterLink,ButtonModule,InputStringComponent,CheckboxComponent,InputTextareaComponent,RequestStateComponent],templateUrl:'./request-detail.component.html'})
+@Component({standalone:true,providers:[HemoPageScope,HemoCompanyHttp,BloodRequestsService,RequestPageAccess],imports:[BaseComponent,HemoRelatedLinksComponent,FormsModule,RouterLink,ButtonModule,InputStringComponent,CheckboxComponent,InputTextareaComponent,RequestStateComponent],templateUrl:'./request-detail.component.html'})
 export class RequestDetailComponent implements OnInit,OnDestroy{
  readonly scope=inject(HemoPageScope);readonly auth=inject(RequestPageAccess);private api=inject(BloodRequestsService);private route=inject(ActivatedRoute);
  readonly bank=this.route.snapshot.data['bank']===true;readonly allowed=computed(()=>this.bank?this.auth.requestCan('bankDetail'):this.auth.requestCan('detail'));

@@ -1,3 +1,4 @@
+import { BaseComponent } from '../../Shared/base/base.component';
 import { HemoPageScope } from '../../core/hemo/hemo-page-scope';
 import { HemoCompanyHttp } from '../../core/api/hemo-company-http';
 import { AdmissionPageAccess } from './admission-page-access';
@@ -15,7 +16,7 @@ import { label,message,maskFor,flagsFor } from '../../shared/admission-utils';
 import { isoToJalali } from '../../shared/jalali-date';
 const IDENTITY=['نام، نام خانوادگی و تاریخ تولد از بیمار یا همراه قانونی پرسیده و با مدرک و پرونده تطبیق داده شد.','حداقل دو شناسه مستقل با مچ‌بند و پرونده بالینی مطابقت دارد.','خوانایی بارکد مچ‌بند با اسکنر بررسی شد.','برچسب‌های هشدار مطابق سیاست مصوب مرکز بررسی شد.','مچ‌بند طبق رویه مصوب مرکز به‌درستی الصاق شده است.'];
 const CLEARANCE=['هویت با پرونده و مچ‌بند تطبیق داده شده است.','وضعیت مچ‌بند و هشدارهای ثبت‌شده بررسی شد.','سوابق فرآورده‌ها و موارد نیازمند پیگیری به‌صورت مستند بررسی شد.','در صورت گزارش واکنش، ارجاع و پیگیری بالینی بررسی شد.','مدارک، موارد ناقص و ارجاع‌های باز بررسی و ثبت شدند.'];
-@Component({standalone:true,providers:[HemoPageScope,HemoCompanyHttp,AdmissionsService,AdmissionPageAccess],imports:[FormsModule,RouterLink,ButtonModule,CheckboxComponent,InputTextareaComponent,RequestStateComponent,AdmissionPickerComponent],templateUrl:'./admission-review.component.html'})
+@Component({standalone:true,providers:[HemoPageScope,HemoCompanyHttp,AdmissionsService,AdmissionPageAccess],imports:[BaseComponent,FormsModule,RouterLink,ButtonModule,CheckboxComponent,InputTextareaComponent,RequestStateComponent,AdmissionPickerComponent],templateUrl:'./admission-review.component.html'})
 export class AdmissionReviewComponent implements OnInit,OnDestroy{
  readonly scope=inject(HemoPageScope);readonly auth=inject(AdmissionPageAccess);
  private route=inject(ActivatedRoute);private api=inject(AdmissionsService);
