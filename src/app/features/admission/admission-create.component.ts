@@ -38,7 +38,7 @@ export class AdmissionCreateComponent implements OnInit,OnDestroy{
    catch{if(this.scope.isCurrent())this.alertMetadataUnavailable.set(true);}
  }
  alertNote(code:string){return this.alertDefinitions().find(x=>x.code===code)?.name??null;}
- ngOnDestroy(){this.scope.invalidate();this.alertDefinitions.set([]);this.admissionTypeGuid.set(null);this.admissionTypeName.set(null);this.insuranceGuid.set(null);this.physicianUserGuid.set(null);this.bedGuid.set(null);this.roomName.set(null);this.form.reset();}
+ ngOnDestroy(){this.scope.invalidate();this.alertDefinitions.set([]);this.admissionTypeGuid.set(null);this.admissionTypeName.set(null);this.insuranceGuid.set(null);this.physicianUserGuid.set(null);this.bedGuid.set(null);this.roomName.set(null);this.wardCode.set(null);this.form.reset();}
  canCreate(){return this.auth.can('create')&&this.auth.can('find')&&this.auth.can('detail');}
  readonly compact=input(false);
  private fb=inject(FormBuilder);private api=inject(AdmissionsService);private router=inject(Router);
@@ -47,8 +47,10 @@ export class AdmissionCreateComponent implements OnInit,OnDestroy{
  pickAdmissionType(row:ReferenceOption){if(!this.canCreate()||!this.auth.can('admissionTypeLookup')||this.busy()||this.lookupBusy())return;this.admissionTypeGuid.set(row.guid);this.admissionTypeName.set(row.name);}
  readonly insuranceGuid=signal<string|null>(null);
  pickInsurance(row:ReferenceOption){if(!this.canCreate()||!this.auth.can('insuranceLookup')||this.busy()||this.lookupBusy())return;this.form.controls.insurance.setValue(row.name);this.form.controls.insurance.markAsDirty();this.insuranceGuid.set(row.guid);}
- readonly bedGuid=signal<string|null>(null);readonly roomName=signal<string|null>(null);
- pickBed(choice:CareChoice){const bed=choice.bed;if(!bed||!this.canCreate()||!this.auth.can('careBedLookup')||this.busy()||this.lookupBusy())return;this.form.patchValue({ward:bed.ward,bedNumber:bed.bedNumber});this.form.controls.ward.markAsDirty();this.form.controls.bedNumber.markAsDirty();this.bedGuid.set(bed.bedGuid);this.roomName.set(bed.roomName);}
+ readonly bedGuid=signal<string|null>(null);readonly roomName=signal<string|null>(null);readonly wardCode=signal<string|null>(null);
+ automaticCaseNumber(){return !!this.bedGuid()&&!!this.wardCode();}
+ private setWardCode(code:string|null){this.wardCode.set(code);const control=this.form.controls.hisNumber;if(code){control.setValue('');control.clearValidators();}else{control.setValidators([Validators.required,Validators.maxLength(64)]);}control.updateValueAndValidity();}
+ pickBed(choice:CareChoice){const bed=choice.bed;if(!bed||!this.canCreate()||!this.auth.can('careBedLookup')||this.busy()||this.lookupBusy())return;this.form.patchValue({ward:bed.ward,bedNumber:bed.bedNumber});this.form.controls.ward.markAsDirty();this.form.controls.bedNumber.markAsDirty();this.bedGuid.set(bed.bedGuid);this.roomName.set(bed.roomName);this.setWardCode(bed.wardCode??null);}
  readonly preview=signal(false);readonly physicianUserGuid=signal<string|null>(null);
  pickPhysician(row:PhysicianChoice){if(!this.canCreate()||!this.auth.can('physicianLookup')||this.busy()||this.lookupBusy())return;this.form.controls.physician.setValue(row.name);this.form.controls.physician.markAsDirty();this.physicianUserGuid.set(row.userGuid);}
  readonly form=this.fb.nonNullable.group({
@@ -63,7 +65,7 @@ export class AdmissionCreateComponent implements OnInit,OnDestroy{
  // Shared company controls emit values rather than implementing ControlValueAccessor.
  // Keep the original nonNullable reactive model as the sole submission/validation source.
  setText(key:'identificationNumber'|'firstName'|'lastName'|'fatherName'|'birthDate'|'mobile'|'hisNumber'|'ward'|'bedNumber'|'physician'|'insurance',value:unknown){
-   const control=this.form.controls[key];const next=typeof value==='string'?value:'';if(key==='physician'&&next!==control.value)this.physicianUserGuid.set(null);if(key==='insurance'&&next!==control.value)this.insuranceGuid.set(null);if((key==='ward'||key==='bedNumber')&&next!==control.value){this.bedGuid.set(null);this.roomName.set(null);}control.setValue(next);control.markAsDirty();
+   const control=this.form.controls[key];const next=typeof value==='string'?value:'';if(key==='physician'&&next!==control.value)this.physicianUserGuid.set(null);if(key==='insurance'&&next!==control.value)this.insuranceGuid.set(null);if((key==='ward'||key==='bedNumber')&&next!==control.value){this.bedGuid.set(null);this.roomName.set(null);this.setWardCode(null);}if(key==='hisNumber'&&this.automaticCaseNumber())return;control.setValue(next);control.markAsDirty();
  }
  setFlag(key:'allergy'|'leukoreduced'|'irradiated'|'alloantibody',value:unknown){
    const control=this.form.controls[key];control.setValue(value===true);control.markAsDirty();
@@ -96,7 +98,7 @@ export class AdmissionCreateComponent implements OnInit,OnDestroy{
   if(v.identificationType!=='Unknown'&&(!v.firstName.trim()||!v.lastName.trim()||!birth||!id)){this.error.set('نام، نام خانوادگی، تاریخ تولد و شناسه هویتی الزامی است.');return;}
   if(v.identificationType==='NationalId'&&!isNationalId(id)){this.error.set('کد ملی نامعتبر است.');return;}
   if(v.birthDate&&!birth){this.error.set('تاریخ تولد معتبر نیست.');return;}
-  const req:CreateAdmission={...v,...(this.admissionTypeGuid()?{admissionTypeGuid:this.admissionTypeGuid()}:{}),...(this.insuranceGuid()?{insuranceGuid:this.insuranceGuid()}:{}),...(this.bedGuid()?{bedGuid:this.bedGuid()}:{}),...(this.physicianUserGuid()?{physicianUserGuid:this.physicianUserGuid()}:{}),identificationNumber:v.identificationType==='Unknown'?'':id,birthDate:birth,firstName:v.firstName.trim(),lastName:v.lastName.trim(),hisNumber:normalizeDigits(v.hisNumber).trim(),fatherName:v.fatherName.trim()||null,mobile:normalizeDigits(v.mobile).trim()||null,diagnosis:v.diagnosis.trim()||null,insurance:v.insurance.trim()||null,bloodGroup:v.bloodGroup||null,notes:v.notes.trim()||null};
+  const req:CreateAdmission={...v,...(this.admissionTypeGuid()?{admissionTypeGuid:this.admissionTypeGuid()}:{}),...(this.insuranceGuid()?{insuranceGuid:this.insuranceGuid()}:{}),...(this.bedGuid()?{bedGuid:this.bedGuid()}:{}),...(this.physicianUserGuid()?{physicianUserGuid:this.physicianUserGuid()}:{}),identificationNumber:v.identificationType==='Unknown'?'':id,birthDate:birth,firstName:v.firstName.trim(),lastName:v.lastName.trim(),hisNumber:this.automaticCaseNumber()?'':normalizeDigits(v.hisNumber).trim(),fatherName:v.fatherName.trim()||null,mobile:normalizeDigits(v.mobile).trim()||null,diagnosis:v.diagnosis.trim()||null,insurance:v.insurance.trim()||null,bloodGroup:v.bloodGroup||null,notes:v.notes.trim()||null};
   this.busy.set(true);
   try{const guid=await this.api.create(req);if(!this.scope.isCurrent())return;await this.router.navigate(['/admission/detail',guid],{queryParams:{created:1}});}
   catch(e){if(this.scope.isCurrent())this.error.set(message(e));}finally{if(this.scope.isCurrent())this.busy.set(false);}
