@@ -478,7 +478,14 @@ try{
   scenario='r07-auto-case-open';
   const autoAdmission=await open('hemo.admission',1440);
   await autoAdmission.goto(base+'/admission/new');await scoped(autoAdmission);
+  scenario='r07-unknown-clears-previous-patient';
+  const previousName=autoAdmission.getByTestId('admission-firstName').locator('input');
+  await previousName.fill('Synthetic previous patient');
+  await autoAdmission.getByTestId('admission-identificationNumber').locator('input').fill('1234567890');
   await autoAdmission.getByRole('button',{name:'ثبت بیمار مجهول‌الهویه'}).click();
+  await autoAdmission.getByTestId('admission-identificationNumber').waitFor({state:'hidden'});
+  assert.equal(await previousName.inputValue(),'');
+  console.log('PASS unknown identity clears previous patient data');
   await autoAdmission.getByTestId('admission-physician').locator('input').fill('Fixture physician');
   const autoCare=autoAdmission.locator('app-care-location-picker');
   const [autoCareResponse]=await Promise.all([
