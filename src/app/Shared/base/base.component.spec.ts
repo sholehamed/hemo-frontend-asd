@@ -108,12 +108,13 @@ describe('BaseComponent local matrix', () => {
 
 @Component({
   standalone: true, imports:[BaseComponent],
-  template: '<app-base [ExternalPaging]="true" [ExternalPage]="page" [ExternalLoading]="busy" [ExternalPageSize]="20" (ExternalPageChange)="requested.push($event)"><ng-template #Header><tr><th>Name</th></tr></ng-template><ng-template #Body let-row><tr><td>{{row.name}}</td></tr></ng-template></app-base>'
+  template: '<app-base [ExternalPaging]="true" [ExternalPage]="page" [ExternalLoading]="busy" [ExternalPageSize]="20" (ExternalPageChange)="requested.push($event)"><ng-template #Actions><button type="button" data-testid="fixture-export" (click)="exportClicks=exportClicks+1">Export</button></ng-template><ng-template #Header><tr><th>Name</th></tr></ng-template><ng-template #Body let-row><tr><td>{{row.name}}</td></tr></ng-template></app-base>'
 })
 class ExternalGridHost {
   page={data:Array.from({length:20},(_,i)=>({guid:'page2-'+i,name:'Page 2 row '+i})),pageNumber:2,totalPages:3,totalCount:45};
   busy=false;
   requested:number[]=[];
+  exportClicks=0;
 }
 describe('BaseComponent controlled external paging',()=>{
   it('keeps server rows, emits only a new page and never fetches on its own',async()=>{
@@ -126,6 +127,10 @@ describe('BaseComponent controlled external paging',()=>{
     expect(el.querySelectorAll('tbody tr').length).toBe(20);
     expect(el.querySelector('tbody tr:first-child td')?.textContent).toBe('Page 2 row 0');
     expect(el.querySelector('p-paginator')).not.toBeNull();
+    const exportButton=el.querySelector('[data-testid="fixture-export"]') as HTMLButtonElement;
+    expect(exportButton).not.toBeNull();
+    exportButton.click();
+    expect(host.exportClicks).toBe(1);
     host.requested.length=0;
     base.onPage({first:20,rows:20});
     expect(host.requested).toEqual([]);

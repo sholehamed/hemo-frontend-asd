@@ -41,7 +41,7 @@ import { isoToJalali,normalizeDigits } from '../../shared/jalali-date';
   @if(!busy()&&page()){
   <div class="table-wrap">
     <app-base Name="پرونده‌های پذیرش" [ExternalPaging]="true" [ExternalPage]="page()" [ExternalLoading]="busy()" [ExternalPageSize]="20" [TableConfig]="tableConfig()" (ExternalPageChange)="load($event,false)">
-      <ng-template #Actions><div class="flex flex-wrap items-center justify-between gap-2 w-full"><span class="text-muted-color">{{fa(page()?.totalCount??0)}} پرونده</span><button pButton severity="secondary" [outlined]="true" [disabled]="exporting()||!page()?.totalCount" (click)="exportRows()"><i class="pi pi-file-excel"></i><span>خروجی CSV سازگار با اکسل</span></button></div></ng-template>
+      <ng-template #Actions><div class="flex flex-wrap items-center justify-between gap-2 w-full"><span class="text-muted-color">{{fa(page()?.totalCount??0)}} پرونده</span><button pButton type="button" data-testid="admission-export-csv" severity="secondary" [outlined]="true" [disabled]="exporting()||!page()?.totalCount" (click)="exportRows()"><i class="pi pi-file-excel"></i><span>خروجی CSV سازگار با اکسل</span></button></div></ng-template>
       <ng-template #Header><tr><th>ردیف</th><th>نام بیمار / شماره پرونده</th><th>شناسه هویتی</th><th>بخش و تخت</th><th>گروه خونی</th><th>وضعیت هویت</th><th>پذیرش</th>@if(can('detail')){<th>عملیات</th>}</tr></ng-template>
       <ng-template #Body let-a let-rowIndex="rowIndex">
         @if(!busy()&&scope.isCurrent()){

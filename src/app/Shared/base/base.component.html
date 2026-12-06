@@ -7,18 +7,20 @@
 }
 <ng-template #grid>
 
-    <p-table showGridlines currentPageReportTemplate="نمایش {first} تا {last} از {totalRecords} رکورد" [showCurrentPageReport]="!isLocal"
+    <p-table [class.base-grid-no-caption]="isLocal && !Actions" showGridlines currentPageReportTemplate="نمایش {first} تا {last} از {totalRecords} رکورد" [showCurrentPageReport]="!isLocal"
         [value]="tableRows" dataKey="guid" [rows]="ExternalPaging ? ExternalPageSize : 10" [first]="ExternalPaging ? (displayedPage.pageNumber > 0 ? (displayedPage.pageNumber-1)*ExternalPageSize : 0) : 0" [rowHover]="true"
         [rowsPerPageOptions]="ExternalPaging ? [] : [10, 25, 50,(PaginatedList.totalCount>100)?PaginatedList.totalCount:100]"
         [paginator]="!isLocal" [lazy]="!isLocal" (onLazyLoad)="onLazyLoad($event)" (onFilter)="onFilter($event)"
         [totalRecords]="displayedPage.totalCount" (onSort)="onSort($event)" [tableStyle]="{'min-width': isLocal ? LocalMinWidth : '50rem'}"
         [loading]="!isLocal && (ExternalPaging ? ExternalLoading : loading)" [showLoader]="false" (onPage)="onPage($event)">
 
-        @if(!isLocal || Actions){<ng-template #caption>
-            <div class="flex base-grid-actions">
-                <ng-container *ngTemplateOutlet="Actions"></ng-container>
-            </div>
-        </ng-template>}
+        <ng-template #caption>
+            @if(!isLocal || Actions){
+                <div class="flex base-grid-actions">
+                    <ng-container *ngTemplateOutlet="Actions"></ng-container>
+                </div>
+            }
+        </ng-template>
 
         <ng-template #header>
 
