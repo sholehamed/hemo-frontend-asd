@@ -197,3 +197,6 @@
     }
   }
 }
+
+// Keep PrimeNG's direct caption template available while suppressing an unused local caption.
+.hemo-page app-base p-table.base-grid-no-caption .p-datatable-header { display: none; }
