@@ -17,19 +17,15 @@
 
 
              <div class="col-span-12 md:col-span-6 lg:col-span-6 xl:col-span-6">
-                <label>محل سازمان</label>
-                <div class="flex align-items-center gap-2 mt-2">
-                    <p-inputgroup>
-                        <input pInputText placeholder="محل سازمان" readonly name="blackListOrganization" [(ngModel)]="OrgLocationName"
-                            id="blackListOrganization" />
-                        <p-inputgroup-addon>
-                            <p-button label="انتخاب" severity="secondary" (onClick)="OpenOrgLocationSelectModal()" />
-                        </p-inputgroup-addon>
-                        <p-inputgroup-addon>
-                            <p-button pTooltip="حذف" icon="pi pi-trash" [rounded]="true" severity="secondary" #Input
-                                (onClick)="DeleteOrgLocation()" />
-                        </p-inputgroup-addon>
-                    </p-inputgroup>
+                <div class="flex flex-col sm:flex-row sm:items-end gap-2">
+                    <app-input-string class="flex-1 min-w-0" Label="محل سازمان" Placeholder="محل سازمان"
+                        InputId="blackListOrganization" FieldName="blackListOrganization"
+                        [NativeReadOnly]="true" [maxlength]="null" [Data]="OrgLocationName"></app-input-string>
+                    <div class="flex flex-wrap gap-2">
+                        <p-button type="button" label="انتخاب" severity="secondary" (onClick)="OpenOrgLocationSelectModal()" />
+                        <p-button type="button" label="حذف" icon="pi pi-trash" severity="secondary"
+                            (onClick)="DeleteOrgLocation()" />
+                    </div>
                 </div>
             </div>
             <!-- <div class="col-span-12 md:col-span-6 lg:col-span-4 xl:col-span-3">

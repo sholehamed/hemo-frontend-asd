@@ -1,4 +1,3 @@
-import { InputGroupAddonModule } from 'primeng/inputgroupaddon';
 
 import { MessageService } from 'primeng/api';
 import { Component } from '@angular/core';
@@ -10,11 +9,10 @@ import { UserRoleClient, CreateUserRoleCommand, OrgLocationDTO } from '../../../
 import { DateInputComponent } from '../../../../../Shared/Components/date-input/date-input.component';
 import { StaticFunctions } from '../../../../../Shared/Services/StaticFunctions';
 import { InputTreeSelectComponent } from "../../../../../Shared/Components/input-tree-select/input-tree-select.component";
-import { InputGroup, InputGroupModule } from 'primeng/inputgroup';
 import { SelectOrgLocationModalComponent } from '../../../../../Shared/SelectModal/SelectOrgLocationModal/SelectOrgLocationModal.component';
 import { NgIf } from '@angular/common';
 import { DialogModule } from 'primeng/dialog';
-import { InputTextModule } from 'primeng/inputtext';
+import { InputStringComponent } from '../../../../../Shared/Components/input-string/input-string.component';
 @Component({
     selector: 'CreateUserRole',
     imports: [
@@ -26,10 +24,8 @@ import { InputTextModule } from 'primeng/inputtext';
         DialogModule,
         NgIf,
         SelectOrgLocationModalComponent,
-        InputGroupModule,
-        InputGroup,
-        InputTextModule,
-        InputGroupAddonModule],
+        InputStringComponent,
+        ],
     providers: [UserRoleClient],
     templateUrl: './CreateUserRole.component.html',
     styleUrl: './CreateUserRole.component.scss',

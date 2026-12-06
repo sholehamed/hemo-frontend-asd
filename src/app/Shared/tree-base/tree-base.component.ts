@@ -10,7 +10,7 @@ import { TableConfig } from '../base/base.component';
 import { PaginatedList } from '../Models/PaginatedList';
 import { environment } from '../../../environments/environment';
 import { Filter, PageFilter } from '../Models/PageFilter';
-import { InputTextModule } from 'primeng/inputtext';
+import { InputStringComponent } from '../Components/input-string/input-string.component';
 import { FormsModule } from '@angular/forms';
 import { ButtonModule } from 'primeng/button';
 import { PanelModule } from 'primeng/panel';
@@ -24,7 +24,7 @@ export interface DragDropItem{
 
 @Component({
     selector: 'app-tree-base',
-    imports: [TreeTableModule, CommonModule, TableModule, InputTextModule, FormsModule, ButtonModule, DragDropModule,PanelModule],
+    imports: [TreeTableModule, CommonModule, TableModule, InputStringComponent, FormsModule, ButtonModule, DragDropModule,PanelModule],
     templateUrl: './tree-base.component.html',
     styleUrl: './tree-base.component.scss',
     providers:[TreeDragDropService]

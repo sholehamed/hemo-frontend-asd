@@ -20,6 +20,11 @@ import { NgIf } from '@angular/common';
 export class InputStringComponent implements OnInit {
 
   @Input() Standalone = false;
+  @Input() HideLabel = false;
+  @Input() AriaLabel: string | null = null;
+  @Input() InputId: string | null = null;
+  // Native readonly retains focus, selection and form value; legacy ReadOnly remains disabled.
+  @Input() NativeReadOnly = false;
   @Input() FieldName: string | null = null;
   @Input() Placeholder: string = ""
   @Input() Type: any = "text"
